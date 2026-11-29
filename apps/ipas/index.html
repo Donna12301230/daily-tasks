@@ -204,7 +204,7 @@ mark { background: var(--imp-soft); color: inherit; border-radius: 2px }
 <div class="wrap">
   <header class="top">
     <h1 id="h1">iPAS 資訊安全工程師・初級考古題</h1>
-    <p class="sub" id="hsub">初級 I11 管理＋I12 技術（109–113、115 年＋官方樣題，每份 50 題單選；113-2、114 年還沒有）</p>
+    <p class="sub" id="hsub">初級 I11 管理＋I12 技術：官方 109–113-1、115-1 年＋樣題（每份 50 題單選），另有 113-2～114-2 參考題 300 題（答案為 Claude 解答）</p>
     <span class="sync" id="sync"><i></i><span id="synctext">作答紀錄先存在這個瀏覽器</span></span>
   </header>
   <nav class="tabs" aria-label="檢視">
@@ -214,7 +214,7 @@ mark { background: var(--imp-soft); color: inherit; border-radius: 2px }
     <a href="#wrong" data-v="wrong">錯題本</a>
     <a href="#notes" data-v="notes">解析本</a>
     <a href="#search" data-v="search">搜尋</a>
-    <a href="#refs" data-v="refs" id="tabRefs" hidden>參考資源</a>
+    <a href="#refs" data-v="refs" id="tabRefs">參考資源</a>
     <span class="stats" id="stats"></span>
   </nav>
   <main id="main"><p class="empty">載入題目中…</p></main>
@@ -232,13 +232,12 @@ mark { background: var(--imp-soft); color: inherit; border-radius: 2px }
   if (LV === 2) {
     document.title = "iPAS 資安中級考古題";
     document.getElementById("h1").textContent = "iPAS 資訊安全工程師・中級考古題";
-    document.getElementById("hsub").textContent = "中級 I21 規劃實務＋I22 防護實務：官方 115 年各 40 題（含複選、題組），另有 108–114 年參考題 415 題（網路整理，答案多數為 Claude 解答）";
+    document.getElementById("hsub").textContent = "中級 I21 規劃實務＋I22 防護實務：官方 115-2 各 40 題（含複選、題組），另有 108～115-1 參考題 874 題（網路整理，答案多數為 Claude 解答）";
     document.getElementById("lvname").textContent = "中級";
-    document.getElementById("tabRefs").hidden = false;
   }
   // 中級參考題（ref.json）：網路整理的 108–114 年歷屆題，答案標示來源（官方／筆記／Claude 解答），缺附圖的題目沒有答案
   let REF = null;
-  const AO = { official: "官方答案（筆記作者引用）", salt: "HeyMrSalt 筆記標的答案", claude: "Claude 解答（非官方，可能有錯）", none: "缺附圖，無法判斷答案" };
+  const AO = { official: "官方答案（筆記作者引用）", salt: "HeyMrSalt 筆記標的答案", claude: "Claude 解答（非官方，可能有錯）", none: "缺附圖，無法判斷答案", vote: "依阿摩作答統計多數（缺附圖，非官方）" };
   const canAns = q => !!q.a;
   const isOk = (q, c) => !!c && (c === q.a || (q.alt || []).includes(c));
   const qLabel = (p, n) => "第 " + ((p.qs[n - 1] || {}).no || n) + " 題";
@@ -402,10 +401,11 @@ mark { background: var(--imp-soft); color: inherit; border-radius: 2px }
       parts.push(url ? el("a", { href: url, target: "_blank", rel: "noopener", text: nm }) : el("span", { text: nm }));
     });
     return el("div", { class: "refans" }, [
-      el("span", { class: "who" + (q.ao === "claude" ? " claude" : ""), text: AO[q.ao || "claude"] }),
+      el("span", { class: "who" + (q.ao === "claude" || q.ao === "vote" ? " claude" : ""), text: AO[q.ao || "claude"] }),
       q.x ? rich(q.x) : null,
       q.note ? el("p", { class: "refnote", text: "註：" + q.note }) : null,
-      el("div", { class: "srcs" }, ["出自："].concat(parts)),
+      q.st ? el("p", { class: "refnote", text: "阿摩作答統計：" + (() => { const t = Object.values(q.st).reduce((a, b) => a + b, 0) || 1; return Object.keys(q.st).map(k => k + " " + Math.round(q.st[k] * 100 / t) + "%").join("、") + "（共 " + t + " 次" + (q.a.length > 1 ? "，複選題是各選項被選的比例" : "") + "）"; })() }) : null,
+      el("div", { class: "srcs" }, ["出自："].concat(parts).concat(q.yurl ? ["・", el("a", { href: q.yurl, target: "_blank", rel: "noopener", text: "阿摩原題" })] : [])),
     ]);
   }
 
@@ -573,7 +573,7 @@ mark { background: var(--imp-soft); color: inherit; border-radius: 2px }
     body.append(head);
     if (p.ref) body.append(el("div", { class: "refbanner" }, [
       el("b", { text: "參考題：不是官方公布的試卷" }),
-      el("span", { text: "題目是官方原題，從網路上的整理（表單、筆記）一題一題收進來。官方沒有公布這些年度的試卷，所以答案多數是 Claude 解答：作答後會標出答案來源和理由，可能有錯，請搭配課本判斷。缺附圖的題目只能看題目。" }),
+      el("span", { text: "題目是官方原題，從網路上的整理（表單、筆記、阿摩題庫）一題一題收進來。官方沒有公布這些年度的試卷，所以答案多數是 Claude 解答：作答後會標出答案來源和理由，可能有錯，請搭配課本判斷。缺附圖的題目只能看題目。" }),
       el("a", { href: "#refs", text: "看每份參考資料收了哪些題 →" }),
     ]));
     if (inMock) {
@@ -729,9 +729,9 @@ mark { background: var(--imp-soft); color: inherit; border-radius: 2px }
   function renderRefs() {
     main.textContent = "";
     if (!REF) { main.append(el("p", { class: "empty", text: "參考資料載入失敗，請重新整理。" })); return; }
-    main.append(el("p", { class: "muted small", style: "margin:0 0 10px", text: "官方只公布最近一屆的中級試卷（115-2，已收在依年度）。其他年度的題目從下面這些網路資料一題一題收進來；同一題出現在好幾份資料時只收一次，作答後會標出它出自哪幾份。題號：綠色答對、紅色答錯、虛線是缺附圖沒有答案。" }));
+    main.append(el("p", { class: "muted small", style: "margin:0 0 10px", text: (LV === 2 ? "官方只公布最近一屆的中級試卷（115-2，已收在依年度）。其他年度" : "官方已撤下初級 113-2、114-1、114-2 的試卷，這幾場") + "的題目從下面這些網路資料一題一題收進來；同一題出現在好幾份資料時只收一次，作答後會標出它出自哪幾份。題號：綠色答對、紅色答錯、虛線是缺附圖沒有答案。" }));
     const list = el("div", { class: "srclist" });
-    (REF.official || []).forEach(o => list.append(el("article", { class: "srccard" }, [
+    (REF.official || []).filter(o => (o.lv || 2) === LV).forEach(o => list.append(el("article", { class: "srccard" }, [
       el("h3", null, [o.url ? el("a", { href: o.url, target: "_blank", rel: "noopener", text: o.name }) : o.name]),
       el("div", { class: "meta" }, [el("span", { class: "off", text: o.kind }), el("span", { text: o.ans })]),
       el("p", { text: o.note }),
@@ -740,6 +740,7 @@ mark { background: var(--imp-soft); color: inherit; border-radius: 2px }
       const s = REF.sources[k], rows = {};
       PAPERS.filter(p => p.ref).forEach(p => p.qs.forEach((q, i) => { if ((q.src || []).includes(k)) (rows[p.id] = rows[p.id] || []).push(i + 1); }));
       const total = Object.values(rows).reduce((a, b) => a + b.length, 0);
+      if (!total) return;   // 這一級沒有用到這份資料
       list.append(el("article", { class: "srccard" }, [
         el("h3", null, [s.url ? el("a", { href: s.url, target: "_blank", rel: "noopener", text: s.name }) : s.name]),
         el("div", { class: "meta" }, [el("span", { text: s.kind }), el("span", { text: s.ans }), el("span", { text: total + " 題" }), s.by ? el("span", { text: s.by }) : null]),
@@ -761,7 +762,7 @@ mark { background: var(--imp-soft); color: inherit; border-radius: 2px }
   function route() {
     const h = (location.hash || "#year").slice(1);
     let view = "year", focus = null;
-    if (h === "practice" || h === "wrong" || h === "search" || h === "notes" || (h === "refs" && LV === 2)) view = h;
+    if (h === "practice" || h === "wrong" || h === "search" || h === "notes" || h === "refs") view = h;
     else {
       const m = /^year\/([^/]+)(?:\/(\d+))?$/.exec(h);
       if (m && BY[m[1]]) { if (curPaper !== m[1]) { mockMode = false; mock = null; } curPaper = m[1]; focus = m[2] ? +m[2] : null; }
@@ -774,7 +775,7 @@ mark { background: var(--imp-soft); color: inherit; border-radius: 2px }
 
   fetch("data.json", { cache: "no-cache" }).then(r => r.json()).then(d => {
     PAPERS = d.papers.filter(p => LVS.includes(p.s));
-    return LV === 2 ? fetch("ref.json", { cache: "no-cache" }).then(r => r.json()).then(R => { REF = R; PAPERS = PAPERS.concat(R.papers); }, () => {}) : null;
+    return fetch("ref.json", { cache: "no-cache" }).then(r => r.json()).then(R => { REF = R; PAPERS = PAPERS.concat(R.papers.filter(p => LVS.includes(p.s))); }, () => {});
   }).then(() => {
     PAPERS.forEach(p => { BY[p.id] = p; });
     renderStats(); route(); sync();
