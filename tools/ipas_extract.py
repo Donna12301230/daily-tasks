@@ -168,7 +168,13 @@ def main():
         papers.append({"id": pid, "y": y, "r": r, "s": subj, "name": ("樣題" if rnd == "樣題" else f"{y} 年第 {r} 次") + "・" + SUBJ[subj],
                        "pdf": "pdf/" + name, "qs": qs})
     papers.sort(key=lambda x: (x["y"] == "", x["y"], x["r"], x["s"]), reverse=False)
-    json.dump({"papers": papers}, open(os.path.join(APP, "data.json"), "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
+    out = {"papers": papers}
+    try:   # 內建解析（tools/ipas_notes.py 寫進來的）留著
+        old = json.load(open(os.path.join(APP, "data.json"), encoding="utf-8"))
+        if old.get("notes"): out["notes"] = old["notes"]
+    except (OSError, ValueError):
+        pass
+    json.dump(out, open(os.path.join(APP, "data.json"), "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
     n = sum(len(p["qs"]) for p in papers); ni = sum(1 for p in papers for q in p["qs"] if q.get("img"))
     print(f"{len(papers)} 份、{n} 題，{ni} 題有截圖")
 
