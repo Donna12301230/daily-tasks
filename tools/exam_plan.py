@@ -77,9 +77,14 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import ipas_books  # noqa: E402
 
 
+# 初級參考題（ref.json：113-2、114-1、114-2，官方已撤下，題目取自阿摩、答案為 Claude 解答）也排進每日進度
+_RP = os.path.join(ROOT, "apps/ipas/ref.json")
+REFP = [p for p in json.load(open(_RP, encoding="utf-8"))["papers"] if p["s"] in ("I11", "I12")] if os.path.exists(_RP) else []
+
+
 def book(s):
     qs = {}
-    for p in IP["papers"]:
+    for p in IP["papers"] + REFP:
         if p["s"] != s:
             continue
         rnd = p["y"] + "-" + p["r"] if p["y"] else "樣題"
