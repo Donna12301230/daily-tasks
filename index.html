@@ -1142,7 +1142,7 @@ table.pm td.c-key { text-align: center }
     const note = it.detail && it.tag === "讀" ? '<span class="row-note">' + esc(it.qs ? String(it.detail).split(/\n/).join("／") : String(it.detail).split(/\n/)[0]) + "</span>" : "";
     const nm = it.qs && it.qs.length ? cfg().mods.find(x => x.type === (it.src === "exam" && SUBJ[subOf(it)] ? SUBJ[subOf(it)].app : "nsysuApp") && !x.hidden) : null;
     const qa = nm ? it.qs.map(q => { const st = pqStat(nm.type, q[1]), lb = PQ_LB[st.s] || "";
-      return '<a class="btn ghost sm' + (st.s ? " q-" + st.s : "") + '" href="#m-' + esc(nm.id) + "/" + esc(q[1]) + '" title="' + (lb ? lb + "・" : "") + (st.x ? "有解析・" : "") + '打開考古題這一題">'
+      return '<a class="btn ghost sm' + (st.s ? " q-" + st.s : "") + '" href="#m-' + esc(nm.id) + "/" + esc(q[1]) + '" title="' + (lb ? lb + "・" : "") + (st.x ? "有筆記・" : "") + '打開考古題這一題">'
         + (st.s ? '<span aria-hidden="true">' + (st.s === "bad" ? "✗" : "✓") + "</span>" : "") + esc(q[0]) + (st.x ? '<span class="q-x" aria-hidden="true">✎</span>' : "") + (lb ? '<span class="sr">（' + lb + "）</span>" : "") + "</a>"; }).join("") : "";
     const acts = (to && !qa ? '<a class="btn ghost sm" href="#m-' + esc(to.id) + '">打開' + esc(to.name) + "</a>" : "") + (o.acts || "");
     return '<div class="row' + (it.done ? " is-done" : "") + (qa ? " has-qs" : "") + '"><input type="checkbox" id="wb-' + id + k + '" data-act="wbdone" data-id="' + id + '"' + chk(it.done) + ' aria-label="完成：' + esc(it.title) + '">'
@@ -1310,7 +1310,7 @@ table.pm td.c-key { text-align: center }
     ref = String(ref || "");
     if (type === "ipasApp" || type === "ipas2App") {
       const m = /^year\/([^/]+)\/(\d+)$/.exec(ref), s = m && readLS("ipas-pq-v1"), r = s && s[m[1]] && s[m[1]].q && s[m[1]].q[m[2]];
-      return r ? { s: r.c ? (r.s === "bad" ? "bad" : "ok") : "", x: !!r.x } : {};
+      return r ? { s: r.c ? (r.s === "bad" ? "bad" : "ok") : "", x: !!(r.a || r.x) } : {};
     }
     if (type === "nsysuApp") {
       const m = /^y(cs|mis)(\d{2,3})-p\d+-(.+)$/.exec(ref), s = m && readLS("nsysu-pq-v1"), ps = s && s[m[1] + m[2]], qs = ps && ps.q;
