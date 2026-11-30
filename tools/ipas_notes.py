@@ -83,8 +83,14 @@ def main():
             if len(heads) != len(q["o"]) or any(not h.startswith("(%s)" % LET[i]) for i, h in enumerate(heads)):
                 sys.exit("%s：第 %d 題的選項標題要依序寫 (A)～(%s)" % (path, n, LET[len(q["o"]) - 1]))
             ans = "、".join("(%s) %s" % (L, q["o"][LET.index(L)]) for L in q["a"])
+            answer = [["這題的正確答案是 ", False], [ans, True], ["。", False]]
+            if q.get("free"):     # 疑義後全體送分
+                answer = [["這題官方公告", False], ["全體送分", True], ["（原答案 " + ans + "）。", False]]
+            elif q.get("ok"):     # 疑義後另一個答案也給分
+                alt = "、".join("(%s) %s" % (L, q["o"][LET.index(L)]) for L in q["ok"] if L not in q["a"])
+                answer += [["官方另公告 ", False], [alt, True], [" 也給分。", False]]
             out["%s/%d" % (pid, n)] = {
-                "answer": [["這題的正確答案是 ", False], [ans, True], ["。", False]],
+                "answer": answer,
                 "items": nt["items"],
                 "opts_title": "各選項解析",
                 "opts": nt["opts"],

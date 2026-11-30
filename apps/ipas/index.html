@@ -255,8 +255,15 @@ mark { background: var(--imp-soft); color: inherit; border-radius: 2px }
     document.getElementById("synctext").textContent = text;
   }
   // 作答：第一次答錯就收進錯題本；在錯題本裡答對就移出（答錯次數留著）
+  // 疑義後的給分：q.ok＝這幾個答案都給分（例如 "BC"），q.free＝全體送分
+  const isOk = (q, c) => !!c && (q.free ? true : q.ok ? q.ok.includes(c) : c === q.a);
+  const okNote = q => q.free ? "（官方公告本題全體送分）" : q.ok ? "（官方公告 " + q.ok.split("").map(L => "(" + L + ")").join("、") + " 皆給分）" : "";
+  // 以前選了也給分的答案、當時被記成答錯的，照官方給分改成答對（答錯次數不動）
+  function fixAccepted() {
+    PAPERS.forEach(p => { const qs = (state[p.id] || {}).q || {}; Object.keys(qs).forEach(k => { const r = qs[k], q = p.qs[k - 1]; if (q && r.c && r.s === "bad" && isOk(q, r.c)) r.s = "ok"; }); });
+  }
   function answer(pid, n, c) {
-    const q = BY[pid].qs[n - 1], r = rec(pid, n) || {}, ok = c === q.a;
+    const q = BY[pid].qs[n - 1], r = rec(pid, n) || {}, ok = isOk(q, c);
     setRec(pid, n, { c, s: ok ? "ok" : "bad", w: (r.w || 0) + (ok ? 0 : 1) });
   }
 
@@ -347,7 +354,8 @@ mark { background: var(--imp-soft); color: inherit; border-radius: 2px }
       let cls = "opt", tag = "";
       if (reveal) {
         if (has(q.a, L)) { cls += " right"; tag = has(chosen, L) ? "✓ 你的答案" : "✓ 正確答案"; }
-        else if (has(chosen, L)) { cls += " wrong"; tag = "✗ 你的答案"; }
+        else if (q.ok && has(q.ok, L)) { cls += " right"; tag = has(chosen, L) ? "✓ 你的答案（也給分）" : "✓ 也給分"; }
+        else if (has(chosen, L)) { cls += q.free ? " right" : " wrong"; tag = q.free ? "✓ 你的答案（送分）" : "✗ 你的答案"; }
       } else if ((opts.mock && has(chosen, L)) || (multi && has(sel, L))) cls += " pick";
       const b = el("button", { type: "button", class: cls, disabled: reveal, "aria-pressed": opts.mock || multi ? String(opts.mock ? has(chosen, L) : has(sel, L)) : null },
         [el("span", { class: "L", text: "(" + L + ")" }), el("span", { class: "t" }, hlText(t, opts.q)), el("span", { class: "tag", text: tag })]);
@@ -356,14 +364,14 @@ mark { background: var(--imp-soft); color: inherit; border-radius: 2px }
         if (multi) { box.replaceWith(qcard(pid, n, Object.assign({}, opts, { sel: sortL(has(sel, L) ? sel.replace(L, "") : sel + L) }))); return; }
         answer(pid, n, L);
         box.replaceWith(qcard(pid, n, opts));
-        if (opts.after) opts.after(L === q.a);
+        if (opts.after) opts.after(isOk(q, L));
       });
       list.append(b);
     });
     box.append(list);
     if (multi && !reveal && !opts.mock) box.append(el("div", { class: "row" }, [el("button", { type: "button", class: "btn primary", disabled: !sel, text: "送出（複選）",
-      onclick: () => { answer(pid, n, sel); box.replaceWith(qcard(pid, n, Object.assign({}, opts, { sel: "" }))); if (opts.after) opts.after(sel === q.a); } })]));
-    if (reveal) box.append(el("div", { class: "res " + (chosen === q.a ? "ok" : "bad"), text: chosen === q.a ? "答對了" : "答錯了，正確答案是 (" + q.a + ")" + (opts.wrongBook ? "" : "，已收進錯題本") }));
+      onclick: () => { answer(pid, n, sel); box.replaceWith(qcard(pid, n, Object.assign({}, opts, { sel: "" }))); if (opts.after) opts.after(isOk(q, sel)); } })]));
+    if (reveal) { const good = isOk(q, chosen); box.append(el("div", { class: "res " + (good ? "ok" : "bad"), text: good ? "答對了" + okNote(q) : "答錯了，正確答案是 (" + q.a + ")" + okNote(q) + (opts.wrongBook ? "" : "，已收進錯題本") })); }
     if (reveal) box.append(...notePart(pid, n));
     return box;
   }
@@ -657,7 +665,7 @@ mark { background: var(--imp-soft); color: inherit; border-radius: 2px }
       list.append(el("article", { class: "nb-item" }, [
         el("h3", null, [el("a", { href: "#year/" + pid + "/" + n, text: shortName(p) + " 第 " + n + " 題" }), q.u ? el("span", { text: "章節 " + q.u }) : null, r.w ? el("span", { text: "答錯過 " + r.w + " 次" }) : null]),
         el("p", { class: "stem", text: q.q }),
-        el("p", { class: "nb-ans" }, ["這題的正確答案是 ", el("b", { text: q.a.split("").map(opt).join("、") }), "。", r.c && r.c !== q.a ? el("span", { class: "w", text: "（我選 " + r.c.split("").map(opt).join("、") + "）" }) : null]),
+        el("p", { class: "nb-ans" }, ["這題的正確答案是 ", el("b", { text: q.a.split("").map(opt).join("、") }), "。", r.c && !isOk(q, r.c) ? el("span", { class: "w", text: "（我選 " + r.c.split("").map(opt).join("、") + "）" }) : null]),
         an ? noteEl(Object.assign({}, an, { answer: null })) : null,
         view,
       ]));
@@ -705,7 +713,7 @@ mark { background: var(--imp-soft); color: inherit; border-radius: 2px }
         const left = p.qs.length - Object.keys(mock.picks).length;
         if (left && !confirm("還有 " + left + " 題沒作答，確定交卷？（沒作答的不算分，也不會記錄）")) return;
         let ok = 0;
-        Object.entries(mock.picks).forEach(([k, c]) => { answer(p.id, +k, c); if (c === p.qs[k - 1].a) ok++; });
+        Object.entries(mock.picks).forEach(([k, c]) => { answer(p.id, +k, c); if (isOk(p.qs[k - 1], c)) ok++; });
         const total = p.qs.length;
         mockMode = false; mock = null;
         renderYear();
@@ -862,7 +870,7 @@ mark { background: var(--imp-soft); color: inherit; border-radius: 2px }
   window.addEventListener("hashchange", route);
 
   fetch("data.json", { cache: "no-cache" }).then(r => r.json()).then(d => {
-    PAPERS = d.papers.filter(p => LVS.includes(p.s)); PAPERS.forEach(p => { BY[p.id] = p; }); NOTES = d.notes || {};
+    PAPERS = d.papers.filter(p => LVS.includes(p.s)); PAPERS.forEach(p => { BY[p.id] = p; }); NOTES = d.notes || {}; fixAccepted(); saveLocal();
     renderStats(); route(); sync();
   }).catch(() => { main.innerHTML = '<p class="empty">題目載入失敗，請重新整理。</p>'; });
 
@@ -893,7 +901,7 @@ mark { background: var(--imp-soft); color: inherit; border-radius: 2px }
         }
         setSync(true, "作答紀錄已存到你的帳號，換裝置也看得到");
         // 正在做隨機練習或模擬考時不重畫，免得題目跳掉
-        if (touched) { saveLocal(); renderStats(); const a = document.activeElement; if (!pr.run && !mockMode && location.hash.slice(1) !== "search" && !(a && (a.tagName === "TEXTAREA" || a.isContentEditable))) route(); }
+        if (touched) { fixAccepted(); saveLocal(); renderStats(); const a = document.activeElement; if (!pr.run && !mockMode && location.hash.slice(1) !== "search" && !(a && (a.tagName === "TEXTAREA" || a.isContentEditable))) route(); }
       }, () => { clearTimeout(timer); dbCol = null; setSync(false, "無法存到帳號，先存在這個瀏覽器"); });
     } catch (e) { /* 留在這個瀏覽器 */ }
   }

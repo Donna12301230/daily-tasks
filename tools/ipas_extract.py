@@ -1,7 +1,8 @@
 # -*- coding: utf-8 -*-
 """把 iPAS 資安初級、中級考古題 PDF 轉成題目資料（apps/ipas/data.json），有圖或表的題目另外截圖。
 
-用法：python tools/ipas_extract.py
+用法：python tools/ipas_extract.py（全部重做，含截圖）
+      python tools/ipas_extract.py --text（只重讀題目文字和答案欄的給分註記，合併進現有 data.json）
 需要 poppler（pdftotext、pdftohtml、pdftoppm）。PDF 放在 apps/ipas/pdf/，檔名「場次_I11…pdf」（初級 I11、I12 每份 50 題；中級 I21、I22 每份 40 題，有複選和題組）。
 """
 import glob, json, os, re, subprocess, sys, tempfile
@@ -22,9 +23,13 @@ def run(*a):
 
 def header(line):
     s = line.strip()
-    return (not s or re.fullmatch(r"\d{1,2}", s) or "初級試題" in s or "能力鑑定樣題" in s or s.startswith("科目")
+    return (not s or re.fullmatch(r"\d{1,2}", s) or "初級試題" in s or "能力鑑定試題" in s or "能力鑑定樣題" in s or s.startswith("科目")
             or "考試日期" in s or re.search(r"第\s*\d+\s*頁，共", s) or s.startswith("單選題")
             or "公告試題" in s or re.fullmatch(r"答案\s*題目", s) or re.match(r"[一二三]、\s*選擇題", s) or "以下空白" in s or re.fullmatch(r"第[一二]科：\S+", s))
+
+
+# 答案欄（每行最左邊）除了正確答案，有時還有疑義後的註記：另一個也給分的答案字母、「皆給分」「全部皆給分」「全體送分」直排在邊上
+MARG = re.compile(r"^\s{0,2}([A-D]|[皆給分全體部送])(?:\s{2,}(\S.*)|\s*)$")
 
 
 def parse_text(path):
@@ -44,6 +49,12 @@ def parse_text(path):
                 pend["a"] = line.strip(); pend = None; continue
             if not cur:
                 continue
+            mg = MARG.match(line)
+            if mg:   # 邊欄記號記下來，不算進題目文字
+                cur["m"] = cur.get("m", "") + mg.group(1)
+                line = "       " + (mg.group(2) or "")
+                if not line.strip():
+                    continue
             parts = re.split(r"\(([A-D])\)", line)
             if len(parts) > 1:
                 pre = parts[0].strip()
@@ -53,6 +64,14 @@ def parse_text(path):
                     cur["o"].append(parts[k + 1].strip())
             else:
                 add(cur, line.strip())
+    for q in qs:
+        m = q.pop("m", "")
+        if "送" in m or ("全" in m and "皆" in m):
+            q["free"] = 1                      # 全體送分：選哪個都算對
+        else:
+            alt = sorted(set(re.findall(r"[A-D]", m)) - set(q["a"]))
+            if alt and len(q["a"]) == 1:
+                q["ok"] = "".join(sorted(set(q["a"]) | set(alt)))   # 這幾個答案都給分
     return qs
 
 
@@ -119,6 +138,33 @@ def images(path):
     return res
 
 
+def text_only():
+    """只重讀題目文字（題幹、選項）與答案欄的給分註記，合併進現有的 data.json；截圖、章節標記、解析都不動。"""
+    path_json = os.path.join(APP, "data.json")
+    data = json.load(open(path_json, encoding="utf-8"))
+    by = {p["id"]: p for p in data["papers"]}
+    for path in sorted(glob.glob(os.path.join(PDF, "*.pdf"))):
+        name = os.path.basename(path)
+        rnd, rest = name.split("_", 1)
+        pid = ("s" if rnd == "樣題" else rnd) + "-" + rest[:3]
+        p = by.get(pid)
+        if not p:
+            print(f"  ⚠ data.json 沒有 {pid}，請跑完整的 ipas_extract.py"); continue
+        qs = parse_text(path)
+        if len(qs) != len(p["qs"]):
+            print(f"  ⚠ {name}: 題數 {len(qs)} 和 data.json 的 {len(p['qs'])} 不同，略過"); continue
+        for q, old in zip(qs, p["qs"]):
+            if q["a"] != old["a"]:
+                print(f"  ⚠ {pid} 答案不同：{q['a']} / {old['a']}")
+            old["q"] = tidy(q["q"]); old["o"] = [tidy(o) for o in q["o"]]
+            for k in ("ok", "free"):
+                if k in q: old[k] = q[k]
+                else: old.pop(k, None)
+    json.dump(data, open(path_json, "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
+    marks = [(p["id"], i + 1, q.get("ok") or "全體送分") for p in data["papers"] for i, q in enumerate(p["qs"]) if q.get("ok") or q.get("free")]
+    print("給分註記：", marks)
+
+
 def main():
     os.makedirs(IMG, exist_ok=True)
     for f in glob.glob(os.path.join(IMG, "*.jpg")):
@@ -181,4 +227,4 @@ def main():
 
 if __name__ == "__main__":
     sys.stdout.reconfigure(encoding="utf-8")
-    main()
+    text_only() if "--text" in sys.argv else main()
