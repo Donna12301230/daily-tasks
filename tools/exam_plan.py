@@ -61,15 +61,21 @@ def groups(s):
 IP = json.load(open(os.path.join(ROOT, "apps/ipas/data.json"), encoding="utf-8"))
 
 
+# 中級：官方 115-2 加上參考題（ref.json 108～115-1，網路整理、答案多數為 Claude 解答；沒有答案的題目不排）
+_REF2 = [p for p in json.load(open(os.path.join(ROOT, "apps/ipas/ref.json"), encoding="utf-8"))["papers"] if p["s"] in ("I21", "I22")] if os.path.exists(os.path.join(ROOT, "apps/ipas/ref.json")) else []
+
+
 def ipas(s):
     order = {c: i for i, (c, _) in enumerate(IP["ch"][s])}
     names = dict(IP["ch"][s])
     rows = []
-    for p in IP["papers"]:
+    for p in IP["papers"] + _REF2:
         if p["s"] != s:
             continue
-        rnd = p["y"] + "-" + p["r"] if p["y"] else "樣題"
+        rnd = p.get("rk") or (p["y"] + "-" + p["r"] if p["y"] else "樣題")
         for n, q in enumerate(p["qs"], 1):
+            if not q.get("a"):
+                continue
             yk = -int(p["y"]) * 10 - int(p["r"]) if p["y"] else 0
             rows.append((order[q["c"]], yk, n, [rnd + " #" + str(n), "year/" + p["id"] + "/" + str(n), names[q["c"]].split("：")[0], q["c"]]))
     rows.sort(key=lambda x: x[:3])
@@ -83,12 +89,18 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import ipas_books  # noqa: E402
 
 
+# 初級參考題（ref.json：107、108、108 樣題、113-2、114-1、114-2，官方沒有公開或已撤下，題目取自阿摩、答案為 Claude 解答）也排進每日進度；
+# 場次標籤用 rk（例如「108 樣題」），沒有就是「年-次」
+_RP = os.path.join(ROOT, "apps/ipas/ref.json")
+REFP = [p for p in json.load(open(_RP, encoding="utf-8"))["papers"] if p["s"] in ("I11", "I12")] if os.path.exists(_RP) else []
+
+
 def book(s):
     qs = {}
-    for p in IP["papers"]:
+    for p in IP["papers"] + REFP:
         if p["s"] != s:
             continue
-        rnd = p["y"] + "-" + p["r"] if p["y"] else "樣題"
+        rnd = p.get("rk") or p["y"] + "-" + p["r"] if p["y"] else "樣題"
         yk = -int(p["y"]) * 10 - int(p["r"]) if p["y"] else 0
         for n, q in enumerate(p["qs"], 1):
             qs.setdefault(q["u"], []).append((yk, n, [rnd + " #" + str(n), "year/" + p["id"] + "/" + str(n)]))
@@ -124,7 +136,7 @@ def mock(s):
     return out
 
 
-plan = {"cs": groups("cs") + mock("cs"), "mis": groups("mis") + mock("mis"), "ipm": book("I11"), "ipt": book("I12"), "ipr": ipas("I21"), "ipd": ipas("I22"), "toeic7": toeic(7), "toeic8": toeic(8)}
+plan = {"cs": groups("cs") + mock("cs"), "mis": groups("mis") + mock("mis"), "ipm": book("I11"), "ipt": book("I12"), "ipr": ipas("I21"), "ipd": ipas("I22"), "toeic7": [], "toeic8": toeic(8)}   # Vol.7 給多益第一場：工作台原本的多益線已經排了整回模考、檢討、重寫，這條線只排 Vol.8（第二場）
 js = "const EXAM_PLAN = " + json.dumps(plan, ensure_ascii=False, separators=(",", ":")) + ";"
 path = os.path.join(ROOT, "apps/workbench/index.html")
 html = open(path, encoding="utf-8").read()

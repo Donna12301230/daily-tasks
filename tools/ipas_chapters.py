@@ -119,6 +119,43 @@ for p in D["papers"]:
         q["c"] = c
         cnt[p["s"]][c] += 1
 json.dump(D, open(PATH, "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
+# 初級參考題（apps/ipas/ref.json：107、108、108 樣題，和官方已撤下的 113-2、114-1、114-2，題目取自阿摩線上測驗）也標章節與小節，讓每日進度排得進去
+REF_PATH = os.path.join(ROOT, "apps/ipas/ref.json")
+if os.path.exists(REF_PATH):
+    R = json.load(open(REF_PATH, encoding="utf-8"))
+    nref = 0
+    # 中級參考題：用中級的粗分章節標 c（排進中級每日進度用）；判斷不出來的沿用前一題
+    for p in R["papers"]:
+        if p["s"] not in ("I21", "I22"):
+            continue
+        prev = None
+        for q in p["qs"]:
+            c = score(p["s"], q) or prev or RX[p["s"]][0][0]
+            prev = c
+            q["c"] = c
+            cnt[p["s"]][c] += 1
+    for p in R["papers"]:
+        if p["s"] not in ipas_books.BOOKS:
+            continue
+        prev = None
+        for q in p["qs"]:
+            c = score(p["s"], q)
+            if not c:
+                c = prev or RX[p["s"]][0][0]
+                guess += 1
+            prev = c
+            hint = HINT[p["s"]][c]
+            u, v = ipas_books.match(p["s"], q, hint)
+            if not u or v < 2:
+                us = [x["u"] for x in book_units[p["s"]] if x["sec"] == hint]
+                u = min(us, key=lambda x: (load[(p["s"], x)], us.index(x)))
+            load[(p["s"], u)] += 1
+            q["u"] = u
+            q["c"] = u.rsplit(".", 1)[0]
+            cnt[p["s"]][q["c"]] += 1
+            nref += 1
+    json.dump(R, open(REF_PATH, "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
+    print("初級參考題標章節：%d 題" % nref)
 for s in CH:
     print(s, ", ".join("%s %d" % (c, cnt[s][c]) for c, _ in D["ch"][s]))
 print("沿用前一題章節：%d 題" % guess)
