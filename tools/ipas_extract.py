@@ -38,11 +38,32 @@ def header(line):
             or "公告試題" in s or re.fullmatch(r"\d{3}\s*年度\S*能力鑑定試題", s) or re.fullmatch(r"答案\s*題目", s) or re.match(r"[一二三]、\s*選擇題", s) or "以下空白" in s or re.fullmatch(r"第[一二]科：\S+", s))
 
 
+def unswap(lines):
+    """全形標點的框跟前一段字重疊時，pdftotext -layout 會把同一行拆成兩行、標點那段排在前面，例如
+         「           。此外，評估……」
+         「       復原成本）」
+    標點那行不是接在上一行的行尾（一般跨行時標點行的縮排就是上一行結尾的位置），
+    而下一行很短、剛好塞得進標點那行左邊的空白，就是同一行，換回原本的順序。"""
+    out, prev_end, i = list(lines), 0, 0
+    while i < len(out) - 1:
+        a, b = out[i], out[i + 1]
+        ma, mb = re.match(r"^(\s+)[。，、；：]", a), re.match(r"^(\s+)(\S.*?)\s*$", b)
+        if ma and mb and len(ma.group(1)) < prev_end - 3 and not re.match(r"[。，、；：(（]", mb.group(2)) \
+                and len(mb.group(1)) < len(ma.group(1)) and len(mb.group(1)) + len(mb.group(2)) <= len(ma.group(1)) + 1:
+            out[i], out[i + 1] = b, a
+            prev_end = len(a.rstrip()); i += 2
+            continue
+        if a.strip():
+            prev_end = len(a.rstrip())
+        i += 1
+    return out
+
+
 def parse_text(path):
     pages = run("pdftotext", "-layout", path, "-").split("\f")
     qs, cur, pend = [], None, None   # pend: 111-2 那種答案寫在題號下一行
     for pi, page in enumerate(pages, 1):
-        for raw in page.split("\n"):
+        for raw in unswap(page.split("\n")):
             line = raw.translate(FW).rstrip()
             if header(line):
                 continue
@@ -96,6 +117,8 @@ def margin(q, pid, n):
 def join(a, b):
     if not a: return b
     if not b: return a
+    if b.startswith("•"):   # 條列項目之間空一格，不要黏在一起
+        return a + " " + b
     if re.match(r"[\u0000-ɏ]", a[-1]) and re.match(r"[\u0000-ɏ]", b[0]):
         return a + " " + b
     return a + b
