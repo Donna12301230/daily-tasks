@@ -83,7 +83,8 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import ipas_books  # noqa: E402
 
 
-# 初級參考題（ref.json：113-2、114-1、114-2，官方已撤下，題目取自阿摩、答案為 Claude 解答）也排進每日進度
+# 初級參考題（ref.json：107、108、108 樣題、113-2、114-1、114-2，官方沒有公開或已撤下，題目取自阿摩、答案為 Claude 解答）也排進每日進度；
+# 場次標籤用 rk（例如「108 樣題」），沒有就是「年-次」
 _RP = os.path.join(ROOT, "apps/ipas/ref.json")
 REFP = [p for p in json.load(open(_RP, encoding="utf-8"))["papers"] if p["s"] in ("I11", "I12")] if os.path.exists(_RP) else []
 
@@ -93,7 +94,7 @@ def book(s):
     for p in IP["papers"] + REFP:
         if p["s"] != s:
             continue
-        rnd = p["y"] + "-" + p["r"] if p["y"] else "樣題"
+        rnd = p.get("rk") or p["y"] + "-" + p["r"] if p["y"] else "樣題"
         yk = -int(p["y"]) * 10 - int(p["r"]) if p["y"] else 0
         for n, q in enumerate(p["qs"], 1):
             qs.setdefault(q["u"], []).append((yk, n, [rnd + " #" + str(n), "year/" + p["id"] + "/" + str(n)]))

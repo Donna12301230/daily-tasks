@@ -571,7 +571,7 @@ table.pm td.c-key { text-align: center }
      互動用 data-act 交給下面的 CLICK / CHANGE 處理。
      類型自己的設定與小清單放在 mods/{模組id}，大量資料各自一個集合。 */
   // 內建網站的版本：改了 apps/ 底下的網站就把這個值換掉，瀏覽器才不會繼續用快取裡的舊版
-  const BUILD = "20261130a";
+  const BUILD = "20261130b";
   const TYPES = {
     today: { label: "今天", desc: "一份清單看完今天：任務、里程碑、考試、工作台的課程與讀書、固定時段。", view: vToday },
     // 總覽的月曆、甘特圖、重要日期共用同一個工作台頁面（frame），只是打開不同的畫面（hash）
@@ -594,7 +594,7 @@ table.pm td.c-key { text-align: center }
     // 考古題：平台的「選擇考古題」頁列出每一套（group: "examBanks" 的模組會收在它底下）
     examBanks: { label: "考古題", desc: "選一套考古題進去練習：目前有中山資管、iPAS 資安初級、iPAS 資安中級，之後可以加多益等。", view: vExamBanks },
     nsysuApp: { label: "中山資管考古題", desc: "資管碩士班甲組・計算機概論＋管理資訊系統・94–115 學年度：依年度、依章節、錯題本。", src: "apps/nsysu/index.html", group: "examBanks" },
-    ipasApp: { label: "iPAS 資安初級考古題", desc: "資訊安全工程師・初級 I11 管理＋I12 技術：官方 109–113-1、115-1 年＋樣題 1100 題單選，加上 113-2～114-2 參考題 300 題（答案為 Claude 解答）：依年度、模擬考、隨機練習、錯題本、解析本、搜尋、參考資源。", src: "apps/ipas/index.html", group: "examBanks" },
+    ipasApp: { label: "iPAS 資安初級考古題", desc: "資訊安全工程師・初級 I11 管理＋I12 技術：官方 109–113-1、115-1 年＋樣題 1100 題單選，加上 107、108、108 樣題、113-2～114-2 參考題 600 題（答案多數為 Claude 解答）：依年度、模擬考、隨機練習、錯題本、解析本、搜尋、參考資源。", src: "apps/ipas/index.html", group: "examBanks" },
     ipas2App: { label: "iPAS 資安中級考古題", desc: "資訊安全工程師・中級 I21 規劃實務＋I22 防護實務：官方 115 年 80 題（含複選、題組），加上 108～115-1 年參考題 874 題（從網路整理一題一題收進來，答案標示來源）：依年度、模擬考、隨機練習、錯題本、解析本、搜尋、參考資源。", src: "apps/ipas/index.html?lv=2", group: "examBanks" },
     // group：預設收進同一區的這種模組頁裡（不佔分頁），可在「擴充」改成獨立分頁
     osNotesApp: { label: "作業系統筆記", desc: "空大作業系統的白話筆記、考試重點、小測驗和互動示範。", src: "apps/os-notes/index.html", group: "notes" },
@@ -2681,7 +2681,7 @@ table.pm td.c-key { text-align: center }
      週六、週日（補課日）、假日、空大期中／期末考那一週不排；iPAS 衝刺期中山暫停；延後時同一科後面的整組往後挪。 */
   const EXAM_VER = 7;   // 7：週六也變成補課日，明天起重排   // 題目有變（例如計概加進 C 語言）靠 EXAM_REV 觸發重排   // 3：事項編號改成「科目＋日期」並清掉重複；4：同一天題目一樣、或同一筆在兩個月份的也算重複；5：整份重寫月份文件（之前寫入被拒絕但排程紀錄已寫成功的，要重排一次）
   // EXAM_REV:BEGIN
-  const EXAM_REV = {"cs": "95b59371", "mis": "1670b0f7", "ipm": "d7f6eade", "ipt": "25872573", "ipr": "0f9c2c26", "ipd": "c0a64217", "toeic7": "e8a4c7bf", "toeic8": "d5e3dd28"};
+  const EXAM_REV = {"cs": "95b59371", "mis": "1670b0f7", "ipm": "7d24e606", "ipt": "3248b5c5", "ipr": "0f9c2c26", "ipd": "c0a64217", "toeic7": "e8a4c7bf", "toeic8": "d5e3dd28"};
   // EXAM_REV:END
   const firstExam = (re, not) => arr("exams").filter(e => isDate(e.date) && re.test(e.name || "") && !(not && not.test(e.name || ""))).sort(byDate);
   const nsysuExam = () => { const t0 = today(), xs = arr("exams").filter(e => isDate(e.date) && e.date > t0);

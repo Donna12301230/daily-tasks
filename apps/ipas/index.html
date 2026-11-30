@@ -204,7 +204,7 @@ mark { background: var(--imp-soft); color: inherit; border-radius: 2px }
 <div class="wrap">
   <header class="top">
     <h1 id="h1">iPAS 資訊安全工程師・初級考古題</h1>
-    <p class="sub" id="hsub">初級 I11 管理＋I12 技術：官方 109–113-1、115-1 年＋樣題（每份 50 題單選），另有 113-2～114-2 參考題 300 題（答案為 Claude 解答）</p>
+    <p class="sub" id="hsub">初級 I11 管理＋I12 技術：官方 109–113-1、115-1 年＋樣題（每份 50 題單選），另有 107、108、108 樣題、113-2～114-2 參考題 600 題（答案多數為 Claude 解答）</p>
     <span class="sync" id="sync"><i></i><span id="synctext">作答紀錄先存在這個瀏覽器</span></span>
   </header>
   <nav class="tabs" aria-label="檢視">
@@ -731,7 +731,7 @@ mark { background: var(--imp-soft); color: inherit; border-radius: 2px }
   function renderRefs() {
     main.textContent = "";
     if (!REF) { main.append(el("p", { class: "empty", text: "參考資料載入失敗，請重新整理。" })); return; }
-    main.append(el("p", { class: "muted small", style: "margin:0 0 10px", text: (LV === 2 ? "官方只公布最近一屆的中級試卷（115-2，已收在依年度）。其他年度" : "官方已撤下初級 113-2、114-1、114-2 的試卷，這幾場") + "的題目從下面這些網路資料一題一題收進來；同一題出現在好幾份資料時只收一次，作答後會標出它出自哪幾份。題號：綠色答對、紅色答錯、虛線是缺附圖沒有答案。" }));
+    main.append(el("p", { class: "muted small", style: "margin:0 0 10px", text: (LV === 2 ? "官方只公布最近一屆的中級試卷（115-2，已收在依年度）。其他年度" : "官方沒有公開初級 107、108 年和 108 樣題，113-2、114-1、114-2 的試卷也已撤下，這幾場") + "的題目從下面這些網路資料一題一題收進來；同一題出現在好幾份資料時只收一次，作答後會標出它出自哪幾份。題號：綠色答對、紅色答錯、虛線是缺附圖沒有答案。" }));
     const list = el("div", { class: "srclist" });
     (REF.official || []).filter(o => (o.lv || 2) === LV).forEach(o => list.append(el("article", { class: "srccard" }, [
       el("h3", null, [o.url ? el("a", { href: o.url, target: "_blank", rel: "noopener", text: o.name }) : o.name]),
@@ -749,7 +749,7 @@ mark { background: var(--imp-soft); color: inherit; border-radius: 2px }
         el("p", { text: s.note }),
         el("div", { class: "srcq" }, Object.keys(rows).map(pid => {
           const p = BY[pid];
-          return el("div", null, [el("b", { text: p.y + "-" + p.r + " " + SHORT[p.s] })].concat(rows[pid].map(n => {
+          return el("div", null, [el("b", { text: rkey(p) + " " + SHORT[p.s] })].concat(rows[pid].map(n => {
             const q = p.qs[n - 1], r = rec(pid, n) || {};
             return el("a", { href: "#year/" + pid + "/" + n, class: !canAns(q) ? "na" : r.c ? (isOk(q, r.c) ? "ok" : "bad") : "", title: (canAns(q) ? AO[q.ao] : "缺附圖，沒有答案") + (r.c ? "・做過" : ""), text: String(q.no) });
           })));

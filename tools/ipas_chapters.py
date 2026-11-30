@@ -119,7 +119,7 @@ for p in D["papers"]:
         q["c"] = c
         cnt[p["s"]][c] += 1
 json.dump(D, open(PATH, "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
-# 初級參考題（apps/ipas/ref.json：官方已撤下的 113-2、114-1、114-2，題目取自阿摩線上測驗）也標章節與小節，讓每日進度排得進去
+# 初級參考題（apps/ipas/ref.json：107、108、108 樣題，和官方已撤下的 113-2、114-1、114-2，題目取自阿摩線上測驗）也標章節與小節，讓每日進度排得進去
 REF_PATH = os.path.join(ROOT, "apps/ipas/ref.json")
 if os.path.exists(REF_PATH):
     R = json.load(open(REF_PATH, encoding="utf-8"))
