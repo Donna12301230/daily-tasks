@@ -307,7 +307,9 @@ mark { background: var(--imp-soft); color: inherit; border-radius: 2px }
     (kids || []).forEach(c => c != null && c !== false && n.appendChild(typeof c === "string" ? document.createTextNode(c) : c));
     return n;
   }
-  const shortName = p => (p.y ? p.y + "-" + p.r : "樣題") + "・" + (p.ref ? SHORT[p.s] + "參考" : p.s);
+  // 場次標籤：參考題可自訂（例如「107」「108 樣題」），不然是「年-次」，官方樣題是「樣題」
+  const rkey = p => p.rk || (p.y ? p.y + "-" + p.r : "樣題");
+  const shortName = p => rkey(p) + "・" + (p.ref ? SHORT[p.s] + "參考" : p.s);
   function hlText(text, q) {
     if (!q) return [text];
     const out = [], low = text.toLowerCase(), ql = q.toLowerCase();
@@ -543,12 +545,12 @@ mark { background: var(--imp-soft); color: inherit; border-radius: 2px }
     const p = BY[curPaper];
     const rail = el("nav", { class: "rail", "aria-label": "選擇場次" });
     const rounds = [];
-    PAPERS.forEach(x => { const k = x.y ? x.y + "-" + x.r : "樣題"; if (!rounds.includes(k)) rounds.push(k); });
+    PAPERS.forEach(x => { const k = rkey(x); if (!rounds.includes(k)) rounds.push(k); });
     rounds.slice().sort((a, b) => (a === "樣題") - (b === "樣題") || (a < b ? 1 : -1)).forEach(k => {
-      const isRef = !PAPERS.some(y => !y.ref && (y.y ? y.y + "-" + y.r : "樣題") === k);
+      const isRef = !PAPERS.some(y => !y.ref && rkey(y) === k);
       const row = el("div", { class: "yr" }, [el("b", null, [k, isRef ? el("small", { text: "參考" }) : null])]);
-      Object.keys(SUBJ).filter(s => PAPERS.some(y => (y.y ? y.y + "-" + y.r : "樣題") === k && y.s === s)).forEach(s => {
-        const x = PAPERS.find(y => (y.y ? y.y + "-" + y.r : "樣題") === k && y.s === s);
+      Object.keys(SUBJ).filter(s => PAPERS.some(y => rkey(y) === k && y.s === s)).forEach(s => {
+        const x = PAPERS.find(y => rkey(y) === k && y.s === s);
         if (!x) { row.append(el("span")); return; }
         const st = paperStat(x.id);
         row.append(el("button", { type: "button", class: x.id === curPaper ? "cur" : "", "aria-current": x.id === curPaper ? "true" : null, title: x.name, onclick: () => go("year/" + x.id) },

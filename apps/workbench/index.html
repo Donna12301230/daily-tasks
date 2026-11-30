@@ -383,8 +383,8 @@ table.g tr.grp td.nm { box-shadow: inset 4px 0 0 var(--gc, transparent) }
     ui.open.delete(id);
     toast("已移到 " + mdw(to) + (n ? "，後面 " + n + " 天份" + lineOf(it) + "一起往後延" : ""));
   }
-  // 考古題整組往後延：同一科後面還沒做的題目一起往後挪同樣的「可讀書天數」（跟平台 moveExamSet 同一套：跳過週日、假日、iPAS 衝刺）
-  // 不排的日子：週日、假日，加上平台排程時記下的這一科不排的區間（空大考試週、iPAS 衝刺期中山暫停），跟平台 examRestS 同一套
+  // 考古題整組往後延：同一科後面還沒做的題目一起往後挪同樣的「可讀書天數」（跟平台 moveExamSet 同一套：跳過週末、假日、iPAS 衝刺）
+  // 不排的日子：週六、週日（補課日）、假日，加上平台排程時記下的這一科不排的區間（空大考試週、iPAS 衝刺期中山暫停），跟平台 examRestS 同一套
   const examRestOf = sub => { const offs = (((S.docs.meta || {}).examOff || {})[sub] || []).map(r => String(r).split("~")); return s => isRest(s) || offs.some(r => s >= r[0] && s <= r[1]); };
   function shiftExamAfter(it, to) {
     if (!(to > it.date)) return 0;
@@ -398,7 +398,9 @@ table.g tr.grp td.nm { box-shadow: inset 4px 0 0 var(--gc, transparent) }
     Object.keys(byDoc).forEach(doc => write(doc, { items: byDoc[doc] }));
     return rest.length;
   }
-  function isRest(s) { const m = derive().dayMeta[s]; return m ? !!m.rest : dow(s) === 0; }
+  // 補課日：週六、週日，加上標成複習日的日子（跟平台 restDay 同一套）
+  const weekend = s => dow(s) === 0 || dow(s) === 6;
+  function isRest(s) { const m = derive().dayMeta[s]; return weekend(s) || !!(m && m.rest); }
   function addWorkdays(s, n) { let x = s, k = 0; while (k < n) { x = addDays(x, 1); if (!isRest(x)) k++; } return x; }
   // 讀書線：碩班的考古題（計概、MIS）各自一條，其餘照 track
   // 考古題（src: "exam"）每一科一條（sub：cs、mis、ipm、ipt、toeic7/8），其餘照 track
@@ -422,12 +424,12 @@ table.g tr.grp td.nm { box-shadow: inset 4px 0 0 var(--gc, transparent) }
     const list = derive().items.filter(it => it.tag === "讀" && lineOf(it) === track && !it.done && !it.review && it.date >= from);
     if (!list.length) { toast("從 " + md(from) + " 起沒有未完成的" + track + "進度"); return; }
     const byDoc = {};
-    // 考古題那幾條線也跳過空大考試週、iPAS 衝刺期（跟平台排的時候同一套），其他線照原本跳過週日與假日
+    // 考古題那幾條線也跳過空大考試週、iPAS 衝刺期（跟平台排的時候同一套），其他線照原本跳過週末與假日
     const fwd = it => { const r = it.src === "exam" ? examRestOf(subOf(it)) : isRest; let x = it.date, k = 0; while (k < n) { x = addDays(x, 1); if (!r(x)) k++; } return x; };
     list.forEach(it => { (byDoc[it.bucket] = byDoc[it.bucket] || {})[it.id] = { date: fwd(it), moved: (it.moved || 0) + 1, orig: it.orig || it.date }; });
     Object.keys(byDoc).forEach(doc => write(doc, { items: byDoc[doc] }));
     const pausedS = list.some(it => it.src === "exam" && ["cs", "mis"].includes(subOf(it)));   // 中山那兩條線也跳過 iPAS 衝刺期
-    toast((LINE_NAME[track] || track) + "：" + list.length + " 項進度往後挪 " + n + " 天（跳過週日與假日" + (list[0].src === "exam" ? "、空大考試週" + (pausedS ? "、iPAS 衝刺期" : "") : "") + "）");
+    toast((LINE_NAME[track] || track) + "：" + list.length + " 項進度往後挪 " + n + " 天（跳過週末與假日" + (list[0].src === "exam" ? "、空大考試週" + (pausedS ? "、iPAS 衝刺期" : "") : "") + "）");
   }
   function addItem(date, tag, title, track) {
     title = (title || "").trim(); if (!title) return;
@@ -507,7 +509,7 @@ table.g tr.grp td.nm { box-shadow: inset 4px 0 0 var(--gc, transparent) }
       + '<div class="badges">'
       + (meta.ph ? '<span class="chip">' + esc(meta.ph) + "</span>" : "")
       + (meta.pp ? '<span class="chip bad">休養期・讀書減半</span>' : "")
-      + (meta.rest ? '<span class="chip">複習日</span>' : "")
+      + (meta.rest || weekend(day) ? '<span class="chip">補課日</span>' : "")
       + (meta.nou ? '<span class="chip">空大 ' + meta.nou + " 小時（照你的空大進度）</span>" : "")
       + "</div></div>";
     if (meta.notes && meta.notes.length) h += '<div class="notes">' + meta.notes.map(n => "<p>" + esc(n) + "</p>").join("") + "</div>";
@@ -604,7 +606,7 @@ table.g tr.grp td.nm { box-shadow: inset 4px 0 0 var(--gc, transparent) }
       boardOn(d).forEach(x => lines.push(x));
       its.filter(x => x.tag === "讀").forEach(x => lines.push({ tag: "讀", text: x.track + " " + x.title, done: x.done }));
       const late = d < t && its.some(x => !x.done && (x.tag === "交" || x.tag === "讀"));
-      const cls = ["cell", d.slice(0, 7) !== mon ? "out" : "", meta.pp ? "ppd" : (meta.rest || dow(d) === 0 ? "rest" : ""), d === t ? "today" : ""].join(" ");
+      const cls = ["cell", d.slice(0, 7) !== mon ? "out" : "", meta.pp ? "ppd" : (meta.rest || weekend(d) ? "rest" : ""), d === t ? "today" : ""].join(" ");
       h += '<button class="' + cls + '" data-act="openday" data-to="' + d + '" aria-label="' + esc(mdw(d)) + "，" + lines.length + " 項" + (late ? "，有未完成" : "") + '">'
         + '<span class="dn"><span>' + parse(d).getDate() + "</span>" + (late ? '<i title="有未完成">未完成</i>' : "") + '</span><span class="lns">'
         + lines.slice(0, 6).map(l => '<span class="ln' + (l.done ? " done" : "") + '" style="--c: var(' + TAGVAR[l.tag] + ')"><span>' + esc(l.text) + "</span></span>").join("")
@@ -847,7 +849,7 @@ table.g tr.grp td.nm { box-shadow: inset 4px 0 0 var(--gc, transparent) }
     return h + "</section>";
   }
 
-  // 這條線對應哪場考試：日期從平台「學習目標」的考試讀到就寫名稱，沒有就標「預估」；期限＝考前一個月
+  // 這條線對應哪場考試：日期從平台「學習目標」的考試讀到就寫名稱，沒有就標「預估」；期限＝考前一個月（多益是考前兩週）
   function examInfoLine(all) {
     const info = (S.docs.meta || {}).examInfo || {}, subs = [...new Set(all.filter(it => it.src === "exam").map(subOf))].filter(s => info[s]);
     if (!subs.length) return "";
@@ -857,7 +859,7 @@ table.g tr.grp td.nm { box-shadow: inset 4px 0 0 var(--gc, transparent) }
   const last2 = (all, s) => all.filter(it => subOf(it) === s && !/^模擬考・/.test(it.title || "")).reduce((a, it) => (it.date > a ? it.date : a), "");
   function viewStudy() {
     const c = derive(), t = today();
-    let h = '<p class="status">中山計概、MIS 和 iPAS 依章節每天做考古題、多益官方題一天一個 Part（點題號直接打開那一題），其他照每日進度表。落後了就在這裡把整條線往後挪（跳過週日與假日），或在「今天」逐項延後。</p><div class="cards">';
+    let h = '<p class="status">中山計概、MIS 和 iPAS 依章節每天做考古題、多益官方題一天一個 Part（點題號直接打開那一題），其他照每日進度表。落後了就在這裡把整條線往後挪（跳過週末與假日），或在「今天」逐項延後。</p><div class="cards">';
     LINES.forEach((tr, li) => {
       const all = c.items.filter(it => it.tag === "讀" && lineOf(it) === tr && !it.review);
       if (!all.length) return;
