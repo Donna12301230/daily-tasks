@@ -242,7 +242,9 @@ mark { background: var(--imp-soft); color: inherit; border-radius: 2px }
   let REF = null;
   const AO = { official: "官方答案（筆記作者引用）", salt: "HeyMrSalt 筆記標的答案", claude: "Claude 解答（非官方，可能有錯）", none: "缺附圖，無法判斷答案", vote: "依阿摩作答統計多數（缺附圖，非官方）" };
   const canAns = q => !!q.a;
-  const isOk = (q, c) => !!c && (c === q.a || (q.alt || []).includes(c));
+  // 官方答案欄的註記（tools/ipas_extract.py 從原卷讀出來）：ok "BC" 這些答案都給分、free 1 全體送分、fix "C" 原答案 C 已更正成 a
+  const isOk = (q, c) => !!c && (c === q.a || !!q.free || (!!q.ok && c.length === 1 && q.ok.includes(c)) || (q.alt || []).includes(c));
+  const official = q => q.ok ? "官方 " + q.ok.split("").join("、") + " 皆給分" : q.free ? "官方全體送分" : q.fix ? "官方更正答案，原卷答案是 (" + q.fix + ")" : "";
   const qLabel = (p, n) => "第 " + ((p.qs[n - 1] || {}).no || n) + " 題";
   const LET = ["A", "B", "C", "D"];
   const main = document.getElementById("main");
@@ -294,6 +296,20 @@ mark { background: var(--imp-soft); color: inherit; border-radius: 2px }
   function answer(pid, n, c) {
     const q = BY[pid].qs[n - 1], r = rec(pid, n) || {}, ok = isOk(q, c);
     setRec(pid, n, { c, s: ok ? "ok" : "bad", w: (r.w || 0) + (ok ? 0 : 1) });
+  }
+  // 以前用舊答案批改、現在算對的（官方皆給分、送分、更正答案）改回答對；最近那次記的答錯次數扣回來
+  function regrade(pids) {
+    pids.forEach(pid => {
+      const p = BY[pid], qs = ((state[pid] || {}).q) || {};
+      if (!p) return;
+      Object.keys(qs).forEach(n => {
+        const q = p.qs[n - 1], r = qs[n];
+        if (!q || !r.c || !canAns(q)) return;
+        const ok = isOk(q, r.c);
+        if (ok && r.s === "bad") setRec(pid, n, { s: "ok", w: Math.max(0, (r.w || 0) - 1) });
+        else if (!ok && r.s === "ok") setRec(pid, n, { s: "bad", w: (r.w || 0) + 1 });
+      });
+    });
   }
 
   // ---------- helpers
@@ -391,6 +407,8 @@ mark { background: var(--imp-soft); color: inherit; border-radius: 2px }
       let cls = "opt", tag = "";
       if (reveal) {
         if (has(q.a, L)) { cls += " right"; tag = has(chosen, L) ? "✓ 你的答案" : "✓ 正確答案"; }
+        else if (has(q.ok, L)) { cls += " right"; tag = has(chosen, L) ? "✓ 你的答案（也給分）" : "✓ 也給分"; }
+        else if (has(chosen, L) && q.free) { cls += " right"; tag = "✓ 你的答案（送分）"; }
         else if (has(chosen, L)) { cls += " wrong"; tag = "✗ 你的答案"; }
       } else if ((opts.mock && has(chosen, L)) || (multi && has(sel, L))) cls += " pick";
       const b = el("button", { type: "button", class: cls, disabled: reveal, "aria-pressed": opts.mock || multi ? String(opts.mock ? has(chosen, L) : has(sel, L)) : null },
@@ -407,7 +425,7 @@ mark { background: var(--imp-soft); color: inherit; border-radius: 2px }
     box.append(list);
     if (multi && !reveal && !opts.mock) box.append(el("div", { class: "row" }, [el("button", { type: "button", class: "btn primary", disabled: !sel, text: "送出（複選）",
       onclick: () => { answer(pid, n, sel); box.replaceWith(qcard(pid, n, Object.assign({}, opts, { sel: "" }))); if (opts.after) opts.after(isOk(q, sel)); } })]));
-    if (reveal) box.append(el("div", { class: "res " + (isOk(q, chosen) ? "ok" : "bad"), text: isOk(q, chosen) ? "答對了" : "答錯了，正確答案是 (" + q.a + ")" + (q.alt ? "（" + q.alt.join("、") + " 也給分）" : "") + (opts.wrongBook ? "" : "，已收進錯題本") }));
+    if (reveal) box.append(el("div", { class: "res " + (isOk(q, chosen) ? "ok" : "bad"), text: (isOk(q, chosen) ? "答對了" : "答錯了，正確答案是 (" + q.a + ")" + (q.alt ? "（" + q.alt.join("、") + " 也給分）" : "")) + (official(q) ? "（" + official(q) + "）" : "") + (isOk(q, chosen) || opts.wrongBook ? "" : "，已收進錯題本") }));
     if (reveal && p.ref) box.append(refAns(q));
     if (reveal) box.append(...notePart(pid, n));
     return box;
@@ -719,7 +737,7 @@ mark { background: var(--imp-soft); color: inherit; border-radius: 2px }
       list.append(el("article", { class: "nb-item" }, [
         el("h3", null, [el("a", { href: "#year/" + pid + "/" + n, text: shortName(p) + " 第 " + n + " 題" }), q.u ? el("span", { text: "章節 " + q.u }) : null, r.w ? el("span", { text: "答錯過 " + r.w + " 次" }) : null]),
         el("p", { class: "stem", text: q.q }),
-        el("p", { class: "nb-ans" }, ["這題的正確答案是 ", el("b", { text: q.a.split("").map(opt).join("、") }), "。", r.c && r.c !== q.a ? el("span", { class: "w", text: "（我選 " + r.c.split("").map(opt).join("、") + "）" }) : null]),
+        el("p", { class: "nb-ans" }, ["這題的正確答案是 ", el("b", { text: q.a.split("").map(opt).join("、") }), official(q) ? "（" + official(q) + "）" : "", "。", r.c && r.c !== q.a ? el("span", { class: isOk(q, r.c) ? "muted small" : "w", text: "（我選 " + r.c.split("").map(opt).join("、") + (isOk(q, r.c) ? "，也算對" : "") + "）" }) : null]),
         an ? noteEl(Object.assign({}, an, { answer: null })) : null,
         view,
       ]));
@@ -771,9 +789,10 @@ mark { background: var(--imp-soft); color: inherit; border-radius: 2px }
       const n = Object.keys(mock.picks).length;
       const sub = el("button", { type: "button", class: "btn primary", text: "交卷", onclick: () => {
         const left = p.qs.filter(canAns).length - Object.keys(mock.picks).length;
-        if (left && !confirm("還有 " + left + " 題沒作答，確定交卷？（沒作答的不算分，也不會記錄）")) return;
+        if (left && !confirm("還有 " + left + " 題沒作答，確定交卷？（沒作答的不算分，也不會記錄；官方全體送分的題目照樣給分）")) return;
         let ok = 0;
         Object.entries(mock.picks).forEach(([k, c]) => { answer(p.id, +k, c); if (isOk(p.qs[k - 1], c)) ok++; });
+        p.qs.forEach((q, i) => { if (q.free && !mock.picks[i + 1]) ok++; });   // 全體送分：沒作答也給分
         const total = p.qs.filter(canAns).length;
         mockMode = false; mock = null;
         renderYear();
@@ -969,6 +988,7 @@ mark { background: var(--imp-soft); color: inherit; border-radius: 2px }
     return fetch("ref.json", { cache: "no-cache" }).then(r => r.json()).then(R => { REF = R; PAPERS = PAPERS.concat(R.papers.filter(p => LVS.includes(p.s))); }, () => {});
   }).then(() => {
     PAPERS.forEach(p => { BY[p.id] = p; });
+    regrade(Object.keys(BY));
     renderStats(); route(); sync();
   }).catch(() => { main.innerHTML = '<p class="empty">題目載入失敗，請重新整理。</p>'; });
 
@@ -992,6 +1012,7 @@ mark { background: var(--imp-soft); color: inherit; border-radius: 2px }
           if (!body || JSON.stringify(body) === JSON.stringify(state[d.id] || null)) return;
           state[d.id] = JSON.parse(JSON.stringify(body));
           touched = true;
+          regrade([d.id]);
         });
         if (first) {
           first = false;

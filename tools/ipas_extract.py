@@ -3,6 +3,13 @@
 
 用法：python tools/ipas_extract.py
 需要 poppler（pdftotext、pdftohtml、pdftoppm）。PDF 放在 apps/ipas/pdf/，檔名「場次_I11…pdf」（初級 I11、I12 每份 50 題；中級 I21、I22 每份 40 題，有複選和題組）。
+
+官方答案欄旁邊（左邊空白處）有時另外註記，例如「全部皆給分」「全體送分」「B、C 皆給分」或多寫一個答案字母，
+這些字會跟題目、選項排在同一行，這裡拿出來不放進題目，改寫成每題的欄位：
+  ok: "BC"   這些答案都算對（官方「皆給分」；a 是原本的答案）
+  free: 1    官方全體送分（選哪個都算對）
+  fix: "C"   官方把原答案 C 劃掉更正，a 是更正後的答案（劃線看不出來，寫在下面的 CORRECTED）
+重新產生時保留 data.json 原有的章節（ch、每題的 c、u，tools/ipas_chapters.py 標的）和內建解析（notes）。
 """
 import glob, json, os, re, subprocess, sys, tempfile
 
@@ -14,6 +21,10 @@ FW = str.maketrans("ＡＢＣＤ", "ABCD")
 FIG = re.compile(r"附圖|下圖|如圖|圖中|圖示|下表|附表|如表|表中|示意圖|下列程式|程式碼如下|如下所示|附件")
 SUBJ = {"I11": "資訊安全管理概論", "I12": "資訊安全技術概論", "I21": "資訊安全規劃實務", "I22": "資訊安全防護實務"}
 COUNT = {"I11": 50, "I12": 50, "I21": 40, "I22": 40}
+# 答案欄左邊的註記：一行最前面（縮排不超過 2 格）單獨一個答案字母或「全部皆給分／全體送分」的字，後面空兩格以上才是題目
+MARK = re.compile(r"^(\s{0,2})([A-D全部皆給分體送])(?=\s{2,}|\s*$)")
+# 原卷把答案劃掉改成另一個（紅字）：{(考卷 id, 題號): 更正後的答案}
+CORRECTED = {("111-1-I12", 42): "A"}   # 原答案 C 用紅線劃掉，旁邊紅字 A（/var/log/wtmp 才是登入歷史紀錄）
 
 
 def run(*a):
@@ -24,7 +35,7 @@ def header(line):
     s = line.strip()
     return (not s or re.fullmatch(r"\d{1,2}", s) or "初級試題" in s or "能力鑑定樣題" in s or s.startswith("科目")
             or "考試日期" in s or re.search(r"第\s*\d+\s*頁，共", s) or s.startswith("單選題")
-            or "公告試題" in s or re.fullmatch(r"答案\s*題目", s) or re.match(r"[一二三]、\s*選擇題", s) or "以下空白" in s or re.fullmatch(r"第[一二]科：\S+", s))
+            or "公告試題" in s or re.fullmatch(r"\d{3}\s*年度\S*能力鑑定試題", s) or re.fullmatch(r"答案\s*題目", s) or re.match(r"[一二三]、\s*選擇題", s) or "以下空白" in s or re.fullmatch(r"第[一二]科：\S+", s))
 
 
 def parse_text(path):
@@ -44,6 +55,12 @@ def parse_text(path):
                 pend["a"] = line.strip(); pend = None; continue
             if not cur:
                 continue
+            mk = MARK.match(line)
+            if mk:   # 答案欄旁邊的註記，不是題目的字
+                cur["m"] = cur.get("m", "") + mk.group(2)
+                line = " " * mk.end() + line[mk.end():]
+                if not line.strip():
+                    continue
             parts = re.split(r"\(([A-D])\)", line)
             if len(parts) > 1:
                 pre = parts[0].strip()
@@ -54,6 +71,26 @@ def parse_text(path):
             else:
                 add(cur, line.strip())
     return qs
+
+
+def margin(q, pid, n):
+    """把答案欄旁邊的註記（q["m"]）換成 ok／free／fix。"""
+    m = q.pop("m", "")
+    if not m:
+        return
+    extra = sorted(set(c for c in m if c in "ABCD"))
+    if (pid, n) in CORRECTED:
+        q["fix"], q["a"] = q["a"], CORRECTED[(pid, n)]
+        msg = "官方更正答案 %s → %s" % (q["fix"], q["a"])
+    elif "送" in m or "全" in m:
+        q["free"] = 1
+        msg = "全體送分"
+    elif extra and len(q["a"]) == 1:
+        q["ok"] = "".join(sorted(set(q["a"]) | set(extra)))
+        msg = "、".join(q["ok"]) + " 都給分"
+    else:
+        msg = "看不懂，沒有處理"
+    print(f"  {pid} 第 {n} 題：答案 {q['a']}，答案欄旁邊註記「{m}」→ {msg}")
 
 
 def join(a, b):
@@ -162,16 +199,24 @@ def main():
                 files.append(os.path.basename(out) + ".jpg")
             q["img"] = files
         for q in qs:
-            q.pop("n", None)
+            margin(q, pid, q.pop("n"))
             q["q"] = tidy(q["q"]); q["o"] = [tidy(o) for o in q["o"]]
         y, r = (rnd.split("-") + [""])[:2] if rnd != "樣題" else ("", "")
         papers.append({"id": pid, "y": y, "r": r, "s": subj, "name": ("樣題" if rnd == "樣題" else f"{y} 年第 {r} 次") + "・" + SUBJ[subj],
                        "pdf": "pdf/" + name, "qs": qs})
     papers.sort(key=lambda x: (x["y"] == "", x["y"], x["r"], x["s"]), reverse=False)
     out = {"papers": papers}
-    try:   # 內建解析（tools/ipas_notes.py 寫進來的）留著
+    try:   # 章節（tools/ipas_chapters.py 標的 ch、c、u）和內建解析（tools/ipas_notes.py 寫進來的）留著
         old = json.load(open(os.path.join(APP, "data.json"), encoding="utf-8"))
-        if old.get("notes"): out["notes"] = old["notes"]
+        prev = {p["id"]: p["qs"] for p in old.get("papers", [])}
+        for p in papers:
+            for i, q in enumerate(p["qs"]):
+                o = prev.get(p["id"], [])
+                for k in ("c", "u"):
+                    if i < len(o) and k in o[i]:
+                        q[k] = o[i][k]
+        for k in ("ch", "notes"):
+            if old.get(k): out[k] = old[k]
     except (OSError, ValueError):
         pass
     json.dump(out, open(os.path.join(APP, "data.json"), "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))

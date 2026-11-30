@@ -9,7 +9,7 @@
     * **題目**：…            ← 「題目翻譯與核心概念」的一點（**粗體**）
     > (A) 某某 — 錯誤        ← 一個選項的標題（整行粗體），依 A、B、C、D 的順序
       - 說明…                ← 這個選項的說明（縮排、- 開頭），可以有好幾行
-「這題的正確答案是 …」那一行會依 data.json 的答案自動產生。
+「這題的正確答案是 …」那一行會依 data.json 的答案自動產生（官方皆給分 ok、全體送分 free、更正答案 fix 也會註明）。
 
 data.json 的 notes：{ "<考卷 id>/<題號>": { answer, items, opts_title, opts: [{ h, x }] } }，
 每段文字是 [[文字, 是否粗體], …]（跟 apps/nsysu 的 DATA.notes 一樣）。
@@ -83,8 +83,16 @@ def main():
             if len(heads) != len(q["o"]) or any(not h.startswith("(%s)" % LET[i]) for i, h in enumerate(heads)):
                 sys.exit("%s：第 %d 題的選項標題要依序寫 (A)～(%s)" % (path, n, LET[len(q["o"]) - 1]))
             ans = "、".join("(%s) %s" % (L, q["o"][LET.index(L)]) for L in q["a"])
+            line = [["這題的正確答案是 ", False], [ans, True]]
+            if q.get("ok"):   # 官方「皆給分」：其他也算對的選項
+                more = "、".join("(%s) %s" % (L, q["o"][LET.index(L)]) for L in q["ok"] if L not in q["a"])
+                line += [["（官方 %s 皆給分，選 " % "、".join(q["ok"]), False], [more, True], [" 也算對）", False]]
+            elif q.get("free"):
+                line += [["（官方全體送分，選哪個都算對）", False]]
+            elif q.get("fix"):
+                line += [["（官方更正答案，原卷答案是 (%s)）" % q["fix"], False]]
             out["%s/%d" % (pid, n)] = {
-                "answer": [["這題的正確答案是 ", False], [ans, True], ["。", False]],
+                "answer": line + [["。", False]],
                 "items": nt["items"],
                 "opts_title": "各選項解析",
                 "opts": nt["opts"],
