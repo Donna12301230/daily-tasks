@@ -124,6 +124,16 @@ REF_PATH = os.path.join(ROOT, "apps/ipas/ref.json")
 if os.path.exists(REF_PATH):
     R = json.load(open(REF_PATH, encoding="utf-8"))
     nref = 0
+    # 中級參考題：用中級的粗分章節標 c（排進中級每日進度用）；判斷不出來的沿用前一題
+    for p in R["papers"]:
+        if p["s"] not in ("I21", "I22"):
+            continue
+        prev = None
+        for q in p["qs"]:
+            c = score(p["s"], q) or prev or RX[p["s"]][0][0]
+            prev = c
+            q["c"] = c
+            cnt[p["s"]][c] += 1
     for p in R["papers"]:
         if p["s"] not in ipas_books.BOOKS:
             continue

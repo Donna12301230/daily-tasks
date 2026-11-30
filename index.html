@@ -571,7 +571,7 @@ table.pm td.c-key { text-align: center }
      互動用 data-act 交給下面的 CLICK / CHANGE 處理。
      類型自己的設定與小清單放在 mods/{模組id}，大量資料各自一個集合。 */
   // 內建網站的版本：改了 apps/ 底下的網站就把這個值換掉，瀏覽器才不會繼續用快取裡的舊版
-  const BUILD = "20261130c";
+  const BUILD = "20261130d";
   const TYPES = {
     today: { label: "今天", desc: "一份清單看完今天：任務、里程碑、考試、工作台的課程與讀書、固定時段。", view: vToday },
     // 總覽的月曆、甘特圖、重要日期共用同一個工作台頁面（frame），只是打開不同的畫面（hash）
@@ -1236,10 +1236,18 @@ table.pm td.c-key { text-align: center }
     const doing = tasks.filter(t => t.st === "doing" && !(isDate(t.due) && t.due <= t0)).sort(byDue);
 
     const d = parse(t0), M = P.meta || {};
-    const badges = [M.ph, M.pp ? "休養期・讀書減半" : "", M.rest || weekend(t0) ? "補課日" : "", M.nou ? "空大 " + M.nou + " 小時" : ""].filter(Boolean);
+    const ppR = ppRange(), ppOn = isPP(t0), ppSet = isDate(((S.wbDocs || {}).meta || {}).ppStart);
+    const badges = [M.ph, ppOn ? "休養期第 " + (diff(ppR[0], t0) + 1) + " 天・讀書減半（到 " + md(ppR[1]) + "）" : "", M.rest || weekend(t0) ? "補課日" : "", M.nou ? "空大 " + M.nou + " 小時" : ""].filter(Boolean);
+    // 休養期開始的按鈕：還沒按、而且離預估開始一個半月內（或已經在預估期間）才出現；按了之後可以改日期或取消
+    const ppAsk = wbModId() && ((!ppSet && (!ppR || (t0 >= addDays(ppR[0], -45) && t0 <= ppR[1]))) || ui.ppEdit);
+    const ppRow = !ppAsk ? "" : '<div class="btnrow" style="margin-top:8px;align-items:center"><span class="muted small">' + (ppSet ? "休養期從 " + md(ppR[0]) + " 開始，" : "休養期" + (ppR ? "（預估 " + md(ppR[0]) + " 起）" : "") + "開始時按一下，") + "那天起 " + PP_DAYS + " 天考古題份量減半</span>"
+      + (ppSet ? "" : '<button class="btn primary sm" data-act="ppStart" data-d="' + t0 + '">休養期今天開始</button>')
+      + '<input type="date" id="pp-date" value="' + (ppSet ? ppR[0] : t0) + '" aria-label="休養期開始日期"><button class="btn sm" data-act="ppStart">' + (ppSet ? "改成這天" : "從這天開始") + "</button>"
+      + (ppSet ? '<button class="btn ghost sm" data-act="ppClear">取消，回到預估日期</button>' : "") + "</div>";
     let h = '<section class="hero"><div><div class="hero-date"><span class="d">' + (d.getMonth() + 1) + "月" + d.getDate() + '日</span><span class="w">星期' + WD[d.getDay()] + "</span></div>"
       + '<div class="hero-sum">今天還有 <b>' + (P.total - P.done) + "</b> 件" + (lateN ? "・逾期 <b>" + lateN + "</b> 件" : "") + "・接下來 7 天 <b>" + upCount + "</b> 件</div>"
-      + (badges.length ? '<div class="btnrow" style="margin-top:8px">' + badges.map(b => '<span class="chip">' + esc(b) + "</span>").join("") + "</div>" : "")
+      + (badges.length ? '<div class="btnrow" style="margin-top:8px">' + badges.map(b => '<span class="chip">' + esc(b) + "</span>").join("") + (ppSet && !ui.ppEdit && (ppOn || t0 < ppR[0]) ? '<button class="btn ghost sm" data-act="ppEdit">改休養期日期</button>' : "") + "</div>" : "")
+      + ppRow
       + (M.notes && M.notes.length ? M.notes.map(n => '<p class="muted small" style="margin:6px 0 0">' + esc(n) + "</p>").join("") : "") + "</div>"
       + '<div class="countdowns">' + exams.slice(0, 3).map(e => {
         const n = Math.max(0, diff(t0, e.date));
@@ -2233,6 +2241,15 @@ table.pm td.c-key { text-align: center }
       moveWb(it, to); toast("工作台事項移到 " + mdw(to));
     },
     pp: el => { ui.pp = ui.pp === el.dataset.k ? null : el.dataset.k; },
+    // 休養期開始：記在工作台 meta，考古題會從明天起照減半重排
+    ppStart: el => {
+      const inp = document.getElementById("pp-date"), d = el.dataset.d || (inp && inp.value);
+      if (!isDate(d)) { toast("請選開始的日期"); return; }
+      wbWrite("meta", { ppStart: d }); ui.ppEdit = false;
+      toast("休養期 " + md(d) + "–" + md(addDays(d, PP_DAYS - 1)) + "，考古題份量減半，明天起重排");
+    },
+    ppEdit: () => { ui.ppEdit = !ui.ppEdit; },
+    ppClear: () => { wbWrite("meta", { ppStart: null }); ui.ppEdit = false; toast("已取消，休養期回到預估日期"); },
     ppgo: el => {
       const key = el.dataset.k, to = el.dataset.to || val("pp-d");
       if (!isDate(to)) { toast("請選日期"); return false; }
@@ -2681,10 +2698,11 @@ table.pm td.c-key { text-align: center }
      週六、週日（補課日）、假日、空大期中／期末考那一週不排；iPAS 衝刺期中山暫停；延後時同一科後面的整組往後挪。 */
   const EXAM_VER = 7;   // 7：週六也變成補課日，明天起重排   // 題目有變（例如計概加進 C 語言）靠 EXAM_REV 觸發重排   // 3：事項編號改成「科目＋日期」並清掉重複；4：同一天題目一樣、或同一筆在兩個月份的也算重複；5：整份重寫月份文件（之前寫入被拒絕但排程紀錄已寫成功的，要重排一次）
   // EXAM_REV:BEGIN
-  const EXAM_REV = {"cs": "95b59371", "mis": "1670b0f7", "ipm": "7d24e606", "ipt": "3248b5c5", "ipr": "0f9c2c26", "ipd": "c0a64217", "toeic7": "e8a4c7bf", "toeic8": "d5e3dd28"};
+  const EXAM_REV = {"cs": "95b59371", "mis": "1670b0f7", "ipm": "7d24e606", "ipt": "3248b5c5", "ipr": "cd74b096", "ipd": "ab113623", "toeic7": "d7517139", "toeic8": "d5e3dd28"};
   // EXAM_REV:END
   const firstExam = (re, not) => arr("exams").filter(e => isDate(e.date) && re.test(e.name || "") && !(not && not.test(e.name || ""))).sort(byDate);
-  const nsysuExam = () => { const t0 = today(), xs = arr("exams").filter(e => isDate(e.date) && e.date > t0);
+  // 中山考古題是為了考試入學的筆試：甄試、面試不算（甄試面試另外在工作台排準備）
+  const nsysuExam = () => { const t0 = today(), xs = arr("exams").filter(e => isDate(e.date) && e.date > t0 && e.kind !== "面試" && !/甄試|面試|推甄/.test(e.name || ""));
     return xs.filter(e => e.kind === "入學考" && /碩|研究所|中山|資管/.test(e.name || "")).sort(byDate)[0] || xs.filter(e => e.kind === "入學考" || /碩士|研究所|中山資管/.test(e.name || "")).sort(byDate)[0] || null; };
   const ipasExam = () => firstExam(/iPAS/i, /中級/).filter(e => e.date >= "2027-01-01")[0] || null;
   const ipas2Exam = () => firstExam(/iPAS.*中級|中級.*iPAS/i).filter(e => e.date >= "2027-01-01")[0] || null;
@@ -2697,10 +2715,12 @@ table.pm td.c-key { text-align: center }
   const IPAS_DEF = "2027-05-22";
   // iPAS 中級預設日期：參考 115 年（2026/8/22 週六），116 年估同一週的週六
   const IPAS2_DEF = "2027-08-21";
+  // 中山資管碩士班考試入學（筆試）預設日期：參考 116 學年度 2 月初考試，估 2028/2/5（週六）
+  const NSYSU_DEF = "2028-02-05";
   const ipasSprint = () => { const d = examDate(ipasExam, IPAS_DEF); return [[addDays(d, -21), d]]; };
   const SUBJ = {
-    cs: { name: "計概考古題", line: "計概考古題", title: "計概考古題 ", track: "碩班", app: "nsysuApp", pack: "max3", date: () => examDate(nsysuExam, "2028-02-01"), pause: ipasSprint },
-    mis: { name: "MIS 考古題", line: "MIS 考古題", title: "MIS 考古題 ", track: "碩班", app: "nsysuApp", pack: "max3", date: () => examDate(nsysuExam, "2028-02-01"), pause: ipasSprint },
+    cs: { name: "計概考古題", line: "計概考古題", title: "計概考古題 ", track: "碩班", app: "nsysuApp", pack: "max3", date: () => examDate(nsysuExam, NSYSU_DEF), pause: ipasSprint },
+    mis: { name: "MIS 考古題", line: "MIS 考古題", title: "MIS 考古題 ", track: "碩班", app: "nsysuApp", pack: "max3", date: () => examDate(nsysuExam, NSYSU_DEF), pause: ipasSprint },
     ipm: { name: "iPAS 管理", line: "iPAS 管理", title: "iPAS 管理 ", track: "iPAS", app: "ipasApp", pack: "book", date: () => examDate(ipasExam, IPAS_DEF) },
     ipt: { name: "iPAS 技術", line: "iPAS 技術", title: "iPAS 技術 ", track: "iPAS", app: "ipasApp", pack: "book", date: () => examDate(ipasExam, IPAS_DEF) },
     ipr: { name: "iPAS 中級規劃", line: "iPAS 中級規劃", title: "iPAS 中級規劃 ", track: "iPAS", app: "ipas2App", pack: "even", date: () => examDate(ipas2Exam, IPAS2_DEF), after: () => examDate(ipasExam, IPAS_DEF) },
@@ -2712,6 +2732,20 @@ table.pm td.c-key { text-align: center }
   const subOf = it => it.sub || (/^MIS/.test(it.title || "") ? "mis" : "cs");
   const monthBefore = s => { const d = parse(s); d.setMonth(d.getMonth() - 1); return fmt(d); };
   // 期限：考前一個月；多益改成考前兩週（Vol.7 排在 iPAS 初級考完後，一個月太緊），最後兩週留給複習
+  // 休養期：按了「休養期開始」（工作台 meta.ppStart）就從那天起 PP_DAYS 天；還沒按的話用工作台標的預估（每日的 pp 標記）
+  const PP_DAYS = 31;
+  let ppMemo = null;
+  function ppRange() {
+    const docs = S.wbDocs; if (!docs) return null;
+    if (ppMemo && ppMemo.docs === docs) return ppMemo.r;
+    const st = (docs.meta || {}).ppStart, W = wbData();
+    let r = null;
+    if (isDate(st)) r = [st, addDays(st, PP_DAYS - 1)];
+    else if (W) { const ds = Object.keys(W.dayMeta).filter(d => W.dayMeta[d] && W.dayMeta[d].pp).sort(); if (ds.length) r = [ds[0], ds[ds.length - 1]]; }
+    ppMemo = { docs, r };
+    return r;
+  }
+  const isPP = d => { const r = ppRange(); return !!r && d >= r[0] && d <= r[1]; };
   const examEndOf = s => (SUBJ[s].endDays ? addDays(SUBJ[s].date(), -SUBJ[s].endDays) : monthBefore(SUBJ[s].date()));
   const examStartOf = s => { const t1 = addDays(today(), 1), a = SUBJ[s].after ? addDays(SUBJ[s].after(), 1) : ""; return a > t1 ? a : t1; };
   // 空大期中、期末考那一週（週一～週日）：平台「考試」裡種類是期中考／期末考的，加上已公布的 115 學年度空大考試
@@ -2771,6 +2805,20 @@ table.pm td.c-key { text-align: center }
   }
   const examPack = (s, groups, days) => SUBJ[s].pack === "max3" ? examPackMax3(groups, days) : SUBJ[s].pack === "even" ? examPackEven(groups, days) : SUBJ[s].pack === "book" ? examPackBook(groups, days) : groups;
   const examDays = (rest, from, end) => { let n = 0; for (let d = from; d <= end; d = addDays(d, 1)) if (!rest(d)) n++; return n; };
+  // 排題目用的天數：休養期一天只算半天（份量減半）
+  const examDaysPP = (rest, from, end) => { let n = 0, h = 0; for (let d = from; d <= end; d = addDays(d, 1)) if (!rest(d)) { if (isPP(d)) h++; else n++; } return n + Math.ceil(h / 2); };
+  // 休養期：一天的份量拆成兩半，分兩天做。iPAS 照份量（頁數、題數）拆；其他照題數拆；只有一題的不拆
+  function examHalf(s, g) {
+    if (SUBJ[s].pack === "book") {
+      const pl = p => p.n * 3 + p.q.length * 1.5;
+      if (g.length >= 2) { const tot = g.reduce((a, p) => a + pl(p), 0); let c = 0, k = 0; while (k < g.length - 1 && c + pl(g[k]) / 2 < tot / 2) { c += pl(g[k]); k++; } k = Math.max(1, k); return [g.slice(0, k), g.slice(k)]; }
+      const p = g[0]; if (!p || p.q.length < 2) return null;
+      const h = Math.ceil(p.q.length / 2);
+      return [[Object.assign({}, p, { q: p.q.slice(0, h) })], [Object.assign({}, p, { read: false, n: 0, q: p.q.slice(h) })]];
+    }
+    if (g.length < 2) return null;
+    const h = Math.ceil(g.length / 2); return [g.slice(0, h), g.slice(h)];
+  }
   function examItem(s, g, d, t0) {
     const S0 = SUBJ[s], ip = S0.pack === "even", one = S0.pack === "one";
     if (S0.pack === "book") {   // 一天讀幾個小節，加上配到的考古題（題目多的小節會分好幾天做）
@@ -2818,14 +2866,21 @@ table.pm td.c-key { text-align: center }
       mockOut = examLayMock(rest, mock, ms, addDays(SUBJ[s].date(), -3));
       groups = groups.filter(g => !examMockG(g));
     }
-    const list = examPack(s, groups, examDays(rest, start, end));
-    let d = start, i = 0, n3 = 0, last = "";
+    const list = examPack(s, groups, examDaysPP(rest, start, end)), queue = list.slice(), halves = new Set();
+    let d = start, i = 0, n3 = 0, last = "", ppSkip = false;
     const used = new Set();
-    for (const g of list) {
-      let at;
+    while (queue.length) {
+      let g = queue.shift(), at;
       // 多益整回也排在平日（週末是補課日），接在那一回的 Part 後面
       while (rest(d) || used.has(d)) d = addDays(d, 1);
       at = d; d = addDays(d, 1);
+      // 休養期減半：一天的份量拆兩天做；拆不開的（一題、多益一個 Part）隔一天排一次
+      if (isPP(at) && !halves.has(g)) {
+        const h = SUBJ[s].pack === "one" ? null : examHalf(s, g);
+        if (h) { g = h[0]; halves.add(h[1]); queue.unshift(h[1]); }
+        else if (ppSkip) { ppSkip = false; queue.unshift(g); continue; }
+        else ppSkip = true;
+      }
       used.add(at);
       if (SUBJ[s].pack === "max3" && g.length === 3) n3++;
       const item = examItem(s, g, at, t0);
@@ -2844,7 +2899,7 @@ table.pm td.c-key { text-align: center }
     return m ? JSON.parse(m[1]) : null;
   }
   // 每一科的排程條件（期限、開始日、不排的日子、版本）；跟上次排的時候不同就把那一科明天起還沒做的重排（做過的、今天以前的不動）
-  const examSig = s => [EXAM_VER, EXAM_REV[s] || "", SUBJ[s].after ? SUBJ[s].after() : "", examEndOf(s), JSON.stringify(examOff(s))].join("|");   // 不放「明天」，免得每天都重排
+  const examSig = s => [EXAM_VER, EXAM_REV[s] || "", SUBJ[s].after ? SUBJ[s].after() : "", examEndOf(s), JSON.stringify(examOff(s)), (ppRange() || []).join("~")].join("|");   // 休養期改了（按了開始）也重排   // 不放「明天」，免得每天都重排
   // 有比這一版新的程式排過（meta.examVer 比較大）就不動，免得舊分頁跟新分頁輪流重排
   const examStale = meta => !!meta.examPlan && !((meta.examVer || 0) > EXAM_VER) && Object.keys(SUBJ).filter(s => ((meta.examSig || {})[s] || "") !== examSig(s));
   // 一次性補正（weekendFix）：週六改成補課日之後，明天起排在週六、週日還沒做的讀書進度（考古題另外重排）挪到同一週的平日：
@@ -2873,6 +2928,76 @@ table.pm td.c-key { text-align: center }
     Object.keys(patch).forEach(b => wbWrite(b, patch[b]));
     wbWrite("meta", { weekendFix: today() });
     if (n) toast("週六改成補課日：" + n + " 項週末的讀書進度挪到平日");
+  }
+  // 一次性：考試裡沒有中山的筆試就加一筆（預估日期），考古題期限照它算，首頁倒數也看得到
+  function addNsysuExam() {
+    const meta = (S.wbDocs || {}).meta || {};
+    if (!canWrite || !db || !live || !wbFresh || meta.nsysuExamAdded || nsysuExam()) return;
+    const g = arr("goals").find(x => /中山|資管|碩/.test(x.name || x.t || "")) || null;
+    patch("exams", "e-mis-written", { name: "中山資管碩士班考試入學（筆試）", kind: "入學考", date: NSYSU_DEF, end: "", place: "", score: "", url: "", goal: g ? g.id : "", mod: "exams", prep: [], prepMerged: [],
+      note: "日期是估計（參考 116 學年度：12/1–12/16 報名、2 月初考試），以簡章為準。計概、MIS 考古題的期限照這場算。" }, true);
+    wbWrite("meta", { nsysuExamAdded: today() });
+  }
+  // 一次性整理（planDedupe）：
+  // (1) iPAS 初級只讀一次書：書由考古題那條線照小節讀；工作台原本的攻略第一輪、第二輪拿掉，原本的考古題、舊題在考古題線做完（期限）以前的拿掉，之後的改成「複習標示的重點」（一天一筆）
+  // (2) 多益一本書對一場：Vol.7 給第一場（工作台原本的整回模考、檢討、重寫），Vol.8 給第二場（多益官方題那條線一天一個 Part）；原本線上的 Vol.8 模考、檢討拿掉
+  // (3) 碩班原本 8 月的「第二輪考古題」拿掉（中山考古題那條線排到筆試前）
+  function planDedupe() {
+    const meta = (S.wbDocs || {}).meta || {};
+    if (!canWrite || !wbDb || !live || !wbFresh || meta.planDedupe) return;
+    const W = wbData(); if (!W) return;
+    const t1 = addDays(today(), 1), ipEnd = examEndOf("ipm"), patch = {}, put = (b, id, v) => { (patch[b] = patch[b] || { items: {} }).items[id] = v; };
+    const revDays = new Set(), n = { ip: 0, rev: 0, toeic: 0, ns: 0 };
+    const del = (it, k) => { put(it.bucket, it.id, { deleted: true, replacedBy: "dedupe" }); n[k]++; };
+    W.items.filter(it => it.tag === "讀" && it.src !== "exam" && !it.done && !it.review && it.date >= t1).sort((a, b) => (a.date < b.date ? -1 : 1)).forEach(it => {
+      const t = String(it.title || "");
+      if (it.track === "iPAS") {
+        if (/^(管理篇|技術篇|第二輪)/.test(t)) del(it, "ip");
+        else if (/考古|舊題/.test(t)) {
+          if (it.date < ipEnd || revDays.has(it.date)) del(it, "ip");
+          else { revDays.add(it.date); put(it.bucket, it.id, { title: "複習標示的重點", detail: "iPAS 考古題頁標「☆ 重要」的題目和錯題本，加上課本畫線的地方；時間不夠就先看錯最多的章節", replacedBy: null }); n.rev++; }
+        }
+      } else if (it.track === "多益" && /Vol\.\s*8/.test(t)) del(it, "toeic");
+      else if (it.track === "碩班" && /^第二輪考古題/.test(t)) del(it, "ns");
+    });
+    Object.keys(patch).forEach(b => wbWrite(b, patch[b]));
+    wbWrite("meta", { planDedupe: today() });
+    const msg = [n.ip ? "iPAS 拿掉 " + n.ip + " 項重複的攻略輪讀和考古題" : "", n.rev ? n.rev + " 天改成複習標示的重點" : "", n.toeic ? "多益拿掉 " + n.toeic + " 項 Vol.8（留給第二場）" : "", n.ns ? "碩班拿掉 " + n.ns + " 天第二輪考古題" : ""].filter(Boolean);
+    if (msg.length) toast("讀書計畫整理：" + msg.join("，"));
+  }
+  // 一次性延長（planExtend）：工作台原本的每日進度排到 8/31，之後接著排到中山筆試：
+  // 多益第二場考前複習與應考、甄試面試準備、每週日的複習日、筆試考前輕複習；每天的階段標記（ph）也一起補上
+  function planExtend() {
+    const docs = S.wbDocs || {}, meta = docs.meta || {};
+    if (!canWrite || !wbDb || !live || !wbFresh || meta.planExtend) return;
+    const W = wbData(); if (!W) return;
+    const ks = Object.keys(W.dayMeta).sort(), last = ks[ks.length - 1];
+    if (!last) return;
+    const toe2 = examDate(() => toeicExam(2), "2027-09-12"), nsW = SUBJ.cs.date();
+    const iv = arr("exams").filter(e => isDate(e.date) && e.date > last && /甄試|面試/.test(e.name || "") && /中山|資管|碩/.test(e.name || "")).sort(byDate)[0];
+    const ivD = iv ? iv.date : "";
+    const docsP = {}, add = (d, id, v) => { const b = "m-" + d.slice(0, 7); (docsP[b] = docsP[b] || { items: {}, days: {} }).items[id] = Object.assign({ date: d, orig: d, tag: "讀", done: false, added: today() }, v); };
+    const day = (d, v) => { const b = "m-" + d.slice(0, 7); (docsP[b] = docsP[b] || { items: {}, days: {} }).days[d] = v; };
+    for (let d = addDays(last, 1); d <= nsW; d = addDays(d, 1)) {
+      const wd = dow(d), ph = d <= toe2 ? "多益第二場衝刺" : ivD && d <= ivD ? "甄試面試準備" : "考試入學衝刺";
+      day(d, { ph });
+      if (wd === 0) {
+        add(d, "ext-rev-ns-" + d, { track: "碩班", title: "複習日", detail: "回顧本週重點，補落後進度", review: true });
+        if (d < toe2) add(d, "ext-rev-to-" + d, { track: "多益", title: "複習日", detail: "TSL 不熟的字＋本週錯題", review: true });
+      }
+      if (weekend(d)) continue;
+      if (d < addDays(toe2, -2)) add(d, "ext-toe-" + d, { track: "多益", title: "多益考前複習", detail: "TSL 不熟清單＋Vol.8 錯題，各 Part 計時練一小段" });
+      else if (d < toe2) add(d, "ext-toe-" + d, { track: "多益", title: "考前輕複習", detail: "看錯題本和不熟的字，早點睡" });
+      if (ivD && d >= addDays(ivD, -21) && d < ivD && (wd === 1 || wd === 3 || wd === 5)) add(d, "ext-iv-" + d, { track: "碩班", title: "甄試面試準備", detail: "自我介紹（1 分鐘、3 分鐘版）、讀書計畫口述、為什麼選中山資管、作品集說明；找人模擬問答" });
+    }
+    let lastW = addDays(nsW, -1); while (weekend(lastW)) lastW = addDays(lastW, -1);
+    add(lastW, "ext-ns-last", { track: "碩班", title: "考前輕複習", detail: "看錯題本和整理好的筆記，確認准考證、考場" });
+    add(toe2, "ext-toe-exam", { track: "多益", title: "★多益第二場應考" });
+    if (ivD) add(ivD, "ext-iv-exam", { track: "碩班", title: "★中山資管甄試面試" });
+    add(nsW, "ext-ns-exam", { track: "碩班", title: "★中山資管碩士班考試（筆試）" });
+    Object.keys(docsP).forEach(b => { if ((S.wbDocs || {})[b]) wbWrite(b, docsP[b]); else wbSetDoc(b, docsP[b]); });
+    wbWrite("meta", { planExtend: today() });
+    toast("每日進度接著排到 " + md(nsW) + "（多益第二場、甄試面試、筆試）");
   }
   let examFitBusy = false, wbFresh = false;
   const examFitDone = new Set(), subsDone = [];   // 這個頁面已經照哪些條件排過（同樣條件不再排第二次）
@@ -2981,7 +3106,7 @@ table.pm td.c-key { text-align: center }
   }
   async function examPlan() {
     dropVocabApp(); dropAppVocabItems(); addRegReminders();
-    weekendFix();
+    addNsysuExam(); planDedupe(); planExtend(); weekendFix();
     if ((S.wbDocs && S.wbDocs.meta || {}).examPlan) { examPlanFix(); examPlanFit(); return; }
     const docs = S.wbDocs || {};
     if (examPlanBusy || !canWrite || !wbDb || !live || (docs.meta || {}).examPlan || !Object.keys(docs).some(id => id.startsWith("m-"))) return;
