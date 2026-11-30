@@ -154,19 +154,6 @@ button { font-family: inherit }
 .rich ul { margin: 2px 0 4px; padding-left: 1.3em }
 .refbanner { background: var(--imp-soft); border: 1px solid var(--imp); border-radius: 10px; padding: 10px 14px; margin-bottom: 14px; font-size: .86rem; display: grid; gap: 4px }
 .yr b small { font-weight: 400; color: var(--imp); margin-left: 4px }
-.srclist { display: grid; gap: 12px }
-.srccard { background: var(--paper); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; display: grid; gap: 6px }
-.srccard h3 { margin: 0; font-size: 1rem }
-.srccard .meta { display: flex; flex-wrap: wrap; gap: 4px 8px; font-size: .78rem }
-.srccard .meta span { border: 1px solid var(--line); border-radius: 999px; padding: 0 8px; color: var(--muted) }
-.srccard .meta span.off { border-color: var(--ok); color: var(--ok) }
-.srccard p { margin: 0; font-size: .86rem; color: var(--muted) }
-.srcq { display: grid; gap: 4px; font-size: .84rem }
-.srcq div { display: flex; flex-wrap: wrap; gap: 4px; align-items: baseline }
-.srcq b { min-width: 6.5em; font-weight: 600 }
-.srcq a { font: .78rem var(--font-mono); border: 1px solid var(--line); border-radius: 6px; padding: 0 5px; color: var(--ink); text-decoration: none }
-.srcq a.ok { border-color: var(--ok); color: var(--ok) } .srcq a.bad { border-color: var(--bad); color: var(--bad) }
-.srcq a.na { color: var(--muted); border-style: dashed }
 
 /* 解析本：寫過筆記的題目，可以列印或存成 PDF */
 .nb { display: grid; gap: 14px }
@@ -218,7 +205,6 @@ mark { background: var(--imp-soft); color: inherit; border-radius: 2px }
     <a href="#wrong" data-v="wrong">錯題本</a>
     <a href="#notes" data-v="notes">解析本</a>
     <a href="#search" data-v="search">搜尋</a>
-    <a href="#refs" data-v="refs" id="tabRefs">參考資源</a>
     <span class="stats" id="stats"></span>
   </nav>
   <main id="main"><p class="empty">載入題目中…</p></main>
@@ -788,7 +774,6 @@ mark { background: var(--imp-soft); color: inherit; border-radius: 2px }
     if (p.ref) body.append(el("div", { class: "refbanner" }, [
       el("b", { text: "參考題：不是官方公布的試卷" }),
       el("span", { text: "題目是官方原題，從網路上的整理（表單、筆記、阿摩題庫）一題一題收進來。官方沒有公布這些年度的試卷，所以答案多數是 Claude 解答：作答後會標出答案來源和理由，可能有錯，請搭配課本判斷。缺附圖的題目只能看題目。" }),
-      el("a", { href: "#refs", text: "看每份參考資料收了哪些題 →" }),
     ]));
     if (inMock) {
       const n = Object.keys(mock.picks).length;
@@ -939,50 +924,18 @@ mark { background: var(--imp-soft); color: inherit; border-radius: 2px }
     run(); input.focus();
   }
 
-  // ---------- 參考資源：每份資料一張卡片，列出它收了哪些題（點題號跳到那一題）
-  function renderRefs() {
-    main.textContent = "";
-    if (!REF) { main.append(el("p", { class: "empty", text: "參考資料載入失敗，請重新整理。" })); return; }
-    main.append(el("p", { class: "muted small", style: "margin:0 0 10px", text: (LV === 2 ? "官方只公布最近一屆的中級試卷（115-2，已收在依年度）。其他年度" : "官方沒有公開初級 107、108 年和 108 樣題，113-2、114-1、114-2 的試卷也已撤下，這幾場") + "的題目從下面這些網路資料一題一題收進來；同一題出現在好幾份資料時只收一次，作答後會標出它出自哪幾份。題號：綠色答對、紅色答錯、虛線是缺附圖沒有答案。" }));
-    const list = el("div", { class: "srclist" });
-    (REF.official || []).filter(o => (o.lv || 2) === LV).forEach(o => list.append(el("article", { class: "srccard" }, [
-      el("h3", null, [o.url ? el("a", { href: o.url, target: "_blank", rel: "noopener", text: o.name }) : o.name]),
-      el("div", { class: "meta" }, [el("span", { class: "off", text: o.kind }), el("span", { text: o.ans })]),
-      el("p", { text: o.note }),
-    ])));
-    Object.keys(REF.sources).forEach(k => {
-      const s = REF.sources[k], rows = {};
-      PAPERS.filter(p => p.ref).forEach(p => p.qs.forEach((q, i) => { if ((q.src || []).includes(k)) (rows[p.id] = rows[p.id] || []).push(i + 1); }));
-      const total = Object.values(rows).reduce((a, b) => a + b.length, 0);
-      if (!total) return;   // 這一級沒有用到這份資料
-      list.append(el("article", { class: "srccard" }, [
-        el("h3", null, [s.url ? el("a", { href: s.url, target: "_blank", rel: "noopener", text: s.name }) : s.name]),
-        el("div", { class: "meta" }, [el("span", { text: s.kind }), el("span", { text: s.ans }), el("span", { text: total + " 題" }), s.by ? el("span", { text: s.by }) : null]),
-        el("p", { text: s.note }),
-        el("div", { class: "srcq" }, Object.keys(rows).map(pid => {
-          const p = BY[pid];
-          return el("div", null, [el("b", { text: rkey(p) + " " + SHORT[p.s] })].concat(rows[pid].map(n => {
-            const q = p.qs[n - 1], r = rec(pid, n) || {};
-            return el("a", { href: "#year/" + pid + "/" + n, class: !canAns(q) ? "na" : r.c ? (isOk(q, r.c) ? "ok" : "bad") : "", title: (canAns(q) ? AO[q.ao] : "缺附圖，沒有答案") + (r.c ? "・做過" : ""), text: String(q.no) });
-          })));
-        })),
-      ]));
-    });
-    main.append(list);
-  }
-
   // ---------- routing
   function go(h) { if (location.hash === "#" + h) route(); else location.hash = h; }
   function route() {
     const h = (location.hash || "#year").slice(1);
     let view = "year", focus = null;
-    if (h === "practice" || h === "wrong" || h === "search" || h === "notes" || h === "refs") view = h;
+    if (h === "practice" || h === "wrong" || h === "search" || h === "notes") view = h;
     else {
       const m = /^year\/([^/]+)(?:\/(\d+))?$/.exec(h);
       if (m && BY[m[1]]) { if (curPaper !== m[1]) { mockMode = false; mock = null; } curPaper = m[1]; focus = m[2] ? +m[2] : null; }
     }
     document.querySelectorAll("nav.tabs a[data-v]").forEach(a => a.setAttribute("aria-current", a.dataset.v === view ? "page" : "false"));
-    if (view === "practice") renderPractice(); else if (view === "wrong") renderWrong(); else if (view === "search") renderSearch(); else if (view === "notes") renderNotes(); else if (view === "refs") renderRefs();
+    if (view === "practice") renderPractice(); else if (view === "wrong") renderWrong(); else if (view === "search") renderSearch(); else if (view === "notes") renderNotes();
     else { renderYear(focus); if (!focus) window.scrollTo(0, 0); }
   }
   window.addEventListener("hashchange", route);
