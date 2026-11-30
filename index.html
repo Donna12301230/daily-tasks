@@ -571,7 +571,7 @@ table.pm td.c-key { text-align: center }
      互動用 data-act 交給下面的 CLICK / CHANGE 處理。
      類型自己的設定與小清單放在 mods/{模組id}，大量資料各自一個集合。 */
   // 內建網站的版本：改了 apps/ 底下的網站就把這個值換掉，瀏覽器才不會繼續用快取裡的舊版
-  const BUILD = "20261130b";
+  const BUILD = "20261130c";
   const TYPES = {
     today: { label: "今天", desc: "一份清單看完今天：任務、里程碑、考試、工作台的課程與讀書、固定時段。", view: vToday },
     // 總覽的月曆、甘特圖、重要日期共用同一個工作台頁面（frame），只是打開不同的畫面（hash）
@@ -2848,23 +2848,23 @@ table.pm td.c-key { text-align: center }
   // 有比這一版新的程式排過（meta.examVer 比較大）就不動，免得舊分頁跟新分頁輪流重排
   const examStale = meta => !!meta.examPlan && !((meta.examVer || 0) > EXAM_VER) && Object.keys(SUBJ).filter(s => ((meta.examSig || {})[s] || "") !== examSig(s));
   // 一次性補正（weekendFix）：週六改成補課日之後，明天起排在週六、週日還沒做的讀書進度（考古題另外重排）挪到同一週的平日：
-  // 挑那條線那週事項最少的一天（一樣多就挑比較晚的），那週已經沒有平日了就挪到下一週；跨月的照 examPlanFix 的做法搬到新的月份文件
+  // 挑那條線那週事項最少的一天；一樣多就挑那天讀書事項總數最少的（再一樣就挑比較晚的），免得週六的進度全部擠到週五。那週已經沒有平日了就挪到下一週；跨月的照 examPlanFix 的做法搬到新的月份文件
   function weekendFix() {
     const docs = S.wbDocs || {}, meta = docs.meta || {};
     if (!canWrite || !wbDb || meta.weekendFix) return;
     const W = wbData(); if (!W) return;
     const t1 = addDays(today(), 1), patch = {}, put = (b, id, v) => { (patch[b] = patch[b] || { items: {} }).items[id] = v; };
     const line = it => (it.tag === "讀" ? it.track || "" : it.tag || "") + "|" + (it.sub || "");
-    const cnt = {}; W.items.forEach(it => { if (it.src !== "exam") { const k = line(it) + "|" + it.date; cnt[k] = (cnt[k] || 0) + 1; } });
+    const cnt = {}, tot = {}; W.items.forEach(it => { if (it.src !== "exam") { const k = line(it) + "|" + it.date; cnt[k] = (cnt[k] || 0) + 1; if (it.tag === "讀") tot[it.date] = (tot[it.date] || 0) + 1; } });
     const move = W.items.filter(it => it.tag === "讀" && it.src !== "exam" && !it.done && !it.review && it.date >= t1 && weekend(it.date)).sort((a, b) => (a.date < b.date ? -1 : 1));
     let n = 0;
     move.forEach(it => {
       let mon = mondayOf(it.date), days = [];
       for (let k = 0; k < 3 && !days.length; k++, mon = addDays(mon, 7)) for (let i = 0; i < 5; i++) { const d = addDays(mon, i); if (d >= t1 && !restDay(W, d)) days.push(d); }
       if (!days.length) return;
-      const c = d => cnt[line(it) + "|" + d] || 0;
-      const to = days.reduce((a, d) => (c(d) <= c(a) ? d : a), days[0]);
-      cnt[line(it) + "|" + to] = c(to) + 1;
+      const c = d => cnt[line(it) + "|" + d] || 0, tt = d => tot[d] || 0;
+      const to = days.reduce((a, d) => (c(d) < c(a) || (c(d) === c(a) && tt(d) <= tt(a)) ? d : a), days[0]);
+      cnt[line(it) + "|" + to] = c(to) + 1; tot[to] = tt(to) + 1;
       const nb = "m-" + to.slice(0, 7);
       if (nb === it.bucket) put(nb, it.id, { date: to, orig: it.orig || it.date });
       else { put(it.bucket, it.id, { deleted: true, movedTo: nb }); const cp = Object.assign({}, it, { date: to, orig: it.orig || it.date, deleted: false }); delete cp.id; delete cp.bucket; put(nb, it.id, cp); }
