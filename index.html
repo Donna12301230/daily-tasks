@@ -571,7 +571,7 @@ table.pm td.c-key { text-align: center }
      互動用 data-act 交給下面的 CLICK / CHANGE 處理。
      類型自己的設定與小清單放在 mods/{模組id}，大量資料各自一個集合。 */
   // 內建網站的版本：改了 apps/ 底下的網站就把這個值換掉，瀏覽器才不會繼續用快取裡的舊版
-  const BUILD = "20261201a";
+  const BUILD = "20261201b";
   const TYPES = {
     today: { label: "今天", desc: "一份清單看完今天：任務、里程碑、考試、工作台的課程與讀書、固定時段。", view: vToday },
     // 總覽的月曆、甘特圖、重要日期共用同一個工作台頁面（frame），只是打開不同的畫面（hash）
@@ -2752,7 +2752,11 @@ table.pm td.c-key { text-align: center }
   const NOU_WEEKS = [["2027-01-04", "2027-01-10"], ["2027-04-12", "2027-04-18"], ["2027-06-14", "2027-06-20"]];
   function examWeeks() {
     const out = NOU_WEEKS.map(x => x.slice());
-    arr("exams").filter(e => isDate(e.date) && (e.kind === "期中考" || e.kind === "期末考")).forEach(e => out.push([mondayOf(e.date), addDays(mondayOf(isDate(e.end) && e.end > e.date ? e.end : e.date), 6)]));
+    arr("exams").filter(e => isDate(e.date) && (e.kind === "期中考" || e.kind === "期末考")).forEach(e => {
+      const r = [mondayOf(e.date), addDays(mondayOf(isDate(e.end) && e.end > e.date ? e.end : e.date), 6)];
+      if (e.src === "nou115" && NOU_WEEKS.some(x => x[0] === r[0] && x[1] === r[1])) return;   // 照行事曆建的那幾筆已經在 NOU_WEEKS，不重複（重複會讓 examSig 變、整科重排）
+      out.push(r);
+    });
     return out.sort((a, b) => (a[0] < b[0] ? -1 : 1));
   }
   const examOff = s => examWeeks().concat(typeof SUBJ[s].pause === "function" ? SUBJ[s].pause() : SUBJ[s].pause || []);
@@ -3098,18 +3102,47 @@ table.pm td.c-key { text-align: center }
     ["2026-12-20", "交", "空大 115 下學期選課截止", "錯過的話 12/23–12/31 線上逾期補選。"],
     ["2027-01-09", "課", "空大 115 上學期期末考（1/9–10）", "1/9（六）–1/10（日）；補考 1/16–17。這一週考古題不排。"],
     ["2027-02-15", "課", "空大 115 下學期課程開播", "下學期 2/1 開始；各中心聯合開學典禮 3/6。"],
-    ["2027-04-17", "課", "空大 115 下學期期中考（4/17–18）", "4/17（六）–4/18（日）；補考 4/24–25。這一週考古題不排。"],
+    null,   // 原本是下學期期中考（4/17）：改由 addNou115b 建的考試取代，留空讓後面的編號不變
     ["2027-05-01", "課", "空大 116 暑期開始選課", "5/1–5/20 選課；截止後 5/23–5/31 可以線上逾期補選。"],
     ["2027-05-20", "交", "空大 116 暑期選課截止", "錯過的話 5/23–5/31 線上逾期補選。"],
-    ["2027-06-19", "課", "空大 115 下學期期末考（6/19–20）", "6/19（六）–6/20（日）；補考 6/26–27。這一週考古題不排。"],
+    null,   // 原本是下學期期末考（6/19）：同上
   ];
   function addNouReminders() {
     const meta = (S.wbDocs || {}).meta || {};
     if (meta.nouRemind115 || !canWrite || !wbDb || !live || !wbFresh) return;
     const t0 = today(), patch = {};
-    NOU_REMIND.forEach(([d, tag, title, detail], i) => { if (d < t0) return; (patch["m-" + d.slice(0, 7)] = patch["m-" + d.slice(0, 7)] || { items: {} }).items["rem-nou115-" + i] = { date: d, orig: d, tag, title, detail, important: true, done: false, added: t0 }; });
+    NOU_REMIND.forEach((row, i) => { if (!row || row[0] < t0) return; const [d, tag, title, detail] = row; (patch["m-" + d.slice(0, 7)] = patch["m-" + d.slice(0, 7)] || { items: {} }).items["rem-nou115-" + i] = { date: d, orig: d, tag, title, detail, important: true, done: false, added: t0 }; });
     Object.keys(patch).forEach(b => wbWrite(b, patch[b]));
     wbWrite("meta", { nouRemind115: t0 });
+  }
+  // 一次性：115 下學期修的課。視訊面授放進工作台（課），期中、期末考各建一筆考試（都在週日，備註寫每一科的節次）。
+  // 同一天已經有同一科的事項、同一天已經有期中／期末考就不重複；行事曆提醒裡的下學期期中、期末考（rem-nou115-4、-7）改由這兩筆考試取代。
+  // TAICA 人工智慧倫理（重修）面授日期等 TAICA 公布、考試隨班，沒有放。
+  const NOU_115B = [   // 代號、科目、為什麼修、視訊面授、考試節次
+    ["im", "資訊管理導論", "電商學程核心；MIS 筆試的基礎", ["2027-02-25", "2027-03-25", "2027-04-29", "2027-05-27"], "第一節 08:30"],
+    ["ec", "電子商務導論", "電商學程核心", ["2027-03-04", "2027-04-08", "2027-05-06", "2027-06-03"], "第六節 16:30"],
+    ["db", "資料庫系統", "計概必考；115～117 只開這一次", ["2027-03-03", "2027-04-07", "2027-05-05", "2027-06-02"], "第五節 15:00"],
+    ["lg", "現代宅配與物流管理", "電商選修；對應中山「企業科技與管理」Track 的供應鏈", ["2027-03-08", "2027-03-29", "2027-05-03", "2027-06-07"], "第三節 11:30"],
+  ];
+  const NOU_115B_EXAMS = [["e-nou115b-mid", "期中考", "2027-04-18", "4/24–25"], ["e-nou115b-fin", "期末考", "2027-06-20", "6/26–27"]];
+  function addNou115b() {
+    const meta = (S.wbDocs || {}).meta || {};
+    if (meta.nou115b || !canWrite || !db || !wbDb || !live || !wbFresh) return;
+    const t0 = today(), wp = {}, all = wbAllItems(), add = (b, id, v) => { (wp[b] = wp[b] || { items: {} }).items[id] = v; };
+    NOU_115B.forEach(([k, name, why, dates]) => dates.forEach((d, i) => {
+      if (d < t0 || all.some(it => it.date === d && String(it.title || "").includes(name))) return;
+      add("m-" + d.slice(0, 7), "nou115b-" + k + "-" + (i + 1), { date: d, orig: d, tag: "課", title: "空大 " + name + " 視訊面授（第 " + (i + 1) + " 次）", detail: "115 下學期・3 學分。" + why + "。上課時間以課程網公告為準。", important: false, done: false, added: t0 });
+    }));
+    const byTime = NOU_115B.slice().sort((a, b) => (a[4].slice(-5) < b[4].slice(-5) ? -1 : 1));
+    const g = arr("goals").find(x => { const n = x.name || x.t || ""; return /空大/.test(n) && /115/.test(n) && /下/.test(n); });
+    NOU_115B_EXAMS.forEach(([id, kind, d, makeup]) => {
+      if (d < t0 || (S.exams || {})[id] || arr("exams").some(e => e.date === d && (e.kind === kind || /空大/.test(e.name || "")))) return;
+      patch("exams", id, { name: "空大 115 下學期" + kind + "（" + byTime[0][4].slice(-5) + " 起）", kind, date: d, end: "", place: "", score: "", url: "", goal: g ? g.id : "", mod: "exams", prep: [], prepMerged: [], src: "nou115",
+        note: byTime.map(c => c[4] + " " + c[1]).join("、") + "；TAICA 人工智慧倫理（重修）隨班考。補考 " + makeup + "。" }, true);
+    });
+    ["rem-nou115-4", "rem-nou115-7"].forEach(id => { const it = all.find(x => x.id === id); if (it && !it.done) add(it.bucket, id, { deleted: true, replacedBy: "nouExam" }); });
+    Object.keys(wp).forEach(b => wbWrite(b, wp[b]));
+    wbWrite("meta", { nou115b: t0 });
   }
   // 一次性：多益那條線裡標題是「App 單字」的事項先不排（還沒打勾的標成刪除，打勾過的留著）
   function dropAppVocabItems() {
@@ -3125,7 +3158,7 @@ table.pm td.c-key { text-align: center }
     if (n) toast("拿掉 " + n + " 天的「App 單字」");
   }
   async function examPlan() {
-    dropVocabApp(); dropAppVocabItems(); addRegReminders(); addNouReminders();
+    dropVocabApp(); dropAppVocabItems(); addRegReminders(); addNouReminders(); addNou115b();
     addNsysuExam(); planDedupe(); planExtend(); weekendFix();
     if ((S.wbDocs && S.wbDocs.meta || {}).examPlan) { examPlanFix(); examPlanFit(); return; }
     const docs = S.wbDocs || {};
