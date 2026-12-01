@@ -571,7 +571,7 @@ table.pm td.c-key { text-align: center }
      互動用 data-act 交給下面的 CLICK / CHANGE 處理。
      類型自己的設定與小清單放在 mods/{模組id}，大量資料各自一個集合。 */
   // 內建網站的版本：改了 apps/ 底下的網站就把這個值換掉，瀏覽器才不會繼續用快取裡的舊版
-  const BUILD = "20261130f";
+  const BUILD = "20261201a";
   const TYPES = {
     today: { label: "今天", desc: "一份清單看完今天：任務、里程碑、考試、工作台的課程與讀書、固定時段。", view: vToday },
     // 總覽的月曆、甘特圖、重要日期共用同一個工作台頁面（frame），只是打開不同的畫面（hash）
@@ -2748,7 +2748,7 @@ table.pm td.c-key { text-align: center }
   const isPP = d => { const r = ppRange(); return !!r && d >= r[0] && d <= r[1]; };
   const examEndOf = s => (SUBJ[s].endDays ? addDays(SUBJ[s].date(), -SUBJ[s].endDays) : monthBefore(SUBJ[s].date()));
   const examStartOf = s => { const t1 = addDays(today(), 1), a = SUBJ[s].after ? addDays(SUBJ[s].after(), 1) : ""; return a > t1 ? a : t1; };
-  // 空大期中、期末考那一週（週一～週日）：平台「考試」裡種類是期中考／期末考的，加上已公布的 115 學年度空大考試
+  // 空大期中、期末考那一週（週一～週日）：平台「考試」裡種類是期中考／期末考的，加上 115 學年度行事曆（114.11.18 第 438 次行政會議通過）的空大考試：上學期期末考 1/9–10、下學期期中考 4/17–18、期末考 6/19–20
   const NOU_WEEKS = [["2027-01-04", "2027-01-10"], ["2027-04-12", "2027-04-18"], ["2027-06-14", "2027-06-20"]];
   function examWeeks() {
     const out = NOU_WEEKS.map(x => x.slice());
@@ -3091,6 +3091,26 @@ table.pm td.c-key { text-align: center }
     Object.keys(patch).forEach(b => wbWrite(b, patch[b]));
     wbWrite("meta", { regRemind: meta.regRemind || t0, regRemindV: REG_REMIND_V });
   }
+  // 一次性：空大 115 學年度行事曆（114.11.18 第 438 次行政會議通過）的選課、開播、考試，放進工作台當重要事項；今天以前的不加。
+  // 開始選課、開播、考試用「課」（過了不算逾期），選課截止用「交」
+  const NOU_REMIND = [
+    ["2026-12-01", "課", "空大 115 下學期開始選課", "12/1–12/20 選課；截止後 12/23–12/31 可以線上逾期補選。"],
+    ["2026-12-20", "交", "空大 115 下學期選課截止", "錯過的話 12/23–12/31 線上逾期補選。"],
+    ["2027-01-09", "課", "空大 115 上學期期末考（1/9–10）", "1/9（六）–1/10（日）；補考 1/16–17。這一週考古題不排。"],
+    ["2027-02-15", "課", "空大 115 下學期課程開播", "下學期 2/1 開始；各中心聯合開學典禮 3/6。"],
+    ["2027-04-17", "課", "空大 115 下學期期中考（4/17–18）", "4/17（六）–4/18（日）；補考 4/24–25。這一週考古題不排。"],
+    ["2027-05-01", "課", "空大 116 暑期開始選課", "5/1–5/20 選課；截止後 5/23–5/31 可以線上逾期補選。"],
+    ["2027-05-20", "交", "空大 116 暑期選課截止", "錯過的話 5/23–5/31 線上逾期補選。"],
+    ["2027-06-19", "課", "空大 115 下學期期末考（6/19–20）", "6/19（六）–6/20（日）；補考 6/26–27。這一週考古題不排。"],
+  ];
+  function addNouReminders() {
+    const meta = (S.wbDocs || {}).meta || {};
+    if (meta.nouRemind115 || !canWrite || !wbDb || !live || !wbFresh) return;
+    const t0 = today(), patch = {};
+    NOU_REMIND.forEach(([d, tag, title, detail], i) => { if (d < t0) return; (patch["m-" + d.slice(0, 7)] = patch["m-" + d.slice(0, 7)] || { items: {} }).items["rem-nou115-" + i] = { date: d, orig: d, tag, title, detail, important: true, done: false, added: t0 }; });
+    Object.keys(patch).forEach(b => wbWrite(b, patch[b]));
+    wbWrite("meta", { nouRemind115: t0 });
+  }
   // 一次性：多益那條線裡標題是「App 單字」的事項先不排（還沒打勾的標成刪除，打勾過的留著）
   function dropAppVocabItems() {
     const meta = (S.wbDocs || {}).meta || {};
@@ -3105,7 +3125,7 @@ table.pm td.c-key { text-align: center }
     if (n) toast("拿掉 " + n + " 天的「App 單字」");
   }
   async function examPlan() {
-    dropVocabApp(); dropAppVocabItems(); addRegReminders();
+    dropVocabApp(); dropAppVocabItems(); addRegReminders(); addNouReminders();
     addNsysuExam(); planDedupe(); planExtend(); weekendFix();
     if ((S.wbDocs && S.wbDocs.meta || {}).examPlan) { examPlanFix(); examPlanFit(); return; }
     const docs = S.wbDocs || {};
