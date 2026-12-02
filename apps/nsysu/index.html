@@ -193,14 +193,15 @@ nav.tabs a:focus-visible, button:focus-visible, textarea:focus-visible, select:f
   .cropwrap.zoom { cursor: zoom-out }
   .cropwrap.zoom .crop { width: 220%; max-width: none }
 }
-/* 手機、平板：左邊年度欄縮窄成一排一個，右邊題目多留空間 */
+/* 手機、平板：年度改成橫的，排在「依年度」那列下方，每科一列、左右滑 */
 @media (max-width: 1100px), (pointer: coarse) {
-  .yearview { grid-template-columns: 52px minmax(0, 1fr); gap: 10px }
-  .rail { position: sticky; top: calc(env(safe-area-inset-top, 0px) + 60px); max-height: calc(100vh - 76px); gap: 12px; scrollbar-width: none }
-  .rail::-webkit-scrollbar { display: none }
-  .rail h3 { font-size: .68rem; letter-spacing: 0; line-height: 1.25; text-align: center; margin-bottom: 4px }
-  .chips { grid-template-columns: minmax(0, 1fr); gap: 4px }
-  .chips button { padding: 7px 0 }
+  .yearview { grid-template-columns: minmax(0, 1fr); gap: 12px; padding-top: 10px }
+  .rail { position: static; max-height: none; overflow: visible; gap: 6px }
+  .rail > div { display: flex; align-items: center; gap: 8px; min-width: 0 }
+  .rail h3 { flex: none; margin: 0; font-size: .74rem; letter-spacing: 0 }
+  .chips { display: flex; gap: 4px; overflow-x: auto; flex: 1; min-width: 0; padding-bottom: 2px; scrollbar-width: none; -webkit-overflow-scrolling: touch }
+  .chips::-webkit-scrollbar { display: none }
+  .chips button { flex: none; min-width: 44px; padding: 6px 8px }
   .rail .legend { display: none }
 }
 @media (prefers-reduced-motion: no-preference) { .page.flash { transition: box-shadow .4s } }
@@ -364,7 +365,11 @@ html.in-dt nav.tabs a.dt-hide { display: none }
       const chips = el("div", { class: "chips" });
       DATA.papers.filter(p => p.s === s).forEach(p => {
         const b = el("button", { type: "button", text: String(p.y), title: p.y + " 學年度 " + SUBJ[s] + "（" + p.qs.length + " 題）" });
-        if (paperId(p) === curPaper) b.classList.add("cur");
+        if (paperId(p) === curPaper) {
+          b.classList.add("cur");
+          // 橫排時把目前這年捲到看得到的地方（只捲左右，不動上下）
+          requestAnimationFrame(() => { if (chips.scrollWidth > chips.clientWidth) chips.scrollLeft = b.offsetLeft - chips.offsetLeft - (chips.clientWidth - b.offsetWidth) / 2; });
+        }
         b.addEventListener("click", () => go("y" + paperId(p)));
         chips.appendChild(b);
       });
