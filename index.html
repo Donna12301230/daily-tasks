@@ -796,6 +796,15 @@ table.pm td.c-key { text-align: center }
     arr("projects").forEach(p => (p.ms || []).forEach(m => { if (isDate(m.date)) out.push({ pid: p.id, id: m.id, t: m.t, date: m.date, done: !!m.done, pname: p.name, c: p.c }); }));
     return out.sort(byDate);
   }
+  // 同一個專案、同一天、同名的任務和里程碑＝同一件事：今天頁只列任務那一列，勾一次兩邊都完成
+  const sameTM = (t, pid, m) => t.proj === pid && isDate(t.due) && t.due === m.date && normT(t.t) === normT(m.t);
+  const msTwinTask = (pid, m) => arr("tasks").find(t => sameTM(t, pid, m));
+  function syncTaskMs(t, done) {
+    const p = t.proj && S.projects[t.proj]; if (!p) return;
+    const ms = clone(p.ms || []); let ch = false;
+    ms.forEach(m => { if (sameTM(t, t.proj, m) && !!m.done !== done) { m.done = done; ch = true; } });
+    if (ch) patch("projects", t.proj, { ms });
+  }
   function msRow(m, o) {
     const id = "ms-" + esc(m.pid) + "-" + esc(m.id);
     return '<div class="row' + (m.done ? " is-done" : "") + '"><input type="checkbox" id="' + id + '" data-act="msdone" data-p="' + esc(m.pid) + '" data-id="' + esc(m.id) + '"' + chk(m.done) + ' aria-label="里程碑完成：' + esc(m.t) + '">'
@@ -1113,7 +1122,7 @@ table.pm td.c-key { text-align: center }
   function dayPlan(d) {
     const W = wbData(), tw = twinsOn(d);
     const tasks = arr("tasks").filter(t => t.due === d || (t.st === "done" && t.done === d && isDate(t.due) && t.due < d)).map(effTask);
-    const ms = milestones().filter(m => m.date === d).map(effMs);
+    const ms = milestones().filter(m => m.date === d && !msTwinTask(m.pid, m)).map(effMs);
     const exams = upcomingExams().filter(e => e.date === d);
     const wb = W ? (W.byDate[d] || []).filter(it => !tw.has(it.id)) : [];
     const wd = dow(d), rlog = dayLog(d).r || {}, links = {}, routines = [];
@@ -2142,7 +2151,7 @@ table.pm td.c-key { text-align: center }
     const t = S.tasks[id]; if (!t || !TASK_ST[st] || (t.st || "todo") === st) return;
     const was = t.st === "done";
     patch("tasks", id, { st, done: st === "done" ? today() : null });
-    if (was !== (st === "done")) syncLinkedDone("t:" + id, t.due, st === "done");
+    if (was !== (st === "done")) { syncLinkedDone("t:" + id, t.due, st === "done"); syncTaskMs(t, st === "done"); }
   }
   function toggleTask(id) { const t = S.tasks[id]; if (t) setTaskStatus(id, t.st === "done" ? "todo" : "done"); }
   const arrOf = (col, id, f) => clone(((S[col][id] || {})[f]) || []);
@@ -2496,6 +2505,7 @@ table.pm td.c-key { text-align: center }
       const ms = arrOf("projects", el.dataset.p, "ms"), x = ms.find(m => m.id === el.dataset.id); if (!x) return;
       x.done = el.checked; patch("projects", el.dataset.p, { ms });
       syncLinkedDone("m:" + el.dataset.p + ":" + x.id, x.date, el.checked);
+      const tw = msTwinTask(el.dataset.p, x); if (tw && (tw.st === "done") !== el.checked) setTaskStatus(tw.id, el.checked ? "done" : "todo");
     },
     habit: el => { const d = el.dataset.date || today(); wbWrite("h-" + d.slice(0, 7), { d: { [d]: { ["h" + el.dataset.i]: el.checked } } }); },
     rtdone: el => {
