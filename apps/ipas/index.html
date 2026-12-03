@@ -524,10 +524,64 @@ mark { background: var(--imp-soft); color: inherit; border-radius: 2px }
         if (t !== "br") walk(n, e);
       });
     })(doc.body, out);
+    fixPasted(out);
     return !out.textContent.trim() && !out.querySelector("table") ? "" : out.innerHTML;
   }
+  // 從手機上的 AI 網頁複製時，列點會變成「項目符號 」、箭頭之類的符號會變成 LaTeX（\bm{\rightarrow}）：改回列點和符號
+  const BULLET_RE = /^\s*(項目符號|項目符号|Bullet point|Bullet(?![A-Za-z]))\s*[:：]?\s*/;
+  const TEX_SYM = { rightarrow: "→", to: "→", Rightarrow: "⇒", implies: "⇒", leftarrow: "←", gets: "←", Leftarrow: "⇐", leftrightarrow: "↔", Leftrightarrow: "⇔", iff: "⇔",
+    longrightarrow: "⟶", Longrightarrow: "⟹", uparrow: "↑", downarrow: "↓", mapsto: "↦", times: "×", div: "÷", cdot: "·", pm: "±", le: "≤", leq: "≤", ge: "≥", geq: "≥",
+    ne: "≠", neq: "≠", approx: "≈", equiv: "≡", infty: "∞", in: "∈", notin: "∉", subset: "⊂", subseteq: "⊆", cup: "∪", cap: "∩", emptyset: "∅", forall: "∀", exists: "∃",
+    neg: "¬", land: "∧", wedge: "∧", lor: "∨", vee: "∨", oplus: "⊕", sum: "∑", prod: "∏", sqrt: "√", checkmark: "✓", ldots: "…", cdots: "⋯", dots: "…", quad: " ", qquad: "  ",
+    alpha: "α", beta: "β", gamma: "γ", delta: "δ", theta: "θ", lambda: "λ", mu: "μ", pi: "π", sigma: "σ", Sigma: "Σ", omega: "ω", Omega: "Ω", Delta: "Δ" };
+  function fixTex(s) {
+    if (!/[\\$]/.test(s)) return s;
+    let t = s, prev;
+    do { prev = t; t = t.replace(/\\(?:bm|boldsymbol|mathbf|mathrm|mathit|textbf|textit|text|mathsf|operatorname|underline|overline)\s*\{([^{}]*)\}/g, "$1"); } while (t !== prev);
+    t = t.replace(/\\frac\s*\{([^{}]*)\}\s*\{([^{}]*)\}/g, "$1/$2")
+      .replace(/\\([A-Za-z]+)(?![A-Za-z])/g, (m, k) => (k in TEX_SYM ? TEX_SYM[k] : m))
+      .replace(/\\[,;:! ]/g, " ").replace(/\\([{}%&#_$])/g, "$1");
+    // 拿掉包住公式的 $ … $（只在裡面已經沒有反斜線時，免得動到真的金額）
+    t = t.replace(/\$\$?([^$\n]{1,80}?)\$\$?/g, (m, x) => (/\\/.test(x) || /^\s*\d[\d,.]*\s*$/.test(x) ? m : x));
+    return t;
+  }
+  function fixPasted(root) {
+    const tw = document.createTreeWalker(root, NodeFilter.SHOW_TEXT), texts = [];
+    while (tw.nextNode()) texts.push(tw.currentNode);
+    texts.forEach(n => { const v = fixTex(n.nodeValue); if (v !== n.nodeValue) n.nodeValue = v; });
+    // 區塊開頭的第一段文字（中間先碰到換行就不算）
+    const lead = el => { const w = document.createTreeWalker(el, NodeFilter.SHOW_ELEMENT | NodeFilter.SHOW_TEXT); while (w.nextNode()) { const c = w.currentNode; if (c.nodeType === 3) { if (c.nodeValue.trim()) return c; } else if (/^(BR|DIV|P|UL|OL|TABLE)$/.test(c.nodeName)) return null; } return null; };
+    const hasMark = el => { const t = lead(el); return !!t && BULLET_RE.test(t.nodeValue); };
+    const strip = el => { const t = lead(el); if (t) t.nodeValue = t.nodeValue.replace(BULLET_RE, ""); };
+    // 用 <br> 分行、某幾行是「項目符號」開頭：先拆成一行一個區塊
+    const splitBr = b => {
+      const kids = Array.from(b.childNodes);
+      if (!kids.some(c => c.nodeName === "BR")) return;
+      if (!kids.some((c, i) => (i === 0 || kids[i - 1].nodeName === "BR") && c.nodeType === 3 && BULLET_RE.test(c.nodeValue))) return;
+      const lines = [[]];
+      kids.forEach(c => { if (c.nodeName === "BR") lines.push([]); else lines[lines.length - 1].push(c); });
+      const frag = document.createDocumentFragment();
+      lines.forEach(ln => { const d = document.createElement("div"); if (ln.length) ln.forEach(c => d.appendChild(c)); else d.appendChild(document.createElement("br")); frag.appendChild(d); });
+      if (b === root) { root.textContent = ""; root.appendChild(frag); } else b.replaceWith(frag);
+    };
+    splitBr(root);
+    Array.from(root.querySelectorAll("div,p")).forEach(splitBr);
+    // 「項目符號」開頭的列點裡面直接拿掉字；連續幾個「項目符號」開頭的區塊合成一個列點清單
+    root.querySelectorAll("li").forEach(li => { if (hasMark(li)) strip(li); });
+    Array.from(root.querySelectorAll("div,p")).forEach(b => {
+      if (!b.parentNode || !hasMark(b)) return;
+      strip(b);
+      const prev = b.previousElementSibling, li = document.createElement("li");
+      while (b.firstChild) li.appendChild(b.firstChild);
+      if (prev && prev.nodeName === "UL" && prev.dataset.fx) { prev.appendChild(li); b.remove(); }
+      else { const ul = document.createElement("ul"); ul.dataset.fx = "1"; ul.appendChild(li); b.replaceWith(ul); }
+    });
+    root.querySelectorAll("ul[data-fx]").forEach(u => u.removeAttribute("data-fx"));
+    // 文字中間剩下的「項目符號」（沒分行的）換成 •
+    texts.forEach(n => { if (n.parentNode && /(項目符號|項目符号)/.test(n.nodeValue)) n.nodeValue = n.nodeValue.replace(/\s*(項目符號|項目符号)\s*/g, " • ").replace(/^ • /, "• "); });
+  }
   function escHTML(s) { return String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]); }
-  function noteHTML(a) { return !a ? "" : /<\/?[a-z][^>]*>/i.test(a) ? cleanNote(a) : escHTML(a).replace(/\n/g, "<br>"); }
+  function noteHTML(a) { return !a ? "" : cleanNote(/<\/?[a-z][^>]*>/i.test(a) ? a : escHTML(a).replace(/\n/g, "<br>")); }
   // 貼上 Markdown（- 列點、1. 編號、| 表格 |、**粗體**）時轉成格式
   function mdInline(s) { return escHTML(s).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>").replace(/`([^`]+)`/g, "<code>$1</code>"); }
   const MD_ROW = /^\s*\|.*\|\s*$/, MD_SEP = /^\s*\|?(\s*:?-{2,}:?\s*\|)+\s*(:?-{2,}:?\s*)?\|?\s*$/, MD_UL = /^\s*[-*•]\s+(.*)$/, MD_OL = /^\s*\d+[.)]\s+(.*)$/;
@@ -646,6 +700,7 @@ mark { background: var(--imp-soft); color: inherit; border-radius: 2px }
       let frag = h ? cleanNote(h) : "";
       if ((!frag || !/<(table|ul|ol|li|b)\b/.test(frag)) && tx && looksMd(tx)) frag = mdToHtml(tx);
       else if (!frag && tx) frag = escHTML(tx).replace(/\n/g, "<br>");
+      if (frag) frag = cleanNote(frag);
       if (!frag) return;
       e.preventDefault();
       document.execCommand("insertHTML", false, frag);
