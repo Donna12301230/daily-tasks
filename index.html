@@ -802,7 +802,7 @@ table.pm td.c-key { text-align: center }
   function syncTaskMs(t, done) {
     const p = t.proj && S.projects[t.proj]; if (!p) return;
     const ms = clone(p.ms || []); let ch = false;
-    ms.forEach(m => { if (sameTM(t, t.proj, m) && !!m.done !== done) { m.done = done; ch = true; } });
+    ms.forEach(m => { if (sameTM(t, t.proj, m)) { syncLinkedDone("m:" + t.proj + ":" + m.id, m.date, done); if (!!m.done !== done) { m.done = done; ch = true; } } });
     if (ch) patch("projects", t.proj, { ms });
   }
   function msRow(m, o) {
@@ -1034,14 +1034,17 @@ table.pm td.c-key { text-align: center }
   let twinMemo = { k: null, m: {} };
   function twinsOn(d) {
     const W = wbData(); if (!W) return new Map();
-    if (twinMemo.k !== W.docs || twinMemo.t !== S.tasks || twinMemo.p !== S.projects) twinMemo = { k: W.docs, t: S.tasks, p: S.projects, m: {} };
+    if (twinMemo.k !== W.docs || twinMemo.t !== S.tasks || twinMemo.p !== S.projects || twinMemo.e !== S.exams) twinMemo = { k: W.docs, t: S.tasks, p: S.projects, e: S.exams, m: {} };
     if (twinMemo.m[d]) return twinMemo.m[d];
     const ts = arr("tasks").filter(t => t.due === d), ms = milestones().filter(m => m.date === d), out = new Map();
+    const exs = arr("exams").filter(e => e.date === d);
+    // 里程碑已經併進同名任務的話，改對到那個任務（今天頁只列任務那一列）
+    const toTask = key => { if (!key.startsWith("m:")) return key; const [, pid, mid] = key.split(":"), m = ms.find(x => x.pid === pid && x.id === mid), t = m && msTwinTask(pid, m); return t ? "t:" + t.id : key; };
     (W.byDate[d] || []).forEach(it => {
-      if (it.link && linkAlive(it.link)) { out.set(it.id, it.link); return; }
+      if (it.link && linkAlive(it.link)) { out.set(it.id, toTask(it.link)); return; }
       if (it.link) return;
-      const c = bestMatch(it.title, ts.map(x => ({ key: "t:" + x.id, title: x.t })).concat(ms.map(x => ({ key: "m:" + x.pid + ":" + x.id, title: x.t }))));
-      if (c) out.set(it.id, c.key);
+      const c = bestMatch(it.title, ts.map(x => ({ key: "t:" + x.id, title: x.t })).concat(ms.map(x => ({ key: "m:" + x.pid + ":" + x.id, title: x.t })), exs.map(x => ({ key: "e:" + x.id, title: x.name }))));
+      if (c) out.set(it.id, toTask(c.key));
     });
     return (twinMemo.m[d] = out);
   }
