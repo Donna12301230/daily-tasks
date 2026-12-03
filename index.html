@@ -748,6 +748,11 @@ table.pm td.c-key { text-align: center }
     if (im) return '<a class="lk" href="#m-' + esc(im.id) + '"' + (ac ? ' style="--ac:' + ac + '"' : "") + ">" + esc(l.t || im.name) + "</a>";
     return '<a class="lk" href="' + esc(u) + '" target="_blank" rel="noopener"' + (ac ? ' style="--ac:' + ac + '"' : "") + ">" + esc(l.t || host(u)) + "</a>";
   }
+  // 今天頁每一列的小刪除鈕：點 ✕ 先問一次，再按「確定刪除」才真的刪
+  function delBtn(key, what) {
+    if (ui.confirm === key) return '<span class="confirm"><button class="btn danger sm" data-act="confirm" data-k="' + esc(key) + '">確定刪除</button><button class="btn ghost sm" data-act="unconfirm">取消</button></span>';
+    return '<button class="btn ghost sm" data-act="askconfirm" data-k="' + esc(key) + '" title="刪除這個' + esc(what) + '" aria-label="刪除這個' + esc(what) + '">✕</button>';
+  }
   function confirmBtn(key, label, q) {
     if (ui.confirm === key) return '<span class="confirm"><span class="muted">' + esc(q) + '</span><button class="btn danger sm" data-act="confirm" data-k="' + esc(key) + '">確定刪除</button><button class="btn ghost sm" data-act="unconfirm">取消</button></span>';
     return '<button class="btn ghost sm" data-act="askconfirm" data-k="' + esc(key) + '">' + esc(label) + "</button>";
@@ -1271,19 +1276,19 @@ table.pm td.c-key { text-align: center }
       const LIM = 8, wl = wbLate.slice(-LIM);
       h += '<section class="panel"><div class="ph bad"><h3>逾期還沒完成</h3><span class="sum">勾掉、移到今天，或按「延後」</span></div><div class="rows">'
         + overdue.map(t => taskRow(t, { k: "-o", acts: lateBtns("t:" + t.id) }) + ppBar("t:" + t.id, t.due)).join("")
-        + wl.map(it => wbRow(it, { k: "-o", late: true, tag: true, acts: lateBtns("w:" + it.id) }) + ppBar("w:" + it.id, it.date)).join("")
+        + wl.map(it => wbRow(it, { k: "-o", late: true, tag: true, acts: lateBtns("w:" + it.id) + (it.tag === "讀" ? "" : delBtn("wbdel:" + it.id, "事項")) }) + ppBar("w:" + it.id, it.date)).join("")
         + (wbLate.length > LIM ? '<div class="empty small">還有 ' + (wbLate.length - LIM) + ' 項更早的工作台進度沒勾，<a href="#m-' + esc(wbMod) + '/study">到工作台把整條讀書線往後挪</a></div>' : "")
-        + postLate.map(p => postRow(p, wbMod, true, lateBtns("p:" + p.id)) + ppBar("p:" + p.id, p.date)).join("")
+        + postLate.map(p => postRow(p, wbMod, true, lateBtns("p:" + p.id) + delBtn("postdel:" + p.id, "發文")) + ppBar("p:" + p.id, p.date)).join("")
         + "</div></section>";
     }
     const grp = (title, rows) => (rows ? '<div class="dgroup">' + title + "</div>" + rows : "");
-    const wbPP = it => wbRow(it, { link: tl[it.id], acts: it.done ? "" : ppBtn("w:" + it.id) }) + (it.done ? "" : ppBar("w:" + it.id, it.date));
+    const wbPP = it => wbRow(it, { link: tl[it.id], acts: (it.done ? "" : ppBtn("w:" + it.id)) + (it.tag === "讀" ? "" : delBtn("wbdel:" + it.id, "事項")) }) + (it.done ? "" : ppBar("w:" + it.id, it.date));
     const trackOrder = it => { const i = ["碩班", "多益", "iPAS"].indexOf(it.track); return i < 0 ? 9 : i; };
     const body = grp("行程", P.exams.map(examRow).join("") + P.wb.filter(it => it.tag === "課").map(it => wbRow(it, { link: tl[it.id] })).join("") + P.routines.filter(r => r.time).map(r => routineRow(r, t0)).join(""))
       + grp("要交・里程碑", P.wb.filter(it => it.tag !== "課" && it.tag !== "讀").map(wbPP).join("")
-        + P.ms.map(m => { const k = "m:" + m.pid + ":" + m.id; return msRow(m, { acts: m.done ? "" : ppBtn(k) }) + (m.done ? "" : ppBar(k, m.date)); }).join("")
+        + P.ms.map(m => { const k = "m:" + m.pid + ":" + m.id; return msRow(m, { acts: (m.done ? "" : ppBtn(k)) + delBtn("msdel:" + m.pid + ":" + m.id, "里程碑") }) + (m.done ? "" : ppBar(k, m.date)); }).join("")
         + P.tasks.slice().sort((a, b) => (a.st === "done") - (b.st === "done") || (b.pri || 0) - (a.pri || 0)).map(t => taskRow(t, { noDue: true, acts: t.st === "done" ? "" : ppBtn("t:" + t.id) }) + (t.st === "done" ? "" : ppBar("t:" + t.id, t.due))).join("")
-        + P.posts.map(p => postRow(p, wbMod, false, p.status === "已發布" ? "" : ppBtn("p:" + p.id)) + ppBar("p:" + p.id, p.date)).join(""))
+        + P.posts.map(p => postRow(p, wbMod, false, (p.status === "已發布" ? "" : ppBtn("p:" + p.id)) + delBtn("postdel:" + p.id, "發文")) + ppBar("p:" + p.id, p.date)).join(""))
       + grp("讀書", P.wb.filter(it => it.tag === "讀").sort((a, b) => trackOrder(a) - trackOrder(b)).map(wbPP).join("") + P.routines.filter(r => !r.time).map(r => routineRow(r, t0)).join(""))
       + grp("每天固定", P.habits.map(x => habitRow(x, t0)).join(""));
     h += '<section class="panel"><div class="ph"><h3>今天</h3><span class="sum">完成 ' + P.done + " / " + P.total + "</span></div>"
@@ -2177,7 +2182,9 @@ table.pm td.c-key { text-align: center }
   function doConfirm(key) {
     const i = key.indexOf(":"), kind = key.slice(0, i), id = key.slice(i + 1);
     ui.confirm = null;
-    if (kind === "tdel") { del("tasks", id); ui.tedit = null; }
+    // 刪平台任務／里程碑時，工作台裡對到它的同一件事也一起刪，免得刪了又冒出來
+    const delTwins = (key, d) => { const seen = new Set(); linkedItems(key).concat(isDate(d) ? twinItems(key, d) : []).forEach(it => { if (seen.has(it.id)) return; seen.add(it.id); wbWrite(it.bucket, { items: { [it.id]: { deleted: true, replacedBy: "user", deletedAt: today() } } }); }); };
+    if (kind === "tdel") { const t = S.tasks[id]; if (t) delTwins("t:" + id, t.due); del("tasks", id); ui.tedit = null; }
     else if (kind === "pdel") { arr("tasks").filter(t => t.proj === id).forEach(t => patch("tasks", t.id, { proj: null }, true)); del("projects", id); ui.proj = null; }
     else if (kind === "gdel") { arr("tasks").filter(t => t.goal === id).forEach(t => del("tasks", t.id)); arr("exams").filter(e => e.goal === id).forEach(e => patch("exams", e.id, { goal: "" }, true)); del("goals", id); ui.gedit = null; }
     else if (kind === "ndel") { del("notes", id); ui.note = null; }
@@ -2186,6 +2193,9 @@ table.pm td.c-key { text-align: center }
       if (p) { arr("tasks").filter(t => t.proj === pid && t.grp === gid).forEach(t => patch("tasks", t.id, { grp: null }, true)); patch("projects", pid, { groups: (p.groups || []).filter(g => g.id !== gid) }); }
     }
     else if (kind === "edel") { del("exams", id); ui.exam = null; }
+    else if (kind === "msdel") { const j = id.indexOf(":"), pid = id.slice(0, j), mid = id.slice(j + 1); const m = arrOf("projects", pid, "ms").find(x => x.id === mid); if (m) { delTwins("m:" + pid + ":" + mid, m.date); patch("projects", pid, { ms: arrOf("projects", pid, "ms").filter(x => x.id !== mid) }); } }
+    else if (kind === "wbdel") { const it = wbItem(id); if (it) wbWrite(it.bucket, { items: { [id]: { deleted: true, replacedBy: "user", deletedAt: today() } } }); }
+    else if (kind === "postdel") wbWrite("posts", { posts: { [id]: { deleted: true, deletedAt: today() } } });
     else if (kind === "moddel") { const c = clone(cfg()); c.mods = c.mods.filter(m => m.id !== id); setCfg(c); }
     else if (kind === "areadel") { const c = clone(cfg()); c.areas = c.areas.filter(a => a.id !== id); setCfg(c); }
   }
