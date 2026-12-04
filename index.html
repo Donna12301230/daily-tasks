@@ -571,7 +571,7 @@ table.pm td.c-key { text-align: center }
      互動用 data-act 交給下面的 CLICK / CHANGE 處理。
      類型自己的設定與小清單放在 mods/{模組id}，大量資料各自一個集合。 */
   // 內建網站的版本：改了 apps/ 底下的網站就把這個值換掉，瀏覽器才不會繼續用快取裡的舊版
-  const BUILD = "20261204b";
+  const BUILD = "20261204c";
   const TYPES = {
     today: { label: "今天", desc: "一份清單看完今天：任務、里程碑、考試、工作台的課程與讀書、固定時段。", view: vToday },
     // 總覽的月曆、甘特圖、重要日期共用同一個工作台頁面（frame），只是打開不同的畫面（hash）
@@ -1126,30 +1126,6 @@ table.pm td.c-key { text-align: center }
     return null;
   }
 
-  // 每天一份多益聽力（testtoeic.com）：Part 1→2→3→4 輪流，每個 Part 18 份，共 72 份。
-  // 勾完成時把第幾份記在那天（days 的 lt，1 起算）；今天要做的是「今天之前做過的最後一份」的下一份，所以哪天沒做不會跳過
-  const LISTEN = ["toeic-practice-test-01-TOETA36OM","toeic-practice-test-01-TOE5MM0NR","toeic-practice-test-01-TOEPD6B7L","toeic-practice-test-01-TOEEV059J","toeic-practice-test-02-TOE8F3T4T","toeic-practice-test-02-TOEV5SLAC","toeic-practice-test-02-TOES59IO6","toeic-practice-test-02-TOE0P4KQM","toeic-practice-test-03-TOEOY07SH","toeic-practice-test-03-TOEH4QER0","toeic-practice-test-03-TOEMYA6UH","toeic-practice-test-03-TOEPPIELM","toeic-practice-test-04-TOER9L6Q5","toeic-practice-test-04-TOEHSHPGM","toeic-practice-test-04-TOE67B97K","toeic-practice-test-04-TOEBT1LI8","toeic-practice-test-05-TOE01Y1V2","toeic-practice-test-05-TOESGA1YV","toeic-practice-test-05-TOELGPAZS","toeic-practice-test-05-TOEQNK4P4","toeic-practice-test-06-TOEGMCRRL","toeic-practice-test-06-TOEECJ0O4","toeic-practice-test-06-TOE24UJHE","toeic-practice-test-06-TOEROQO1I","toeic-practice-test-07-TOE4YQEHE","toeic-practice-test-07-TOEJM6QSP","toeic-practice-test-07-TOEZMEH6J","toeic-practice-test-07-TOEE5ECBT","toeic-practice-test-08-TOESC3HOZ","toeic-practice-test-08-TOE8EGI7Y","toeic-practice-test-08-TOEHJVV67","toeic-practice-test-08-TOETZCCR7","toeic-practice-test-09-TOEPMO79U","toeic-practice-test-09-TOESE1RMP","toeic-practice-test-09-TOEQ8F735","toeic-practice-test-09-TOEXEZR43","toeic-practice-test-10-TOE5AUJS7","toeic-practice-test-10-TOEWFVWW9","toeic-practice-test-10-TOEHPP7AQ","toeic-practice-test-10-TOE0O0QLM","test-3-simulation-set-2026-DAULM9VEH","test-3-simulation-set-2026-DAUTSBIWZ","test-3-simulation-set-2026-DAUDXZDTI","test-3-simulation-set-2026-DAUFZOF8N","test-4-simulation-set-2026-DAU3BQSBK","test-4-simulation-set-2026-DAUS7EIZT","test-4-simulation-set-2026-DAUHS1VPI","test-4-simulation-set-2026-DAUERNDK5","test-5-simulation-set-2026-DAU673OCY","test-5-simulation-set-2026-DAUHIY79J","test-5-simulation-set-2026-DAUOTQ1P4","test-5-simulation-set-2026-DAUCX1NP1","test-6-simulation-set-2026-DAUILN2EQ","test-6-simulation-set-2026-DAUCBMYMG","test-6-simulation-set-2026-DAUOV8WP6","test-6-simulation-set-2026-DAU9973OD","test-7-simulation-set-2026-DAUIO4O9E","test-7-simulation-set-2026-DAUXEWJE5","test-7-simulation-set-2026-DAU5NCYQ3","test-7-simulation-set-2026-DAU42L1VR","test-8-simulation-set-2026-DAUPVKSUJ","test-8-simulation-set-2026-DAU49GJJI","test-8-simulation-set-2026-DAUEU61AX","test-8-simulation-set-2026-DAUI6U243","test-9-simulation-set-2026-DAUEUEJFJ","test-9-simulation-set-2026-DAUA4ZF6A","test-9-simulation-set-2026-DAU9C7NZJ","test-9-simulation-set-2026-DAU2OEHG3","test-10-simulation-set-2026-DAU0PC6Y9","test-10-simulation-set-2026-DAU2TVZCD","test-10-simulation-set-2026-DAUHXFTUF","test-10-simulation-set-2026-DAUUVMUKG"];
-  const LISTEN_FROM = "2026-12-07";   // 從這天（週一）開始排
-  const LISTEN_PART = ["照片描述", "應答問題", "簡短對話", "簡短獨白"], LISTEN_N = [6, 25, 39, 30];
-  function listenSet(d) {
-    if (d < LISTEN_FROM) return null;
-    const own = Number(dayLog(d).lt) || 0;
-    let last = 0, lastD = "";
-    Object.keys(S.days || {}).forEach(m => Object.entries((S.days[m] || {}).d || {}).forEach(([dd, v]) => { const n = Number((v || {}).lt) || 0; if (n && dd < d && dd > lastD) { lastD = dd; last = n; } }));
-    const n = own || (last % LISTEN.length) + 1, i = n - 1, pt = i % 4, s = LISTEN[i];
-    const m = s.match(/practice-test-(\d+)/), k = s.match(/^test-(\d+)-simulation/);
-    return { n, done: !!own, part: pt + 1, name: LISTEN_PART[pt], q: LISTEN_N[pt], label: m ? "Practice Test " + Number(m[1]) : "Simulation 2026 Test " + (k ? k[1] : ""),
-      url: "https://testtoeic.com/test/toeic/part-" + (pt + 1) + "-" + s + ".html" };
-  }
-  function listenRow(L, d) {
-    if (!L) return "";
-    return '<div class="row' + (L.done ? " is-done" : "") + '"><input type="checkbox" id="lt-' + d + '" data-act="listen" data-n="' + L.n + '" data-date="' + d + '"' + chk(L.done) + ' aria-label="完成：多益聽力">'
-      + '<label class="row-main" for="lt-' + d + '"><span class="row-title">多益聽力・Part ' + L.part + " " + L.name + "</span>"
-      + '<span class="row-note">' + esc(L.label) + "・" + L.q + " 題，做完看解析、把聽錯的句子再聽一次</span>"
-      + '<span class="row-meta"><span class="chip">每天一份</span><span class="chip mono">' + L.n + " / " + LISTEN.length + "</span></span></label>"
-      + '<span class="row-acts"><a class="btn ghost sm" href="' + esc(L.url) + '" target="_blank" rel="noopener">開啟 ↗</a></span></div>';
-  }
-
   // 某一天要做的所有事：平台任務、里程碑、考試、工作台事項、固定時段、每天固定、IG 發文
   function dayPlan(d) {
     const W = wbData(), tw = twinsOn(d);
@@ -1168,9 +1144,8 @@ table.pm td.c-key { text-align: center }
     routines.sort((a, b) => String(a.time || "99").localeCompare(String(b.time || "99")));
     const hs = habitState(d), habits = (W ? W.habits : []).map((x, i) => ({ i, name: x.name, desc: x.desc, done: !!hs["h" + i] }));
     const posts = W ? W.posts.filter(p => p.date === d && p.status !== "取消") : [];
-    const listen = listenSet(d);
-    const checks = (listen ? [listen.done] : []).concat(tasks.map(t => t.st === "done"), ms.map(m => m.done), wb.map(it => !!it.done), routines.map(r => r.done), habits.map(h => h.done), posts.map(p => p.status === "已發布"));
-    return { d, tasks, ms, exams, wb, links, routines, habits, posts, listen, total: checks.length, done: checks.filter(Boolean).length, meta: W ? W.dayMeta[d] || null : null };
+    const checks = [].concat(tasks.map(t => t.st === "done"), ms.map(m => m.done), wb.map(it => !!it.done), routines.map(r => r.done), habits.map(h => h.done), posts.map(p => p.status === "已發布"));
+    return { d, tasks, ms, exams, wb, links, routines, habits, posts, total: checks.length, done: checks.filter(Boolean).length, meta: W ? W.dayMeta[d] || null : null };
   }
 
   const WB_TAG = { "★": "里程碑", "交": "截止", "課": "課程", "讀": "讀書" };
@@ -1186,7 +1161,8 @@ table.pm td.c-key { text-align: center }
     const qa = nm ? it.qs.map(q => { const st = pqStat(nm.type, q[1]), lb = PQ_LB[st.s] || "";
       return '<a class="btn ghost sm' + (st.s ? " q-" + st.s : "") + '" href="#m-' + esc(nm.id) + "/" + esc(q[1]) + '" title="' + (lb ? lb + "・" : "") + (st.x ? "有筆記・" : "") + '打開考古題這一題">'
         + (st.s ? '<span aria-hidden="true">' + (st.s === "bad" ? "✗" : "✓") + "</span>" : "") + esc(q[0]) + (st.x ? '<span class="q-x" aria-hidden="true">✎</span>' : "") + (lb ? '<span class="sr">（' + lb + "）</span>" : "") + "</a>"; }).join("") : "";
-    const acts = (to && !qa ? '<a class="btn ghost sm" href="#m-' + esc(to.id) + '">打開' + esc(to.name) + "</a>" : "") + (o.acts || "");
+    const acts = (safeUrl(it.url) ? '<a class="btn ghost sm" href="' + esc(it.url) + '" target="_blank" rel="noopener">開啟 ↗</a>' : "")
+      + (to && !qa ? '<a class="btn ghost sm" href="#m-' + esc(to.id) + '">打開' + esc(to.name) + "</a>" : "") + (o.acts || "");
     return '<div class="row' + (it.done ? " is-done" : "") + (qa ? " has-qs" : "") + '"><input type="checkbox" id="wb-' + id + k + '" data-act="wbdone" data-id="' + id + '"' + chk(it.done) + ' aria-label="完成：' + esc(it.title) + '">'
       + '<label class="row-main" for="wb-' + id + k + '"><span class="row-title">' + (it.tag === "★" ? "◆ " : "") + esc(it.title) + "</span>" + note + (meta ? '<span class="row-meta">' + meta + "</span>" : "") + "</label>"
       + (acts ? '<span class="row-acts">' + acts + "</span>" : "")
@@ -1314,7 +1290,7 @@ table.pm td.c-key { text-align: center }
         + P.ms.map(m => { const k = "m:" + m.pid + ":" + m.id; return msRow(m, { acts: (m.done ? "" : ppBtn(k)) + delBtn("msdel:" + m.pid + ":" + m.id, "里程碑") }) + (m.done ? "" : ppBar(k, m.date)); }).join("")
         + P.tasks.slice().sort((a, b) => (a.st === "done") - (b.st === "done") || (b.pri || 0) - (a.pri || 0)).map(t => taskRow(t, { noDue: true, acts: t.st === "done" ? "" : ppBtn("t:" + t.id) }) + (t.st === "done" ? "" : ppBar("t:" + t.id, t.due))).join("")
         + P.posts.map(p => postRow(p, wbMod, false, (p.status === "已發布" ? "" : ppBtn("p:" + p.id)) + delBtn("postdel:" + p.id, "發文")) + ppBar("p:" + p.id, p.date)).join(""))
-      + grp("讀書", P.wb.filter(it => it.tag === "讀").sort((a, b) => trackOrder(a) - trackOrder(b)).map(wbPP).join("") + listenRow(P.listen, t0) + P.routines.filter(r => !r.time).map(r => routineRow(r, t0)).join(""))
+      + grp("讀書", P.wb.filter(it => it.tag === "讀").sort((a, b) => trackOrder(a) - trackOrder(b)).map(wbPP).join("") + P.routines.filter(r => !r.time).map(r => routineRow(r, t0)).join(""))
       + grp("每天固定", P.habits.map(x => habitRow(x, t0)).join(""));
     h += '<section class="panel"><div class="ph"><h3>今天</h3><span class="sum">完成 ' + P.done + " / " + P.total + "</span></div>"
       + '<div class="rows">' + (body || '<div class="empty"><b>今天沒有排事情</b>在下面新增一件，或到各模組排日期。</div>') + "</div>" + quickAdd() + "</section>";
@@ -2546,7 +2522,6 @@ table.pm td.c-key { text-align: center }
       const tw = msTwinTask(el.dataset.p, x); if (tw && (tw.st === "done") !== el.checked) setTaskStatus(tw.id, el.checked ? "done" : "todo");
     },
     habit: el => { const d = el.dataset.date || today(); wbWrite("h-" + d.slice(0, 7), { d: { [d]: { ["h" + el.dataset.i]: el.checked } } }); },
-    listen: el => setDay(el.dataset.date || today(), { lt: el.checked ? Number(el.dataset.n) : 0 }),
     rtdone: el => {
       const d = el.dataset.date || today(), r = findRoutine(el.dataset.id), ps = r ? routineParts(r) : [];
       const p = { r: { [el.dataset.id]: el.checked } };
@@ -2747,7 +2722,7 @@ table.pm td.c-key { text-align: center }
      週六、週日（補課日）、假日、空大期中／期末考那一週不排；iPAS 衝刺期中山暫停；延後時同一科後面的整組往後挪。 */
   const EXAM_VER = 7;   // 7：週六也變成補課日，明天起重排   // 題目有變（例如計概加進 C 語言）靠 EXAM_REV 觸發重排   // 3：事項編號改成「科目＋日期」並清掉重複；4：同一天題目一樣、或同一筆在兩個月份的也算重複；5：整份重寫月份文件（之前寫入被拒絕但排程紀錄已寫成功的，要重排一次）
   // EXAM_REV:BEGIN
-  const EXAM_REV = {"cs": "95b59371", "mis": "1670b0f7", "ipm": "7d24e606", "ipt": "3248b5c5", "ipr": "cd74b096", "ipd": "ab113623", "toeic7": "d7517139", "toeic8": "d5e3dd28"};
+  const EXAM_REV = {"cs": "95b59371", "mis": "1670b0f7", "ipm": "7d24e606", "ipt": "3248b5c5", "ipr": "cd74b096", "ipd": "ab113623", "toeic7": "d7517139", "toeic8": "d5e3dd28", "toel": "9ac1a1a3"};
   // EXAM_REV:END
   const firstExam = (re, not) => arr("exams").filter(e => isDate(e.date) && re.test(e.name || "") && !(not && not.test(e.name || ""))).sort(byDate);
   // 中山考古題是為了考試入學的筆試：甄試、面試不算（甄試面試另外在工作台排準備）
@@ -2758,8 +2733,8 @@ table.pm td.c-key { text-align: center }
   // 多益兩場：名稱寫「第一場／1」「第二場／2」的優先，不然照日期（2027 年起）的第 1、2 場
   const toeicExam = k => { const xs = firstExam(/多益|TOEIC/i).filter(e => e.date >= "2027-01-01"); return xs.find(e => (k === 1 ? /第?[一1]場|#1|\(1\)/ : /第?[二2]場|#2|\(2\)/).test(e.name || "")) || xs[k - 1] || null; };
   const examDate = (f, def) => { const e = f(); return e ? e.date : def; };
-  const EXAM_OF = { cs: () => nsysuExam(), mis: () => nsysuExam(), ipm: () => ipasExam(), ipt: () => ipasExam(), ipr: () => ipas2Exam(), ipd: () => ipas2Exam(), toeic7: () => toeicExam(1), toeic8: () => toeicExam(2) };
-  const EXAM_LABEL = { cs: "中山資管碩士班考試", mis: "中山資管碩士班考試", ipm: "iPAS 初級", ipt: "iPAS 初級", ipr: "iPAS 中級", ipd: "iPAS 中級", toeic7: "多益第一場", toeic8: "多益第二場" };
+  const EXAM_OF = { cs: () => nsysuExam(), mis: () => nsysuExam(), ipm: () => ipasExam(), ipt: () => ipasExam(), ipr: () => ipas2Exam(), ipd: () => ipas2Exam(), toeic7: () => toeicExam(1), toeic8: () => toeicExam(2), toel: () => toeicExam(2) };
+  const EXAM_LABEL = { cs: "中山資管碩士班考試", mis: "中山資管碩士班考試", ipm: "iPAS 初級", ipt: "iPAS 初級", ipr: "iPAS 中級", ipd: "iPAS 中級", toeic7: "多益第一場", toeic8: "多益第二場", toel: "多益第二場" };
   // iPAS 初級預設日期：參考 115 年（2026/5/23 週六），116 年估同一週的週六；中山的 iPAS 衝刺期跟著它：考前三週暫停
   const IPAS_DEF = "2027-05-22";
   // iPAS 中級預設日期：參考 115 年（2026/8/22 週六），116 年估同一週的週六
@@ -2767,6 +2742,7 @@ table.pm td.c-key { text-align: center }
   // 中山資管碩士班考試入學（筆試）預設日期：參考 116 學年度 2 月初考試，估 2028/2/5（週六）
   const NSYSU_DEF = "2028-02-05";
   const ipasSprint = () => { const d = examDate(ipasExam, IPAS_DEF); return [[addDays(d, -21), d]]; };
+  const LISTEN_AFTER = "2026-12-06";   // 多益聽力從這天的隔天（12/7 週一）開始排
   const SUBJ = {
     cs: { name: "計概考古題", line: "計概考古題", title: "計概考古題 ", track: "碩班", app: "nsysuApp", pack: "max3", date: () => examDate(nsysuExam, NSYSU_DEF), pause: ipasSprint },
     mis: { name: "MIS 考古題", line: "MIS 考古題", title: "MIS 考古題 ", track: "碩班", app: "nsysuApp", pack: "max3", date: () => examDate(nsysuExam, NSYSU_DEF), pause: ipasSprint },
@@ -2776,6 +2752,8 @@ table.pm td.c-key { text-align: center }
     ipd: { name: "iPAS 中級防護", line: "iPAS 中級防護", title: "iPAS 中級防護 ", track: "iPAS", app: "ipas2App", pack: "even", date: () => examDate(ipas2Exam, IPAS2_DEF), after: () => examDate(ipasExam, IPAS_DEF) },
     toeic7: { name: "多益 Vol.7", line: "多益官方題", title: "多益 ", track: "多益", app: "", pack: "one", endDays: 14, date: () => examDate(() => toeicExam(1), "2027-07-11"), after: () => examDate(ipasExam, IPAS_DEF) },
     toeic8: { name: "多益 Vol.8", line: "多益官方題", title: "多益 ", track: "多益", app: "", pack: "one", endDays: 14, date: () => examDate(() => toeicExam(2), "2027-09-12"), after: () => examDate(() => toeicExam(1), "2027-07-11") },
+    // 多益聽力：testtoeic.com 的 Part 1→4 輪流一天一份（72 份），2026/12/7（週一）起只排平日；點「開啟 ↗」到那一份
+    toel: { name: "多益聽力", line: "多益聽力", title: "多益聽力 ", track: "多益", app: "", pack: "one", endDays: 14, date: () => examDate(() => toeicExam(2), "2027-09-12"), after: () => LISTEN_AFTER },
   };
   const EXAM_SUBJ = SUBJ;
   const subOf = it => it.sub || (/^MIS/.test(it.title || "") ? "mis" : "cs");
@@ -2888,6 +2866,7 @@ table.pm td.c-key { text-align: center }
         title: "模擬考・" + g[0][0], detail: g[0][2], key: rev ? g[0][4] : null, qs: rev ? null : [{ 0: g[0][0], 1: g[0][1] }] };
     }
     return { date: d, orig: d, tag: "讀", track: S0.track, src: "exam", sub: s, done: false, deleted: false, added: t0,
+      url: one && g[0][5] ? g[0][5] : null,
       title: one ? S0.title + g[0][0] : ip ? S0.title + g.length + " 題｜" + g[0][2] : S0.title + g.map(q => q[0]).join("、"),
       detail: one ? g[0][2] : ip ? g.map(q => q[0]).join("、") : g.map(q => q[0] + "　" + q[2]).join("\n"),
       qs: one ? null : g.map(q => ({ 0: q[0], 1: q[1] })) };   // Firestore 不收陣列裡的陣列，所以每題存成 {0: 題號, 1: 考古題的位置}，讀的時候照樣用 q[0]、q[1]
@@ -2937,7 +2916,7 @@ table.pm td.c-key { text-align: center }
       used.add(at);
       if (SUBJ[s].pack === "max3" && g.length === 3) n3++;
       const item = examItem(s, g, at, t0);
-      put("m-" + at.slice(0, 7), "exam-" + s + "-" + at, Object.assign({ moved: null, units: null, qs: null }, item));   // 一科一天一筆，編號固定：重排幾次都只會覆蓋，不會多出一份
+      put("m-" + at.slice(0, 7), "exam-" + s + "-" + at, Object.assign({ moved: null, units: null, qs: null, url: null }, item));   // 一科一天一筆，編號固定：重排幾次都只會覆蓋，不會多出一份
       if (at > last) last = at;
       i++;
     }

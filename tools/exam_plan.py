@@ -124,6 +124,96 @@ def toeic(v):
     return out
 
 
+# 多益聽力（testtoeic.com）：Part 1→2→3→4 輪流，每個 Part 18 份（Practice Test 01–10、Simulation 2026 Test 3–10），一天一份，只排平日。
+# 每一筆 [標籤, "", 說明, "L", "", 網址]；平台排成工作台事項，點「開啟 ↗」到那一份
+LISTEN = [
+    "toeic-practice-test-01-TOETA36OM",
+    "toeic-practice-test-01-TOE5MM0NR",
+    "toeic-practice-test-01-TOEPD6B7L",
+    "toeic-practice-test-01-TOEEV059J",
+    "toeic-practice-test-02-TOE8F3T4T",
+    "toeic-practice-test-02-TOEV5SLAC",
+    "toeic-practice-test-02-TOES59IO6",
+    "toeic-practice-test-02-TOE0P4KQM",
+    "toeic-practice-test-03-TOEOY07SH",
+    "toeic-practice-test-03-TOEH4QER0",
+    "toeic-practice-test-03-TOEMYA6UH",
+    "toeic-practice-test-03-TOEPPIELM",
+    "toeic-practice-test-04-TOER9L6Q5",
+    "toeic-practice-test-04-TOEHSHPGM",
+    "toeic-practice-test-04-TOE67B97K",
+    "toeic-practice-test-04-TOEBT1LI8",
+    "toeic-practice-test-05-TOE01Y1V2",
+    "toeic-practice-test-05-TOESGA1YV",
+    "toeic-practice-test-05-TOELGPAZS",
+    "toeic-practice-test-05-TOEQNK4P4",
+    "toeic-practice-test-06-TOEGMCRRL",
+    "toeic-practice-test-06-TOEECJ0O4",
+    "toeic-practice-test-06-TOE24UJHE",
+    "toeic-practice-test-06-TOEROQO1I",
+    "toeic-practice-test-07-TOE4YQEHE",
+    "toeic-practice-test-07-TOEJM6QSP",
+    "toeic-practice-test-07-TOEZMEH6J",
+    "toeic-practice-test-07-TOEE5ECBT",
+    "toeic-practice-test-08-TOESC3HOZ",
+    "toeic-practice-test-08-TOE8EGI7Y",
+    "toeic-practice-test-08-TOEHJVV67",
+    "toeic-practice-test-08-TOETZCCR7",
+    "toeic-practice-test-09-TOEPMO79U",
+    "toeic-practice-test-09-TOESE1RMP",
+    "toeic-practice-test-09-TOEQ8F735",
+    "toeic-practice-test-09-TOEXEZR43",
+    "toeic-practice-test-10-TOE5AUJS7",
+    "toeic-practice-test-10-TOEWFVWW9",
+    "toeic-practice-test-10-TOEHPP7AQ",
+    "toeic-practice-test-10-TOE0O0QLM",
+    "test-3-simulation-set-2026-DAULM9VEH",
+    "test-3-simulation-set-2026-DAUTSBIWZ",
+    "test-3-simulation-set-2026-DAUDXZDTI",
+    "test-3-simulation-set-2026-DAUFZOF8N",
+    "test-4-simulation-set-2026-DAU3BQSBK",
+    "test-4-simulation-set-2026-DAUS7EIZT",
+    "test-4-simulation-set-2026-DAUHS1VPI",
+    "test-4-simulation-set-2026-DAUERNDK5",
+    "test-5-simulation-set-2026-DAU673OCY",
+    "test-5-simulation-set-2026-DAUHIY79J",
+    "test-5-simulation-set-2026-DAUOTQ1P4",
+    "test-5-simulation-set-2026-DAUCX1NP1",
+    "test-6-simulation-set-2026-DAUILN2EQ",
+    "test-6-simulation-set-2026-DAUCBMYMG",
+    "test-6-simulation-set-2026-DAUOV8WP6",
+    "test-6-simulation-set-2026-DAU9973OD",
+    "test-7-simulation-set-2026-DAUIO4O9E",
+    "test-7-simulation-set-2026-DAUXEWJE5",
+    "test-7-simulation-set-2026-DAU5NCYQ3",
+    "test-7-simulation-set-2026-DAU42L1VR",
+    "test-8-simulation-set-2026-DAUPVKSUJ",
+    "test-8-simulation-set-2026-DAU49GJJI",
+    "test-8-simulation-set-2026-DAUEU61AX",
+    "test-8-simulation-set-2026-DAUI6U243",
+    "test-9-simulation-set-2026-DAUEUEJFJ",
+    "test-9-simulation-set-2026-DAUA4ZF6A",
+    "test-9-simulation-set-2026-DAU9C7NZJ",
+    "test-9-simulation-set-2026-DAU2OEHG3",
+    "test-10-simulation-set-2026-DAU0PC6Y9",
+    "test-10-simulation-set-2026-DAU2TVZCD",
+    "test-10-simulation-set-2026-DAUHXFTUF",
+    "test-10-simulation-set-2026-DAUUVMUKG",
+]
+LISTEN_PART = [("照片描述", 6), ("應答問題", 25), ("簡短對話", 39), ("簡短獨白", 30)]
+
+
+def listen():
+    out = []
+    for i, s in enumerate(LISTEN):
+        pt = i % 4
+        m = re.match(r"toeic-practice-test-(\d+)", s)
+        lb = "Practice Test %d" % int(m.group(1)) if m else "Simulation 2026 Test " + re.match(r"test-(\d+)-", s).group(1)
+        nm, q = LISTEN_PART[pt]
+        out.append([["Part %d %s・%s" % (pt + 1, nm, lb), "", "%d 題，做完看解析、把聽錯的句子再聽一次" % q, "L", "", "https://testtoeic.com/test/toeic/part-%d-%s.html" % (pt + 1, s)]])
+    return out
+
+
 # 模擬考：MOCK_FROM 學年度起每一年一份整卷（舊的年度在前，最新的一份最接近考試），接在計概、MIS 各自那條線的章節進度後面，
 # 每份後面接一天檢討。整卷那一筆 [標籤, "ycs115", 說明, "mock"]，點了打開整份；檢討那一筆 [標題, "", 說明, "rev", 認得做過沒的 key]。
 # 平台把章節進度排到考前一個月，模擬考排在之後到考前 3 天，計概和 MIS 的同一年排同一天（照正式考試）。
@@ -136,7 +226,7 @@ def mock(s):
     return out
 
 
-plan = {"cs": groups("cs") + mock("cs"), "mis": groups("mis") + mock("mis"), "ipm": book("I11"), "ipt": book("I12"), "ipr": ipas("I21"), "ipd": ipas("I22"), "toeic7": [], "toeic8": toeic(8)}   # Vol.7 給多益第一場：工作台原本的多益線已經排了整回模考、檢討、重寫，這條線只排 Vol.8（第二場）
+plan = {"cs": groups("cs") + mock("cs"), "mis": groups("mis") + mock("mis"), "ipm": book("I11"), "ipt": book("I12"), "ipr": ipas("I21"), "ipd": ipas("I22"), "toeic7": [], "toeic8": toeic(8), "toel": listen()}   # Vol.7 給多益第一場：工作台原本的多益線已經排了整回模考、檢討、重寫，這條線只排 Vol.8（第二場）
 js = "const EXAM_PLAN = " + json.dumps(plan, ensure_ascii=False, separators=(",", ":")) + ";"
 path = os.path.join(ROOT, "apps/workbench/index.html")
 html = open(path, encoding="utf-8").read()
