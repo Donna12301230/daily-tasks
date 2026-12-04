@@ -571,7 +571,7 @@ table.pm td.c-key { text-align: center }
      互動用 data-act 交給下面的 CLICK / CHANGE 處理。
      類型自己的設定與小清單放在 mods/{模組id}，大量資料各自一個集合。 */
   // 內建網站的版本：改了 apps/ 底下的網站就把這個值換掉，瀏覽器才不會繼續用快取裡的舊版
-  const BUILD = "20261204c";
+  const BUILD = "20261204d";
   const TYPES = {
     today: { label: "今天", desc: "一份清單看完今天：任務、里程碑、考試、工作台的課程與讀書、固定時段。", view: vToday },
     // 總覽的月曆、甘特圖、重要日期共用同一個工作台頁面（frame），只是打開不同的畫面（hash）
@@ -2722,7 +2722,7 @@ table.pm td.c-key { text-align: center }
      週六、週日（補課日）、假日、空大期中／期末考那一週不排；iPAS 衝刺期中山暫停；延後時同一科後面的整組往後挪。 */
   const EXAM_VER = 7;   // 7：週六也變成補課日，明天起重排   // 題目有變（例如計概加進 C 語言）靠 EXAM_REV 觸發重排   // 3：事項編號改成「科目＋日期」並清掉重複；4：同一天題目一樣、或同一筆在兩個月份的也算重複；5：整份重寫月份文件（之前寫入被拒絕但排程紀錄已寫成功的，要重排一次）
   // EXAM_REV:BEGIN
-  const EXAM_REV = {"cs": "95b59371", "mis": "1670b0f7", "ipm": "7d24e606", "ipt": "3248b5c5", "ipr": "cd74b096", "ipd": "ab113623", "toeic7": "d7517139", "toeic8": "d5e3dd28", "toel": "9ac1a1a3"};
+  const EXAM_REV = {"cs": "95b59371", "mis": "1670b0f7", "ipm": "7d24e606", "ipt": "3248b5c5", "ipr": "cd74b096", "ipd": "ab113623", "toeic7": "d7517139", "toeic8": "d5e3dd28", "toel": "9ac1a1a3", "tovb": "f3bb9111"};
   // EXAM_REV:END
   const firstExam = (re, not) => arr("exams").filter(e => isDate(e.date) && re.test(e.name || "") && !(not && not.test(e.name || ""))).sort(byDate);
   // 中山考古題是為了考試入學的筆試：甄試、面試不算（甄試面試另外在工作台排準備）
@@ -2733,8 +2733,8 @@ table.pm td.c-key { text-align: center }
   // 多益兩場：名稱寫「第一場／1」「第二場／2」的優先，不然照日期（2027 年起）的第 1、2 場
   const toeicExam = k => { const xs = firstExam(/多益|TOEIC/i).filter(e => e.date >= "2027-01-01"); return xs.find(e => (k === 1 ? /第?[一1]場|#1|\(1\)/ : /第?[二2]場|#2|\(2\)/).test(e.name || "")) || xs[k - 1] || null; };
   const examDate = (f, def) => { const e = f(); return e ? e.date : def; };
-  const EXAM_OF = { cs: () => nsysuExam(), mis: () => nsysuExam(), ipm: () => ipasExam(), ipt: () => ipasExam(), ipr: () => ipas2Exam(), ipd: () => ipas2Exam(), toeic7: () => toeicExam(1), toeic8: () => toeicExam(2), toel: () => toeicExam(2) };
-  const EXAM_LABEL = { cs: "中山資管碩士班考試", mis: "中山資管碩士班考試", ipm: "iPAS 初級", ipt: "iPAS 初級", ipr: "iPAS 中級", ipd: "iPAS 中級", toeic7: "多益第一場", toeic8: "多益第二場", toel: "多益第二場" };
+  const EXAM_OF = { cs: () => nsysuExam(), mis: () => nsysuExam(), ipm: () => ipasExam(), ipt: () => ipasExam(), ipr: () => ipas2Exam(), ipd: () => ipas2Exam(), toeic7: () => toeicExam(1), toeic8: () => toeicExam(2), toel: () => toeicExam(2), tovb: () => toeicExam(1) };
+  const EXAM_LABEL = { cs: "中山資管碩士班考試", mis: "中山資管碩士班考試", ipm: "iPAS 初級", ipt: "iPAS 初級", ipr: "iPAS 中級", ipd: "iPAS 中級", toeic7: "多益第一場", toeic8: "多益第二場", toel: "多益第二場", tovb: "多益第一場" };
   // iPAS 初級預設日期：參考 115 年（2026/5/23 週六），116 年估同一週的週六；中山的 iPAS 衝刺期跟著它：考前三週暫停
   const IPAS_DEF = "2027-05-22";
   // iPAS 中級預設日期：參考 115 年（2026/8/22 週六），116 年估同一週的週六
@@ -2743,6 +2743,10 @@ table.pm td.c-key { text-align: center }
   const NSYSU_DEF = "2028-02-05";
   const ipasSprint = () => { const d = examDate(ipasExam, IPAS_DEF); return [[addDays(d, -21), d]]; };
   const LISTEN_AFTER = "2026-12-06";   // 多益聽力從這天的隔天（12/7 週一）開始排
+  // 多益單字：TSL 兩輪做完才接《新制多益單字大全》。TSL 的事項是工作台多益線上標題有 TSL、單字、字彙、新字的（不是考古題線排的）
+  const VOCAB_RE = /TSL|單字|字彙|新字/i;
+  const isTsl = it => it.track === "多益" && it.src !== "exam" && !it.review && VOCAB_RE.test(String(it.title || ""));
+  const tslEnd = () => { const W = wbData(); let d = LISTEN_AFTER; if (W) W.items.forEach(it => { if (isTsl(it) && it.date > d) d = it.date; }); return d; };
   const SUBJ = {
     cs: { name: "計概考古題", line: "計概考古題", title: "計概考古題 ", track: "碩班", app: "nsysuApp", pack: "max3", date: () => examDate(nsysuExam, NSYSU_DEF), pause: ipasSprint },
     mis: { name: "MIS 考古題", line: "MIS 考古題", title: "MIS 考古題 ", track: "碩班", app: "nsysuApp", pack: "max3", date: () => examDate(nsysuExam, NSYSU_DEF), pause: ipasSprint },
@@ -2753,6 +2757,7 @@ table.pm td.c-key { text-align: center }
     toeic7: { name: "多益 Vol.7", line: "多益官方題", title: "多益 ", track: "多益", app: "", pack: "one", endDays: 14, date: () => examDate(() => toeicExam(1), "2027-07-11"), after: () => examDate(ipasExam, IPAS_DEF) },
     toeic8: { name: "多益 Vol.8", line: "多益官方題", title: "多益 ", track: "多益", app: "", pack: "one", endDays: 14, date: () => examDate(() => toeicExam(2), "2027-09-12"), after: () => examDate(() => toeicExam(1), "2027-07-11") },
     // 多益聽力：testtoeic.com 的 Part 1→4 輪流一天一份（72 份），2026/12/7（週一）起只排平日；點「開啟 ↗」到那一份
+    tovb: { name: "單字大全", line: "多益單字", title: "單字大全 ", track: "多益", app: "", pack: "pages", endDays: 14, date: () => examDate(() => toeicExam(1), "2027-07-11"), after: tslEnd },
     toel: { name: "多益聽力", line: "多益聽力", title: "多益聽力 ", track: "多益", app: "", pack: "one", endDays: 14, date: () => examDate(() => toeicExam(2), "2027-09-12"), after: () => LISTEN_AFTER },
   };
   const EXAM_SUBJ = SUBJ;
@@ -2834,7 +2839,7 @@ table.pm td.c-key { text-align: center }
     });
     return out;
   }
-  const examPack = (s, groups, days) => SUBJ[s].pack === "max3" ? examPackMax3(groups, days) : SUBJ[s].pack === "even" ? examPackEven(groups, days) : SUBJ[s].pack === "book" ? examPackBook(groups, days) : groups;
+  const examPack = (s, groups, days) => SUBJ[s].pack === "max3" ? examPackMax3(groups, days) : SUBJ[s].pack === "even" || SUBJ[s].pack === "pages" ? examPackEven(groups, days) : SUBJ[s].pack === "book" ? examPackBook(groups, days) : groups;
   const examDays = (rest, from, end) => { let n = 0; for (let d = from; d <= end; d = addDays(d, 1)) if (!rest(d)) n++; return n; };
   // 排題目用的天數：休養期一天只算半天（份量減半）
   const examDaysPP = (rest, from, end) => { let n = 0, h = 0; for (let d = from; d <= end; d = addDays(d, 1)) if (!rest(d)) { if (isPP(d)) h++; else n++; } return n + Math.ceil(h / 2); };
@@ -2859,6 +2864,11 @@ table.pm td.c-key { text-align: center }
         title: S0.title + (rd.length ? "讀 " + range(rd) + "（p." + rd[0].p + "）" + (refs.length ? "＋" + refs.length + " 題" : "") : "做 " + qu.join("、") + " 考古題 " + refs.length + " 題"),
         detail: [...new Map(g.map(p => [p.x.u, p.x.u + " " + p.x.t + (p.read ? "" : "（考古題）")])).values()].join("\n"), units: rd.map(x => x.u),
         qs: refs.length ? refs.map(q => ({ 0: q[0], 1: q[1] })) : null };
+    }
+    if (S0.pack === "pages") {   // 單字大全：一天幾頁（pg 記下是哪幾頁，重排時認得做過沒）
+      const a = g[0][0], b = g[g.length - 1][0];
+      return { date: d, orig: d, tag: "讀", track: S0.track, src: "exam", sub: s, done: false, deleted: false, added: t0,
+        title: S0.title + a + (g.length > 1 ? "–" + b.replace(/^p\./, "") : "") + "（" + g.length + " 頁）", detail: g[0][2] || "背這幾頁的單字、聽音檔跟讀，不熟的標起來", pg: g.map(q => q[1]), qs: null };
     }
     if (examMockG(g)) {   // 模擬考整卷（點了打開整份）、隔天的檢討（沒有題號，用 key 認得做過沒）
       const rev = g[0][3] === "rev";
@@ -2916,7 +2926,7 @@ table.pm td.c-key { text-align: center }
       used.add(at);
       if (SUBJ[s].pack === "max3" && g.length === 3) n3++;
       const item = examItem(s, g, at, t0);
-      put("m-" + at.slice(0, 7), "exam-" + s + "-" + at, Object.assign({ moved: null, units: null, qs: null, url: null }, item));   // 一科一天一筆，編號固定：重排幾次都只會覆蓋，不會多出一份
+      put("m-" + at.slice(0, 7), "exam-" + s + "-" + at, Object.assign({ moved: null, units: null, qs: null, url: null, pg: null }, item));   // 一科一天一筆，編號固定：重排幾次都只會覆蓋，不會多出一份
       if (at > last) last = at;
       i++;
     }
@@ -3058,7 +3068,7 @@ table.pm td.c-key { text-align: center }
           if (ks.some(k => byKey[k])) put(it.bucket, it.id, { deleted: true, replacedBy: "dup" });
           else { ks.forEach(k => { byKey[k] = 1; }); keep.push(it); }
         });
-        const seen = new Set(); keep.forEach(it => (it.qs || [{ 1: it.key || it.title }]).forEach(q => seen.add(q[1] || it.title)));
+        const seen = new Set(); keep.forEach(it => (it.qs || [{ 1: it.key || it.title }]).forEach(q => seen.add(q[1] || it.title))); keep.forEach(it => (it.pg || []).forEach(k => seen.add(k)));
         const seenU = new Set(); keep.forEach(it => (it.units || []).forEach(u => seenU.add(u)));
         const left = SUBJ[s].pack === "book"
           ? plan[s].map(x => Object.assign({}, x, { read: !seenU.has(x.u), q: x.q.filter(q => !seen.has(q[1])) })).filter(x => x.read || x.q.length)
@@ -3185,8 +3195,25 @@ table.pm td.c-key { text-align: center }
     wbWrite("meta", { appVocabItemsOff: today() });
     if (n) toast("拿掉 " + n + " 天的「App 單字」");
   }
+  // 一次性（tsl2）：TSL 只做兩輪，還沒做的第三輪以後拿掉（標題或說明寫第三輪、R3、Round 3 以後的）；單字大全接在剩下的最後一天之後
+  const TSL_LATE = /第\s*[三四五六3-6]\s*輪|\b(?:R|Round\s*)[3-6]\b/i;
+  function tslTwoRounds() {
+    const meta = (S.wbDocs || {}).meta || {};
+    if (meta.tsl2 || !canWrite || !wbDb || !live || !wbFresh) return;
+    const W = wbData(); if (!W) return;
+    const patch = {}; let n = 0;
+    W.items.forEach(it => {
+      if (it.done || !isTsl(it) || !TSL_LATE.test(String(it.title || "") + " " + String(it.detail || ""))) return;
+      (patch[it.bucket] = patch[it.bucket] || { items: {} }).items[it.id] = { deleted: true, replacedBy: "tsl2" }; n++;
+    });
+    Object.keys(patch).forEach(b => wbWrite(b, patch[b]));
+    wbWrite("meta", { tsl2: today(), tsl2N: n });
+    const left = W.items.filter(it => isTsl(it) && !(patch[it.bucket] && patch[it.bucket].items[it.id]));
+    const last = left.reduce((a, it) => (it.date > a ? it.date : a), "");
+    toast("TSL 只做兩輪：" + (n ? "拿掉 " + n + " 天第三輪以後的" : "沒找到標成第三輪以後的事項") + (last ? "，TSL 排到 " + md(last) + "，單字大全從那之後開始" : ""));
+  }
   async function examPlan() {
-    dropVocabApp(); dropAppVocabItems(); addRegReminders(); addNouReminders(); addNou115b();
+    tslTwoRounds(); dropVocabApp(); dropAppVocabItems(); addRegReminders(); addNouReminders(); addNou115b();
     addNsysuExam(); planDedupe(); planExtend(); weekendFix();
     if ((S.wbDocs && S.wbDocs.meta || {}).examPlan) { examPlanFix(); examPlanFit(); return; }
     const docs = S.wbDocs || {};

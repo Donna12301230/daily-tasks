@@ -214,6 +214,15 @@ def listen():
     return out
 
 
+# 新制多益單字大全（國際學村）：p.22–559 平均分到 TSL 兩輪做完之後、多益第一場考前兩週之間的平日（平台照天數裝，一天幾頁）。
+# 每一頁一筆 [標籤, key, 說明, 章節]；目錄拿到後章節改成那一頁所在的單元，同一天就不跨單元
+VOCAB_PAGES = (22, 559)
+
+
+def vocab_book():
+    return [[["p.%d" % n, "vb-p%d" % n, "", "vb"]] for n in range(VOCAB_PAGES[0], VOCAB_PAGES[1] + 1)]
+
+
 # 模擬考：MOCK_FROM 學年度起每一年一份整卷（舊的年度在前，最新的一份最接近考試），接在計概、MIS 各自那條線的章節進度後面，
 # 每份後面接一天檢討。整卷那一筆 [標籤, "ycs115", 說明, "mock"]，點了打開整份；檢討那一筆 [標題, "", 說明, "rev", 認得做過沒的 key]。
 # 平台把章節進度排到考前一個月，模擬考排在之後到考前 3 天，計概和 MIS 的同一年排同一天（照正式考試）。
@@ -226,7 +235,7 @@ def mock(s):
     return out
 
 
-plan = {"cs": groups("cs") + mock("cs"), "mis": groups("mis") + mock("mis"), "ipm": book("I11"), "ipt": book("I12"), "ipr": ipas("I21"), "ipd": ipas("I22"), "toeic7": [], "toeic8": toeic(8), "toel": listen()}   # Vol.7 給多益第一場：工作台原本的多益線已經排了整回模考、檢討、重寫，這條線只排 Vol.8（第二場）
+plan = {"cs": groups("cs") + mock("cs"), "mis": groups("mis") + mock("mis"), "ipm": book("I11"), "ipt": book("I12"), "ipr": ipas("I21"), "ipd": ipas("I22"), "toeic7": [], "toeic8": toeic(8), "toel": listen(), "tovb": vocab_book()}   # Vol.7 給多益第一場：工作台原本的多益線已經排了整回模考、檢討、重寫，這條線只排 Vol.8（第二場）
 js = "const EXAM_PLAN = " + json.dumps(plan, ensure_ascii=False, separators=(",", ":")) + ";"
 path = os.path.join(ROOT, "apps/workbench/index.html")
 html = open(path, encoding="utf-8").read()
