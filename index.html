@@ -571,7 +571,7 @@ table.pm td.c-key { text-align: center }
      互動用 data-act 交給下面的 CLICK / CHANGE 處理。
      類型自己的設定與小清單放在 mods/{模組id}，大量資料各自一個集合。 */
   // 內建網站的版本：改了 apps/ 底下的網站就把這個值換掉，瀏覽器才不會繼續用快取裡的舊版
-  const BUILD = "20261204a";
+  const BUILD = "20261204b";
   const TYPES = {
     today: { label: "今天", desc: "一份清單看完今天：任務、里程碑、考試、工作台的課程與讀書、固定時段。", view: vToday },
     // 總覽的月曆、甘特圖、重要日期共用同一個工作台頁面（frame），只是打開不同的畫面（hash）
@@ -1129,8 +1129,10 @@ table.pm td.c-key { text-align: center }
   // 每天一份多益聽力（testtoeic.com）：Part 1→2→3→4 輪流，每個 Part 18 份，共 72 份。
   // 勾完成時把第幾份記在那天（days 的 lt，1 起算）；今天要做的是「今天之前做過的最後一份」的下一份，所以哪天沒做不會跳過
   const LISTEN = ["toeic-practice-test-01-TOETA36OM","toeic-practice-test-01-TOE5MM0NR","toeic-practice-test-01-TOEPD6B7L","toeic-practice-test-01-TOEEV059J","toeic-practice-test-02-TOE8F3T4T","toeic-practice-test-02-TOEV5SLAC","toeic-practice-test-02-TOES59IO6","toeic-practice-test-02-TOE0P4KQM","toeic-practice-test-03-TOEOY07SH","toeic-practice-test-03-TOEH4QER0","toeic-practice-test-03-TOEMYA6UH","toeic-practice-test-03-TOEPPIELM","toeic-practice-test-04-TOER9L6Q5","toeic-practice-test-04-TOEHSHPGM","toeic-practice-test-04-TOE67B97K","toeic-practice-test-04-TOEBT1LI8","toeic-practice-test-05-TOE01Y1V2","toeic-practice-test-05-TOESGA1YV","toeic-practice-test-05-TOELGPAZS","toeic-practice-test-05-TOEQNK4P4","toeic-practice-test-06-TOEGMCRRL","toeic-practice-test-06-TOEECJ0O4","toeic-practice-test-06-TOE24UJHE","toeic-practice-test-06-TOEROQO1I","toeic-practice-test-07-TOE4YQEHE","toeic-practice-test-07-TOEJM6QSP","toeic-practice-test-07-TOEZMEH6J","toeic-practice-test-07-TOEE5ECBT","toeic-practice-test-08-TOESC3HOZ","toeic-practice-test-08-TOE8EGI7Y","toeic-practice-test-08-TOEHJVV67","toeic-practice-test-08-TOETZCCR7","toeic-practice-test-09-TOEPMO79U","toeic-practice-test-09-TOESE1RMP","toeic-practice-test-09-TOEQ8F735","toeic-practice-test-09-TOEXEZR43","toeic-practice-test-10-TOE5AUJS7","toeic-practice-test-10-TOEWFVWW9","toeic-practice-test-10-TOEHPP7AQ","toeic-practice-test-10-TOE0O0QLM","test-3-simulation-set-2026-DAULM9VEH","test-3-simulation-set-2026-DAUTSBIWZ","test-3-simulation-set-2026-DAUDXZDTI","test-3-simulation-set-2026-DAUFZOF8N","test-4-simulation-set-2026-DAU3BQSBK","test-4-simulation-set-2026-DAUS7EIZT","test-4-simulation-set-2026-DAUHS1VPI","test-4-simulation-set-2026-DAUERNDK5","test-5-simulation-set-2026-DAU673OCY","test-5-simulation-set-2026-DAUHIY79J","test-5-simulation-set-2026-DAUOTQ1P4","test-5-simulation-set-2026-DAUCX1NP1","test-6-simulation-set-2026-DAUILN2EQ","test-6-simulation-set-2026-DAUCBMYMG","test-6-simulation-set-2026-DAUOV8WP6","test-6-simulation-set-2026-DAU9973OD","test-7-simulation-set-2026-DAUIO4O9E","test-7-simulation-set-2026-DAUXEWJE5","test-7-simulation-set-2026-DAU5NCYQ3","test-7-simulation-set-2026-DAU42L1VR","test-8-simulation-set-2026-DAUPVKSUJ","test-8-simulation-set-2026-DAU49GJJI","test-8-simulation-set-2026-DAUEU61AX","test-8-simulation-set-2026-DAUI6U243","test-9-simulation-set-2026-DAUEUEJFJ","test-9-simulation-set-2026-DAUA4ZF6A","test-9-simulation-set-2026-DAU9C7NZJ","test-9-simulation-set-2026-DAU2OEHG3","test-10-simulation-set-2026-DAU0PC6Y9","test-10-simulation-set-2026-DAU2TVZCD","test-10-simulation-set-2026-DAUHXFTUF","test-10-simulation-set-2026-DAUUVMUKG"];
+  const LISTEN_FROM = "2026-12-07";   // 從這天（週一）開始排
   const LISTEN_PART = ["照片描述", "應答問題", "簡短對話", "簡短獨白"], LISTEN_N = [6, 25, 39, 30];
   function listenSet(d) {
+    if (d < LISTEN_FROM) return null;
     const own = Number(dayLog(d).lt) || 0;
     let last = 0, lastD = "";
     Object.keys(S.days || {}).forEach(m => Object.entries((S.days[m] || {}).d || {}).forEach(([dd, v]) => { const n = Number((v || {}).lt) || 0; if (n && dd < d && dd > lastD) { lastD = dd; last = n; } }));
@@ -1140,6 +1142,7 @@ table.pm td.c-key { text-align: center }
       url: "https://testtoeic.com/test/toeic/part-" + (pt + 1) + "-" + s + ".html" };
   }
   function listenRow(L, d) {
+    if (!L) return "";
     return '<div class="row' + (L.done ? " is-done" : "") + '"><input type="checkbox" id="lt-' + d + '" data-act="listen" data-n="' + L.n + '" data-date="' + d + '"' + chk(L.done) + ' aria-label="完成：多益聽力">'
       + '<label class="row-main" for="lt-' + d + '"><span class="row-title">多益聽力・Part ' + L.part + " " + L.name + "</span>"
       + '<span class="row-note">' + esc(L.label) + "・" + L.q + " 題，做完看解析、把聽錯的句子再聽一次</span>"
@@ -1166,7 +1169,7 @@ table.pm td.c-key { text-align: center }
     const hs = habitState(d), habits = (W ? W.habits : []).map((x, i) => ({ i, name: x.name, desc: x.desc, done: !!hs["h" + i] }));
     const posts = W ? W.posts.filter(p => p.date === d && p.status !== "取消") : [];
     const listen = listenSet(d);
-    const checks = [listen.done].concat(tasks.map(t => t.st === "done"), ms.map(m => m.done), wb.map(it => !!it.done), routines.map(r => r.done), habits.map(h => h.done), posts.map(p => p.status === "已發布"));
+    const checks = (listen ? [listen.done] : []).concat(tasks.map(t => t.st === "done"), ms.map(m => m.done), wb.map(it => !!it.done), routines.map(r => r.done), habits.map(h => h.done), posts.map(p => p.status === "已發布"));
     return { d, tasks, ms, exams, wb, links, routines, habits, posts, listen, total: checks.length, done: checks.filter(Boolean).length, meta: W ? W.dayMeta[d] || null : null };
   }
 
