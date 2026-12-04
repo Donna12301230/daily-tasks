@@ -571,7 +571,7 @@ table.pm td.c-key { text-align: center }
      互動用 data-act 交給下面的 CLICK / CHANGE 處理。
      類型自己的設定與小清單放在 mods/{模組id}，大量資料各自一個集合。 */
   // 內建網站的版本：改了 apps/ 底下的網站就把這個值換掉，瀏覽器才不會繼續用快取裡的舊版
-  const BUILD = "20261204e";
+  const BUILD = "20261204f";
   const TYPES = {
     today: { label: "今天", desc: "一份清單看完今天：任務、里程碑、考試、工作台的課程與讀書、固定時段。", view: vToday },
     // 總覽的月曆、甘特圖、重要日期共用同一個工作台頁面（frame），只是打開不同的畫面（hash）
@@ -2722,7 +2722,7 @@ table.pm td.c-key { text-align: center }
      週六、週日（補課日）、假日、空大期中／期末考那一週不排；iPAS 衝刺期中山暫停；延後時同一科後面的整組往後挪。 */
   const EXAM_VER = 7;   // 7：週六也變成補課日，明天起重排   // 題目有變（例如計概加進 C 語言）靠 EXAM_REV 觸發重排   // 3：事項編號改成「科目＋日期」並清掉重複；4：同一天題目一樣、或同一筆在兩個月份的也算重複；5：整份重寫月份文件（之前寫入被拒絕但排程紀錄已寫成功的，要重排一次）
   // EXAM_REV:BEGIN
-  const EXAM_REV = {"cs": "95b59371", "mis": "1670b0f7", "ipm": "7d24e606", "ipt": "3248b5c5", "ipr": "cd74b096", "ipd": "ab113623", "toeic7": "d7517139", "toeic8": "d5e3dd28", "toel": "9ac1a1a3", "tovb": "f3bb9111"};
+  const EXAM_REV = {"cs": "95b59371", "mis": "1670b0f7", "ipm": "7d24e606", "ipt": "3248b5c5", "ipr": "cd74b096", "ipd": "ab113623", "toeic7": "d7517139", "toeic8": "d5e3dd28", "toel": "9ac1a1a3", "tovb": "f48f62a4"};
   // EXAM_REV:END
   const firstExam = (re, not) => arr("exams").filter(e => isDate(e.date) && re.test(e.name || "") && !(not && not.test(e.name || ""))).sort(byDate);
   // 中山考古題是為了考試入學的筆試：甄試、面試不算（甄試面試另外在工作台排準備）
@@ -2868,7 +2868,7 @@ table.pm td.c-key { text-align: center }
     if (S0.pack === "pages") {   // 單字大全：一天幾頁（pg 記下是哪幾頁，重排時認得做過沒）
       const a = g[0][0], b = g[g.length - 1][0];
       return { date: d, orig: d, tag: "讀", track: S0.track, src: "exam", sub: s, done: false, deleted: false, added: t0,
-        title: S0.title + a + (g.length > 1 ? "–" + b.replace(/^p\./, "") : "") + "（" + g.length + " 頁）", detail: g[0][2] || "背這幾頁的單字、聽音檔跟讀，不熟的標起來", pg: g.map(q => q[1]), qs: null };
+        title: S0.title + (g[0][4] ? g[0][4] + " " : "") + a + (g.length > 1 ? "–" + b.replace(/^p\./, "") : "") + "（" + g.length + " 頁）", detail: g[0][2] || "背這幾頁的單字、聽音檔跟讀，不熟的標起來", pg: g.map(q => q[1]), qs: null };
     }
     if (examMockG(g)) {   // 模擬考整卷（點了打開整份）、隔天的檢討（沒有題號，用 key 認得做過沒）
       const rev = g[0][3] === "rev";
