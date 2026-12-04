@@ -95,7 +95,9 @@ textarea { width: 100%; resize: vertical; min-height: 44px }
 .calhead h2 { margin: 0 8px 0 0; font-size: 1.3rem }
 .legend { display: flex; flex-wrap: wrap; gap: 10px; font-size: .78rem; color: var(--muted); margin-left: auto }
 .legend span { display: inline-flex; align-items: center; gap: 4px }
-.cal { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px }
+/* 月曆：手機跟電腦一樣的格子，寬度不夠時左右滑（calwrap） */
+.calwrap { position: relative; overflow-x: auto; -webkit-overflow-scrolling: touch; padding-bottom: 6px }
+.cal { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; min-width: 760px }
 .cal .wd { text-align: center; font-size: .78rem; color: var(--muted); padding: 2px 0 }
 .cell { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; min-height: 108px; padding: 5px 6px; display: flex; flex-direction: column; gap: 2px; text-align: left; cursor: pointer; min-width: 0 }
 .cell.out { opacity: .38 }
@@ -111,20 +113,6 @@ textarea { width: 100%; resize: vertical; min-height: 44px }
 .more { font-size: .72rem; color: var(--muted) }
 .more .short { display: none }
 .cell .lns { display: grid; gap: 2px; min-width: 0 }
-/* 手機版月曆下方的逐天清單（電腦版格子裡已經有文字，不顯示） */
-.agenda { display: none; margin-top: 16px; gap: 10px }
-.agday { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; scroll-margin-top: 12px }
-.agday.past { opacity: .7 }
-.agday.today { border-color: var(--accent) }
-.agday.flash { box-shadow: 0 0 0 3px var(--accent) }
-.agh { width: 100%; display: flex; align-items: center; gap: 8px; padding: 9px 12px; background: var(--soft); border: 0; border-bottom: 1px solid var(--line); text-align: left; font: 600 .95rem var(--font-body); color: var(--ink) }
-.agh .go { margin-left: auto; font: 500 .8rem var(--font-body); color: var(--accent); white-space: nowrap }
-.agln { display: flex; gap: 8px; align-items: flex-start; padding: 8px 12px; border-top: 1px solid var(--line); font-size: .92rem; line-height: 1.45 }
-.agh + .agln { border-top: 0 }
-.agln .tag { margin-top: 1px }
-.agln > span { min-width: 0; overflow-wrap: anywhere }
-.agln small { display: block; color: var(--muted); font-size: .78rem }
-.agln.done > span { text-decoration: line-through; color: var(--muted) }
 
 /* gantt */
 .gctl { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-bottom: 10px }
@@ -136,17 +124,52 @@ table.g th, table.g td { border-bottom: 1px solid var(--line); padding: 0; heigh
 table.g thead th { position: sticky; top: 0; background: var(--surface); z-index: 2; font-weight: 500; color: var(--muted) }
 table.g .nm { position: sticky; left: 0; background: var(--surface); z-index: 1; min-width: 300px; max-width: 300px; padding: 0 10px; text-align: left; border-right: 1px solid var(--line) }
 table.g thead .nm { z-index: 3 }
-table.g .nm .w { display: block; overflow: hidden; text-overflow: ellipsis; cursor: pointer }
+table.g .nm .w { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; cursor: pointer }
 table.g .nm small { color: var(--muted) }
 table.g .wk { min-width: 26px; max-width: 26px; text-align: center; font-family: var(--font-mono); font-size: .68rem; border-left: 1px solid var(--soft) }
 table.g .wk.now { background: var(--soft) }
-table.g td.wk.bar { background: var(--bar) }
-table.g td.wk.bar.done { opacity: .45 }
 table.g tr.grp td { background: var(--soft); font-weight: 700; color: var(--ink) }
 table.g tr.grp td.nm { background: var(--soft) }
 table.g tr.load td.wk { font-weight: 600 }
-table.g tr.edit td { height: auto; white-space: normal; padding: 8px 10px; background: var(--soft) }
-.gform { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; font-size: .85rem }
+table.g tr.edit td { height: auto; white-space: normal; padding: 0; background: var(--soft) }
+/* 編輯列：sticky 在看得到的範圍裡，寬度＝甘特圖外框的寬（--gw，render 時量），左右捲動也不會被裁掉 */
+.gform { position: sticky; left: 0; box-sizing: border-box; width: var(--gw, 100%); max-width: 100%; padding: 12px 14px 14px; display: grid; gap: 10px; font-size: .85rem }
+.gf-h { display: flex; align-items: center; gap: 8px; min-width: 0 }
+.gf-h b { font-size: .95rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0 }
+.gf-h small { color: var(--muted); white-space: nowrap }
+.gf-dot { width: 10px; height: 10px; border-radius: 3px; flex: none }
+.gf-x { margin-left: auto; padding: 2px 9px }
+.gf-f { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px 12px }
+.gf-f label { display: grid; gap: 3px; font-size: .76rem; color: var(--muted) }
+.gf-f input, .gf-f select { width: 100%; box-sizing: border-box; font-size: .88rem; color: var(--ink) }
+.gf-a { display: flex; flex-wrap: wrap; gap: 8px; align-items: center }
+.gf-sh { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px; padding-left: 6px }
+.gf-sh > span { color: var(--muted); font-size: .8rem; margin-right: 2px }
+.gf-sh .btn { padding: 4px 9px }
+.gnow { margin-left: 4px }
+/* 表頭：月份一列、每週一的日期一列；本週用強調色 */
+table.g thead tr:first-child th { height: 24px }
+table.g thead tr:nth-child(2) th { top: 24px; height: 22px }
+table.g th.mo { text-align: left; padding-left: 6px; font-size: .74rem; color: var(--ink); font-weight: 600; border-left: 1px solid var(--line) }
+table.g thead th.wk.now { background: var(--accent); color: var(--accent-ink); font-weight: 700 }
+table.g td.wk.now { background: color-mix(in srgb, var(--accent) 9%, transparent) }
+/* 時間條：一條連續的圓角條，點了打開編輯；只有一天的是菱形 */
+table.g td.wk.on { cursor: pointer; padding: 0 }
+table.g .bar { display: block; height: 14px; margin: 0 -1px; background: var(--bar) }
+table.g .bar.s { margin-left: 3px; border-top-left-radius: 7px; border-bottom-left-radius: 7px }
+table.g .bar.e { margin-right: 3px; border-top-right-radius: 7px; border-bottom-right-radius: 7px }
+table.g .bar.ms { width: 12px; height: 12px; margin: 0 auto; border-radius: 2px; transform: rotate(45deg) }
+table.g tr.done .bar { background: color-mix(in srgb, var(--bar) 38%, var(--surface)) }   /* 不用透明度：格線不會透出來 */
+table.g tr.late .bar { box-shadow: 0 0 0 2px var(--bad) }
+table.g tr.done .nm .w { color: var(--muted); text-decoration: line-through }
+table.g .nm .w { border: 0; background: none; padding: 0; font: inherit; color: var(--ink); text-align: left; width: 100%; margin-top: 3px }
+table.g .nm .w:hover { color: var(--accent); text-decoration: underline }
+table.g .nm small .lt { color: var(--bad); font-weight: 700; margin-right: 4px }
+table.g tbody tr:not(.grp):not(.edit):not(.load):hover td { background-color: color-mix(in srgb, var(--accent) 6%, var(--surface)) }
+table.g tbody tr:not(.grp):not(.edit):not(.load):hover td.on { background-color: color-mix(in srgb, var(--accent) 6%, var(--surface)) }
+table.g tr.open td { background-color: var(--soft) }
+table.g tr.load small .lg { display: inline-block; width: 9px; height: 9px; border-radius: 2px; vertical-align: -1px; margin: 0 2px 0 4px }
+table.g tr.load small .lg.g { background: var(--load-g) } table.g tr.load small .lg.y { background: var(--load-y) } table.g tr.load small .lg.r { background: var(--load-r) }
 
 /* IG */
 .igsum { overflow-x: auto; margin-bottom: 14px }
@@ -220,15 +243,6 @@ button.ms:hover > span:nth-child(2) { text-decoration: underline; text-underline
   .cards { grid-template-columns: minmax(0, 1fr) }
 }
 @media (max-width: 640px) {
-  .cell { min-height: 64px; padding: 4px }
-  .ln span { display: none }
-  .ln { display: inline-flex }
-  .cell .lns { display: flex; flex-wrap: wrap; gap: 3px }
-  .cell .dn i { font-size: 0; width: 7px; height: 7px; border-radius: 50%; background: var(--bad); align-self: center; flex: none }
-  .more { font-size: .68rem; line-height: 1 }
-  .more .full { display: none }
-  .more .short { display: inline }
-  .agenda { display: grid }
   .legend { margin-left: 0 }
   table.g .nm { min-width: 190px; max-width: 190px }
   /* 名稱欄窄：第二行的日期・狀態・負責人截斷，不要壓到右邊的時間條 */
@@ -236,6 +250,8 @@ button.ms:hover > span:nth-child(2) { text-decoration: underline; text-underline
   .ms { grid-template-columns: 74px minmax(0, 1fr) auto; gap: 6px; padding: 8px 12px }
   .ms .mono { font-size: .76rem }
   .post { grid-template-columns: minmax(0, 1fr) }
+  /* 今天頁的 IG 發文：狀態和日期換到第二行，標題才不會被擠成一字一行 */
+  .it .acts.pm { grid-column: 2 / -1; gap: 6px }
 }
 @media (prefers-reduced-motion: no-preference) { .it, .cell { transition: background-color .15s } }
 /* 放在每日任務平台裡：平台的「今天」已經整合工作台的今天，標題和同步狀態也在平台上方，這裡不重複 */
@@ -586,7 +602,7 @@ table.g tr.grp td.nm { box-shadow: inset 4px 0 0 var(--gc, transparent) }
     return '<div class="it"><span class="tag i">IG</span><div class="tt"><b>' + esc(p.title) + "</b>"
       + '<div class="meta">' + (late ? '<span class="chip bad">' + esc(mdw(p.date)) + "</span>" : "") + '<span class="chip">' + esc((p.time || "") + " " + (p.fmt || "")) + "</span>"
       + (p.moved ? '<span class="chip warn">延後過 ' + p.moved + " 次</span>" : "") + "</div></div>"
-      + '<div class="acts"><select data-act="poststatus" data-id="' + esc(p.id) + '" aria-label="發文狀態">' + POST_ST.map(s => "<option" + (s === (p.status || "未開始") ? " selected" : "") + ">" + s + "</option>").join("") + "</select>"
+      + '<div class="acts pm"><select data-act="poststatus" data-id="' + esc(p.id) + '" aria-label="發文狀態">' + POST_ST.map(s => "<option" + (s === (p.status || "未開始") ? " selected" : "") + ">" + s + "</option>").join("") + "</select>"
       + '<input type="date" data-act="postdate" data-id="' + esc(p.id) + '" value="' + esc(p.date) + '" aria-label="改發文日期"></div></div>';
   }
 
@@ -600,8 +616,7 @@ table.g tr.grp td.nm { box-shadow: inset 4px 0 0 var(--gc, transparent) }
     let h = '<div class="calhead"><button class="btn" data-act="month" data-to="' + prev + '" aria-label="上個月">‹</button><h2>' + y + " 年 " + m + ' 月</h2><button class="btn" data-act="month" data-to="' + next + '" aria-label="下個月">›</button>'
       + (mon === t.slice(0, 7) ? "" : '<button class="btn" data-act="month" data-to="' + t.slice(0, 7) + '">本月</button>')
       + '<div class="legend">' + ["★", "交", "課", "IG", "讀"].map(k => '<span>' + tagChip(k) + esc(TAGNAME[k]) + "</span>").join("") + "</div></div>";
-    h += '<div class="cal">' + "一二三四五六日".split("").map(w => '<div class="wd">' + w + "</div>").join("");
-    let ag = "";   // 手機版：月曆格子太小放不下文字，在下方逐天列出這個月的事項
+    h += '<div class="calwrap"><div class="cal">' + "一二三四五六日".split("").map(w => '<div class="wd">' + w + "</div>").join("");
     for (let i = 0; i < 42; i++) {
       const d = addDays(start, i);
       if (i >= 35 && d.slice(0, 7) !== mon) break;
@@ -618,14 +633,8 @@ table.g tr.grp td.nm { box-shadow: inset 4px 0 0 var(--gc, transparent) }
         + '<span class="dn"><span>' + parse(d).getDate() + "</span>" + (late ? '<i title="有未完成">未完成</i>' : "") + '</span><span class="lns">'
         + lines.slice(0, 6).map(l => '<span class="ln' + (l.done ? " done" : "") + '" style="--c: var(' + TAGVAR[l.tag] + ')"><span>' + esc(l.text) + "</span></span>").join("")
         + (lines.length > 6 ? '<span class="more"><span class="full">還有 ' + (lines.length - 6) + ' 項</span><span class="short">+' + (lines.length - 6) + "</span></span>" : "") + "</span></button>";
-      if (lines.length && d.slice(0, 7) === mon) {
-        ag += '<section class="agday' + (d < t ? " past" : "") + (d === t ? " today" : "") + '" id="ag-' + d + '">'
-          + '<button class="agh" data-act="openday" data-to="' + d + '"><span>' + esc(mdw(d)) + "</span>" + (d === t ? '<span class="chip">今天</span>' : "") + (late ? '<span class="chip bad">有未完成</span>' : "") + '<span class="go">打開這天 ›</span></button>'
-          + lines.map(l => '<div class="agln' + (l.done ? " done" : "") + '">' + tagChip(l.tag) + "<span>" + esc(l.text) + (l.sub ? "<small>" + esc(l.sub) + "</small>" : "") + "</span></div>").join("")
-          + "</section>";
-      }
     }
-    return h + "</div>" + '<div class="agenda">' + (ag || '<p class="empty">這個月沒有排事項。</p>') + "</div>";
+    return h + "</div></div>";
   }
 
   // ---------------- 看板資料：甘特圖以平台的「專案管理」看板和「學習規劃」為主，工作台只留不屬於專案的排程
@@ -771,35 +780,49 @@ table.g tr.grp td.nm { box-shadow: inset 4px 0 0 var(--gc, transparent) }
     for (let w = w0; w <= maxD; w = addDays(w, 7)) weeks.push(w);
     const nowW = mondayOf(today());
     const BAR = { doing: "var(--t-ig)", late: "var(--warn)" };
+    const t0 = today(), NW = weeks.length;
     let h = '<div class="gctl">' + kinds.map(k => '<button class="chipbtn" data-act="gcat" data-k="' + esc(k) + '" aria-pressed="' + (ui.gcat === k) + '">' + esc(k) + "</button>").join("")
-      + '<span class="status">' + (B.ready ? "專案和學習的工作來自看板與學習規劃，在這裡改日期、狀態會同步過去" : "點工作名稱可以改日期、狀態或整段延後") + "</span></div>";
-    h += '<div class="gwrap"><table class="g"><thead><tr><th class="nm">工作（' + shown.length + "）</th>"
-      + weeks.map(w => '<th class="wk' + (w === nowW ? " now" : "") + '" title="' + w + '">' + (parse(w).getDate() <= 7 ? (parse(w).getMonth() + 1) + "月" : "") + "</th>").join("") + "</tr></thead><tbody>";
+      + '<button class="btn ghost gnow" data-act="gnow">回到本週</button>'
+      + '<span class="status">' + (B.ready ? "點工作名稱或時間條可以改日期、狀態；專案和學習的改動會同步到看板與學習規劃" : "點工作名稱或時間條可以改日期、狀態或整段延後") + "</span></div>";
+    // 表頭兩列：月份（跨好幾週）＋每週一的日期；本週標出來
+    const months = [];
+    weeks.forEach(w => { const m = w.slice(0, 7), last = months[months.length - 1]; if (last && last.m === m) last.n++; else months.push({ m, n: 1 }); });
+    h += '<div class="gwrap"><table class="g"><thead><tr><th class="nm" rowspan="2">工作（' + shown.length + "）</th>"
+      + months.map((x, i) => { const mo = Number(x.m.slice(5)); return '<th class="mo" colspan="' + x.n + '">' + (x.n >= 2 ? (i === 0 || mo === 1 ? x.m.slice(0, 4) + "/" : "") + mo + "月" : "") + "</th>"; }).join("")
+      + "</tr><tr>" + weeks.map(w => '<th class="wk' + (w === nowW ? " now" : "") + '" title="' + w + " 這週" + (w === nowW ? "（本週）" : "") + '">' + parse(w).getDate() + "</th>").join("") + "</tr></thead><tbody>";
     let lastGrp = null;
     shown.forEach(r => {
-      if (r.grp !== lastGrp) { lastGrp = r.grp; h += '<tr class="grp" style="--gc:' + r.color + '"><td class="nm">' + esc(r.grp) + '</td><td colspan="' + weeks.length + '"></td></tr>'; }
+      if (r.grp !== lastGrp) { lastGrp = r.grp; h += '<tr class="grp" style="--gc:' + r.color + '"><td class="nm">' + esc(r.grp) + '</td><td colspan="' + NW + '"></td></tr>'; }
       const key = r.src + ":" + r.id, color = r.doing ? (r.raw && r.raw.status === "延後" ? BAR.late : BAR.doing) : r.color;
-      const meta = [md(r.start) + (r.start !== r.end ? "–" + md(r.end) : ""), r.st, r.owner || "", r.hours ? r.hours + " 小時" : ""].filter(Boolean).join("・");
-      h += '<tr><td class="nm"><span class="w" data-act="' + (r.src === "exam" ? "gexam" : "gedit") + '" data-key="' + esc(key) + '" title="' + esc((r.sub ? r.sub + "｜" : "") + r.label) + '">' + esc(r.label) + "</span><small>" + esc(meta) + "</small></td>";
+      const late = !r.done && r.src !== "exam" && r.end < t0, act = r.src === "exam" ? "gexam" : "gedit", open = ui.gedit === key;
+      const range = md(r.start) + (r.start !== r.end ? "–" + md(r.end) : "");
+      const meta = [range, r.st, r.owner || "", r.hours ? r.hours + " 小時" : ""].filter(Boolean).join("・");
+      h += '<tr class="' + [r.done ? "done" : "", late ? "late" : "", open ? "open" : ""].filter(Boolean).join(" ") + '"><td class="nm"><button type="button" class="w" data-act="' + act + '" data-key="' + esc(key) + '" aria-expanded="' + open + '" title="' + esc((r.sub ? r.sub + "｜" : "") + r.label) + '">' + esc(r.label) + "</button>"
+        + "<small>" + (late ? '<b class="lt">逾期</b>' : "") + esc(meta) + "</small></td>";
       weeks.forEach(w => {
-        const we = addDays(w, 6), on = r.start <= we && r.end >= w;
-        h += '<td class="wk' + (w === nowW ? " now" : "") + (on ? " bar" + (r.done ? " done" : "") : "") + '"' + (on ? ' style="--bar:' + color + '"' : "") + ">" + (on && r.start === r.end ? "◆" : "") + "</td>";
+        const we = addDays(w, 6), on = r.start <= we && r.end >= w, cls = "wk" + (w === nowW ? " now" : "");
+        if (!on) { h += '<td class="' + cls + '"></td>'; return; }
+        const first = r.start >= w, last = r.end <= we;
+        h += '<td class="' + cls + ' on" data-act="' + act + '" data-key="' + esc(key) + '" title="' + esc(r.label + "　" + range) + '"><i class="bar' + (first ? " s" : "") + (last ? " e" : "") + (r.start === r.end ? " ms" : "") + '" style="--bar:' + color + '"></i></td>';
       });
       h += "</tr>";
-      if (ui.gedit === key) {
+      if (open) {
         const board = r.src === "board", t = r.raw;
-        h += '<tr class="edit"><td colspan="' + (weeks.length + 1) + '"><div class="gform">'
-          + "<b>" + esc(r.label) + "</b>"
-          + '<label>開始 <input type="date" id="g-start" value="' + esc(r.start) + '"></label>'
-          + '<label>' + (board ? "期限" : "結束") + ' <input type="date" id="g-end" value="' + esc(r.end) + '"></label>'
-          + '<label>狀態 <select id="g-status">' + (board ? Object.keys(BST).map(s => '<option value="' + s + '"' + (s === (t.st || "todo") ? " selected" : "") + ">" + BST[s] + "</option>").join("")
+        h += '<tr class="edit"><td colspan="' + (NW + 1) + '"><div class="gform" role="group" aria-label="編輯：' + esc(r.label) + '">'
+          + '<div class="gf-h"><span class="gf-dot" style="background:' + color + '"></span><b>' + esc(r.label) + "</b><small>" + esc(r.grp) + (r.sub ? "・" + esc(r.sub) : "") + "</small>"
+          + '<button type="button" class="btn ghost gf-x" data-act="gclose" aria-label="關閉編輯">✕</button></div>'
+          + '<div class="gf-f">'
+          + '<label>開始<input type="date" id="g-start" value="' + esc(r.start) + '"></label>'
+          + "<label>" + (board ? "期限" : "結束") + '<input type="date" id="g-end" value="' + esc(r.end) + '"></label>'
+          + '<label>狀態<select id="g-status">' + (board ? Object.keys(BST).map(s => '<option value="' + s + '"' + (s === (t.st || "todo") ? " selected" : "") + ">" + BST[s] + "</option>").join("")
             : TASK_ST.map(s => "<option" + (s === (t.status || "未開始") ? " selected" : "") + ">" + s + "</option>").join("")) + "</select></label>"
-          + '<label>工時 <input type="number" id="g-hours" min="0" step="0.5" value="' + esc(t.hours == null ? "" : t.hours) + '" style="width:80px"></label>'
-          + (board ? '<label>負責 <input type="text" id="g-owner" value="' + esc(t.owner || "") + '" placeholder="雅婷" style="width:120px"></label>' : "")
-          + '<button class="btn primary" data-act="gsave" data-key="' + esc(key) + '">儲存</button>'
-          + '<span>整段延後</span>' + [1, 3, 7, 14].map(n => '<button class="btn" data-act="gshift" data-key="' + esc(key) + '" data-n="' + n + '">' + n + " 天</button>").join("")
-          + (board ? '<button class="btn ghost" data-act="gboard" data-k="' + (r.kind === "專案" ? "projectBoard" : "studyPlan") + '">到' + (r.kind === "專案" ? "看板" : "學習規劃") + "</button>" : "")
-          + '<button class="btn ghost" data-act="gclose">關閉</button></div></td></tr>';
+          + '<label>工時<input type="number" id="g-hours" min="0" step="0.5" value="' + esc(t.hours == null ? "" : t.hours) + '" placeholder="小時"></label>'
+          + (board ? '<label>負責<input type="text" id="g-owner" value="' + esc(t.owner || "") + '" placeholder="雅婷"></label>' : "")
+          + "</div>"
+          + '<div class="gf-a"><button class="btn primary" data-act="gsave" data-key="' + esc(key) + '">儲存</button>'
+          + '<span class="gf-sh" role="group" aria-label="整段延後"><span>整段延後</span>' + [[1, "+1 天"], [3, "+3 天"], [7, "+1 週"], [14, "+2 週"]].map(([n, l]) => '<button class="btn" data-act="gshift" data-key="' + esc(key) + '" data-n="' + n + '" title="開始和結束一起往後 ' + n + ' 天">' + l + "</button>").join("") + "</span>"
+          + (board ? '<button class="btn ghost" data-act="gboard" data-k="' + (r.kind === "專案" ? "projectBoard" : "studyPlan") + '">到' + (r.kind === "專案" ? "看板" : "學習規劃") + " →</button>" : "")
+          + "</div></div></td></tr>";
       }
     });
     // 每週負載：看板工作的工時＋工作台自己的工時（接到考試的工作台工作也算），平均攤到每一天
@@ -813,7 +836,7 @@ table.g tr.grp td.nm { box-shadow: inset 4px 0 0 var(--gc, transparent) }
       bArr("tasks").filter(t => isD(t.due)).forEach(t => spread(t.hours, isD(t.start) && t.start <= t.due ? t.start : t.due, t.due));
       c.tasks.filter(t => !t.board).forEach(t => spread(t.hours, t.start, t.end));
     } else c.tasks.forEach(t => spread(t.hours, t.start, t.end));
-    h += '<tr class="load"><td class="nm"><b>每週負載（小時）</b><small>綠 &lt;20・黃 20–29・紅 ≥30</small></td>'
+    h += '<tr class="load"><td class="nm"><b>每週負載（小時）</b><small><i class="lg g"></i>&lt;20 <i class="lg y"></i>20–29 <i class="lg r"></i>≥30</small></td>'
       + load.map((v, i) => { const r = Math.round(v); return '<td class="wk' + (weeks[i] === nowW ? " now" : "") + '" style="background:var(' + (r < 20 ? "--load-g" : r < 30 ? "--load-y" : "--load-r") + ')">' + r + "</td>"; }).join("") + "</tr>";
     return h + "</tbody></table></div>";
   }
@@ -965,6 +988,7 @@ table.g tr.grp td.nm { box-shadow: inset 4px 0 0 var(--gc, transparent) }
     document.querySelectorAll("nav.tabs a").forEach(a => a.setAttribute("aria-current", a.dataset.v === curView ? "page" : "false"));
     if (!S.loaded) return;
     const y = window.scrollY, gx = document.querySelector(".gwrap") ? document.querySelector(".gwrap").scrollLeft : null;
+    const cw0 = document.querySelector(".calwrap"), cx = cw0 ? cw0.scrollLeft : null, cm = cw0 ? cw0.dataset.m : null;
     const f = { today: viewToday, cal: viewCal, gantt: viewGantt, ig: viewIG, study: viewStudy, lists: viewLists }[curView];
     const act = document.activeElement && document.activeElement.id;
     $main.innerHTML = f();
@@ -972,10 +996,21 @@ table.g tr.grp td.nm { box-shadow: inset 4px 0 0 var(--gc, transparent) }
     window.scrollTo(0, y);
     const g = document.querySelector(".gwrap");
     if (g) {
-      if (gx != null) g.scrollLeft = gx;
-      else { const now = g.querySelector("th.now"); if (now) g.scrollLeft = Math.max(0, now.offsetLeft - 360); }
+      if (gx != null) g.scrollLeft = gx; else ganttToNow(g);
+      gSize();
+    }
+    // 月曆左右滑：同一個月重畫時留在原本的位置；換月或第一次打開，今天在這個月就把今天捲到中間
+    const cw = document.querySelector(".calwrap");
+    if (cw) {
+      cw.dataset.m = ui.month || today().slice(0, 7);
+      if (cx != null && cm === cw.dataset.m) cw.scrollLeft = cx;
+      else { const td = cw.querySelector(".cell.today"); cw.scrollLeft = td ? Math.max(0, td.offsetLeft - (cw.clientWidth - td.offsetWidth) / 2) : 0; }
     }
   }
+  // 甘特圖：編輯列跟著看得到的寬度（不會被左右捲動裁掉）；第一次打開捲到本週
+  function gSize() { const g = document.querySelector(".gwrap"); if (g) g.style.setProperty("--gw", g.clientWidth + "px"); }
+  function ganttToNow(g) { const now = g.querySelector("th.wk.now"), nm = g.querySelector("th.nm"); if (now) g.scrollLeft = Math.max(0, now.offsetLeft - (nm ? nm.offsetWidth : 300) - 26 * 3); }
+  window.addEventListener("resize", gSize);
   function go() { curView = route(); window.scrollTo(0, 0); render(); }
   window.addEventListener("hashchange", go);
 
@@ -995,15 +1030,13 @@ table.g tr.grp td.nm { box-shadow: inset 4px 0 0 var(--gc, transparent) }
     else if (a === "del") delItem(id);
     else if (a === "day") location.hash = "day-" + b.dataset.to;
     else if (a === "openday") {
-      // 手機版點月曆格子：捲到下方清單的那一天；那天沒有事項（清單裡沒有）才打開當天頁面
-      const ag = b.classList.contains("cell") && window.matchMedia("(max-width: 640px)").matches && document.getElementById("ag-" + b.dataset.to);
-      if (ag) { ag.scrollIntoView({ block: "start" }); ag.classList.add("flash"); setTimeout(() => ag.classList.remove("flash"), 1400); }
-      else location.hash = "day-" + b.dataset.to;
+      location.hash = "day-" + b.dataset.to;
     }
     else if (a === "month") location.hash = "cal-" + b.dataset.to;
     else if (a === "add") { const day = ui.day || today(); addItem(day, document.getElementById("addtag").value, document.getElementById("addtitle").value); }
     else if (a === "gcat") { ui.gcat = b.dataset.k; ui.gedit = null; render(); }
-    else if (a === "gedit") { const k = b.dataset.key; ui.gedit = ui.gedit === k ? null : k; render(); }
+    else if (a === "gedit") { const k = b.dataset.key; ui.gedit = ui.gedit === k ? null : k; render(); const f = ui.gedit && document.querySelector(".gform"); if (f) { f.scrollIntoView({ block: "nearest" }); const s = document.getElementById("g-start"); if (s) s.focus({ preventScroll: true }); } }
+    else if (a === "gnow") { const g = document.querySelector(".gwrap"); if (g) ganttToNow(g); }
     else if (a === "gexam") { if (window.DTNav) window.DTNav("exams"); }
     else if (a === "sline") {
       if (e.target.closest(".shift")) return;   // 卡片裡挪動進度的欄位不算點卡片

@@ -189,6 +189,8 @@ mark { background: var(--imp-soft); color: inherit; border-radius: 2px }
   .rail .lg { grid-column: 1 / -1 }
   .stats { display: none }
 }
+/* 手指點：重要星號按鈕至少 32px 高 */
+@media (pointer: coarse) { .star { min-height: 32px; padding: 4px 12px } }
 </style>
 </head>
 <body>

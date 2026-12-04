@@ -205,6 +205,8 @@ nav.tabs a:focus-visible, button:focus-visible, textarea:focus-visible, select:f
   .rail .legend { display: none }
 }
 @media (prefers-reduced-motion: no-preference) { .page.flash { transition: box-shadow .4s } }
+/* 手指點：整頁原卷／整頁文字切換至少 34px 高 */
+@media (pointer: coarse) { .seg button { min-height: 34px } }
 </style>
 
 

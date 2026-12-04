@@ -220,3 +220,8 @@ h2.spoken::after { content: "課堂口述"; font-family: var(--sans); font-size:
   .gloss-table td:first-child { min-width: 0; }
   .gloss-table td:last-child { margin-top: 2px; }
 }
+
+/* 手指點：頂部連結的可點範圍加大到 36px 高（字的大小不變） */
+@media (pointer: coarse) {
+  .site-nav a { display: inline-flex; align-items: center; min-height: 36px; padding: 0 2px; }
+}

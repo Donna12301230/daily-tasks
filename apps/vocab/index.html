@@ -271,7 +271,11 @@ h3{font-size:16px}
 .banks{list-style:none;margin:14px 0;padding:0;display:grid;gap:10px}
 .bank{display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:12px 14px;flex-wrap:wrap}
 .bank.cur{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
-.bank-main{min-width:0;flex:1 1 220px}
+.bank-main{min-width:0;flex:1 1 220px;display:block;margin:-12px 0 -12px -14px;padding:12px 30px 12px 14px;border:0;background:none;font:inherit;color:inherit;text-align:left;text-decoration:none;cursor:pointer;border-radius:inherit;position:relative}
+.bank-main::after{content:'›';position:absolute;right:12px;top:50%;transform:translateY(-50%);font-size:20px;color:var(--muted)}
+.bank-main:last-child{margin-right:-14px}
+.bank:has(.bank-main:hover){border-color:var(--accent)}
+.bank-main:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
 .bank-title{font-weight:700;display:flex;gap:6px;align-items:center;flex-wrap:wrap}
 .bank-act{display:flex;gap:6px}
 .form-grid{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px}
@@ -1568,11 +1572,11 @@ function viewBanks(){
     const dn = p ? Object.keys(p.done || {}).length : 0;
     const cur = b.id === B.id;
     return `<li class="bank${cur ? ' cur' : ''}">
-      <div class="bank-main">
+      ${cur ? '<a class="bank-main" href="#/" aria-label="進入 ' + esc(b.name) + '">' : `<button type="button" class="bank-main" data-act="bank-use" data-b="${esc(b.id)}" aria-label="進入 ${esc(b.name)}">`}
         <div class="bank-title">${esc(b.name)}${cur ? ' <span class="tag ok">使用中</span>' : ''}${b.builtin ? ' <span class="tag">內建</span>' : ''}</div>
         <div class="muted small">${named ? `${b.words.length} 個術語・${ng} 個主題` : `${b.words.length} 字・${ng} 組 × ${size} 字`}${dn ? `・學過 ${dn} ${named ? '個主題' : '組'}` : ''}${sn ? `・不熟 ${sn}` : ''}</div>
-      </div>
-      <div class="bank-act">${cur ? '<a class="btn sm primary" href="#/">進入</a>' : `<button class="btn sm primary" data-act="bank-use" data-b="${esc(b.id)}">進入</button>`}${b.builtin ? '' : `<button class="btn sm danger" data-act="bank-del" data-b="${esc(b.id)}">刪除</button>`}</div>
+      ${cur ? '</a>' : '</button>'}
+      ${b.builtin ? '' : `<div class="bank-act"><button class="btn sm danger" data-act="bank-del" data-b="${esc(b.id)}">刪除</button></div>`}
     </li>`;
   }).join('');
   const can = draft.parsed && draft.parsed.words.length;
