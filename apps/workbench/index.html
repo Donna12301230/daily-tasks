@@ -410,15 +410,15 @@ table.g tr.grp td.nm { box-shadow: inset 4px 0 0 var(--gc, transparent) }
   function addWorkdays(s, n) { let x = s, k = 0; while (k < n) { x = addDays(x, 1); if (!isRest(x)) k++; } return x; }
   // 讀書線：碩班的考古題（計概、MIS）各自一條，其餘照 track
   // 考古題（src: "exam"）每一科一條（sub：cs、mis、ipm、ipt、toeic7/8），其餘照 track
-  const LINES = ["計概考古題", "MIS 考古題", "iPAS 管理", "iPAS 技術", "iPAS 中級規劃", "iPAS 中級防護", "多益單字", "多益測驗", "碩班", "多益", "iPAS"];
-  const LINE_NAME = { "碩班": "碩班（C 語言等）", "多益": "多益（單字等）", "iPAS": "iPAS（其他）", "多益單字": "多益單字（TSL 兩輪→單字大全）", "多益測驗": "多益測驗（官方題、testtoeic 聽力）" };
-  const SUB_LINE = { cs: "計概考古題", mis: "MIS 考古題", ipm: "iPAS 管理", ipt: "iPAS 技術", ipr: "iPAS 中級規劃", ipd: "iPAS 中級防護", toeic7: "多益測驗", toeic8: "多益測驗", toel: "多益測驗", tovb: "多益單字" };
+  const LINES = ["多益單字", "多益測驗", "中山", "iPAS"];   // 四條讀書線，一條線一天一項（同一條線的科目輪流）
+  const LINE_NAME = { "多益單字": "A 多益單字（TSL 兩輪→單字大全）", "多益測驗": "B 多益測驗（testtoeic 聽力、官方題）", "中山": "C 中山（計概、MIS 考古題）", "iPAS": "D iPAS（初級管理、技術→中級）" };
+  const SUB_LINE = { cs: "中山", mis: "中山", ipm: "iPAS", ipt: "iPAS", ipr: "iPAS", ipd: "iPAS", toeic7: "多益測驗", toeic8: "多益測驗", toel: "多益測驗", tovb: "多益單字" };
   const subOf = it => it.sub || (/^MIS/.test(it.title || "") ? "mis" : "cs");
   const qApp = it => { const s = subOf(it); return s === "ipr" || s === "ipd" ? "ipas2App" : /^ip/.test(s) ? "ipasApp" : "nsysuApp"; };   // iPAS 中級是另一套
   const qBtn = (it, q, txt) => '<button class="btn ghost" data-act="qgo" data-app="' + qApp(it) + '" data-k="' + esc(q[1]) + '" title="打開考古題這一題">' + esc(txt || q[0]) + "</button>";
   const urlBtn = it => (/^https:\/\/[^\s"'<>]+$/.test(it.url || "") ? ' <a class="btn ghost" href="' + esc(it.url) + '" target="_blank" rel="noopener">開啟 ↗</a>' : "");
-  const lineOf = it => it.src === "exam" ? SUB_LINE[subOf(it)] || "計概考古題"
-    : oldBook(it) ? "舊課本" : it.track === "多益" ? (/TSL|單字|字彙|新字/i.test(String(it.title || "")) ? "多益單字" : "多益測驗") : it.track;   // 多益分兩組：單字（TSL、單字大全）、測驗（官方題、testtoeic、模考檢討）   // 改成考古題之前的課本進度不算進 C 語言那條
+  const lineOf = it => it.src === "exam" ? SUB_LINE[subOf(it)] || "中山"
+    : oldBook(it) ? "舊課本" : it.track === "多益" ? (/TSL|單字|字彙|新字/i.test(String(it.title || "")) ? "多益單字" : "多益測驗") : it.track === "碩班" ? "中山" : it.track;   // 多益分兩組：單字（TSL、單字大全）、測驗（官方題、testtoeic、模考檢討）   // 改成考古題之前的課本進度不算進 C 語言那條
   // 跟平台（index.html 的 oldBook）同一套規則
   function oldBook(it) {
     if (!it || it.tag !== "讀" || it.track !== "碩班" || it.src === "exam") return false;
