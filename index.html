@@ -571,7 +571,7 @@ table.pm td.c-key { text-align: center }
      互動用 data-act 交給下面的 CLICK / CHANGE 處理。
      類型自己的設定與小清單放在 mods/{模組id}，大量資料各自一個集合。 */
   // 內建網站的版本：改了 apps/ 底下的網站就把這個值換掉，瀏覽器才不會繼續用快取裡的舊版
-  const BUILD = "20261204d";
+  const BUILD = "20261204e";
   const TYPES = {
     today: { label: "今天", desc: "一份清單看完今天：任務、里程碑、考試、工作台的課程與讀書、固定時段。", view: vToday },
     // 總覽的月曆、甘特圖、重要日期共用同一個工作台頁面（frame），只是打開不同的畫面（hash）
@@ -3195,8 +3195,8 @@ table.pm td.c-key { text-align: center }
     wbWrite("meta", { appVocabItemsOff: today() });
     if (n) toast("拿掉 " + n + " 天的「App 單字」");
   }
-  // 一次性（tsl2）：TSL 只做兩輪，還沒做的第三輪以後拿掉（標題或說明寫第三輪、R3、Round 3 以後的）；單字大全接在剩下的最後一天之後
-  const TSL_LATE = /第\s*[三四五六3-6]\s*輪|\b(?:R|Round\s*)[3-6]\b/i;
+  // 一次性（tsl2）：TSL 只做兩輪，還沒做的第三輪以後拿掉（標題或說明寫三輪、第三輪、R3、Round 3 以後的）；單字大全接在剩下的最後一天之後
+  const TSL_LATE = /(?:第\s*)?[三四五六3-6]\s*輪|\b(?:R|Round\s*)[3-6]\b/i;   // 工作台的寫法：第一輪「TSL 第01組」、二輪「TSL 二輪 01–02」、三輪「TSL 三輪 01–05」
   function tslTwoRounds() {
     const meta = (S.wbDocs || {}).meta || {};
     if (meta.tsl2 || !canWrite || !wbDb || !live || !wbFresh) return;
