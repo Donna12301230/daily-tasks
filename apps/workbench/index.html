@@ -418,7 +418,7 @@ table.g tr.grp td.nm { box-shadow: inset 4px 0 0 var(--gc, transparent) }
   const qBtn = (it, q, txt) => '<button class="btn ghost" data-act="qgo" data-app="' + qApp(it) + '" data-k="' + esc(q[1]) + '" title="打開考古題這一題">' + esc(txt || q[0]) + "</button>";
   const urlBtn = it => (/^https:\/\/[^\s"'<>]+$/.test(it.url || "") ? ' <a class="btn ghost" href="' + esc(it.url) + '" target="_blank" rel="noopener">開啟 ↗</a>' : "");
   const lineOf = it => it.src === "exam" ? SUB_LINE[subOf(it)] || "中山"
-    : oldBook(it) ? "舊課本" : it.track === "多益" ? (/TSL|單字|字彙|新字/i.test(String(it.title || "")) ? "多益單字" : "多益測驗") : it.track === "碩班" ? "中山" : it.track;   // 多益分兩組：單字（TSL、單字大全）、測驗（官方題、testtoeic、模考檢討）   // 改成考古題之前的課本進度不算進 C 語言那條
+    : oldBook(it) ? "舊課本" : it.track === "多益" ? (/TSL/i.test(String(it.title || "")) ? "多益單字" : "多益測驗") : it.track === "碩班" ? "中山" : it.track;   // 多益分兩組：單字（標題有 TSL 的、單字大全）、測驗（官方題、testtoeic、模考檢討、「Part 6＋單字」等練習）   // 改成考古題之前的課本進度不算進 C 語言那條
   // 跟平台（index.html 的 oldBook）同一套規則
   function oldBook(it) {
     if (!it || it.tag !== "讀" || it.track !== "碩班" || it.src === "exam") return false;

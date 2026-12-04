@@ -571,7 +571,7 @@ table.pm td.c-key { text-align: center }
      互動用 data-act 交給下面的 CLICK / CHANGE 處理。
      類型自己的設定與小清單放在 mods/{模組id}，大量資料各自一個集合。 */
   // 內建網站的版本：改了 apps/ 底下的網站就把這個值換掉，瀏覽器才不會繼續用快取裡的舊版
-  const BUILD = "20261204h";
+  const BUILD = "20261204i";
   const TYPES = {
     today: { label: "今天", desc: "一份清單看完今天：任務、里程碑、考試、工作台的課程與讀書、固定時段。", view: vToday },
     // 總覽的月曆、甘特圖、重要日期共用同一個工作台頁面（frame），只是打開不同的畫面（hash）
@@ -2720,7 +2720,7 @@ table.pm td.c-key { text-align: center }
   /* ── 考古題每日進度：中山（計概、MIS）、iPAS 初級（管理、技術）、多益（Vol.7、Vol.8）共用一套排法 ──
      依章節排；期限是那場考試的前一個月（平台「考試」裡有就用，沒有用預估日期）；
      週六、週日（補課日）、假日、空大期中／期末考那一週不排；iPAS 衝刺期中山暫停；延後時同一科後面的整組往後挪。 */
-  const EXAM_VER = 7;   // 7：週六也變成補課日，明天起重排   // 題目有變（例如計概加進 C 語言）靠 EXAM_REV 觸發重排   // 3：事項編號改成「科目＋日期」並清掉重複；4：同一天題目一樣、或同一筆在兩個月份的也算重複；5：整份重寫月份文件（之前寫入被拒絕但排程紀錄已寫成功的，要重排一次）
+  const EXAM_VER = 8;   // 8：TSL 只認標題有 TSL 的（「Part 6＋單字」不算），挪回誤挪的事項後全部重排一次   // 7：週六也變成補課日，明天起重排   // 題目有變（例如計概加進 C 語言）靠 EXAM_REV 觸發重排   // 3：事項編號改成「科目＋日期」並清掉重複；4：同一天題目一樣、或同一筆在兩個月份的也算重複；5：整份重寫月份文件（之前寫入被拒絕但排程紀錄已寫成功的，要重排一次）
   // EXAM_REV:BEGIN
   const EXAM_REV = {"cs": "95b59371", "mis": "1670b0f7", "ipm": "7d24e606", "ipt": "3248b5c5", "ipr": "cd74b096", "ipd": "ab113623", "toeic7": "d7517139", "toeic8": "d5e3dd28", "toel": "9ac1a1a3", "tovb": "f48f62a4"};
   // EXAM_REV:END
@@ -2743,8 +2743,9 @@ table.pm td.c-key { text-align: center }
   const NSYSU_DEF = "2028-02-05";
   const ipasSprint = () => { const d = examDate(ipasExam, IPAS_DEF); return [[addDays(d, -21), d]]; };
   const LISTEN_AFTER = "2026-12-06";   // 多益聽力從這天的隔天（12/7 週一）開始排；找不到 TSL 時，單字大全也從那天開始
-  // 多益單字：TSL 兩輪做完才接《新制多益單字大全》。TSL 的事項是工作台多益線上標題有 TSL、單字、字彙、新字的（不是考古題線排的）
-  const VOCAB_RE = /TSL|單字|字彙|新字/i;
+  // 多益單字：TSL 兩輪做完才接《新制多益單字大全》。TSL 的事項是工作台多益線上標題有 TSL 的（不是考古題線排的）；
+  // 「Part 6＋單字」這類是多益練習，算測驗線，也不算 TSL
+  const VOCAB_RE = /TSL/i;
   const isTsl = it => it.track === "多益" && it.src !== "exam" && !it.review && VOCAB_RE.test(String(it.title || ""));
   const tslEnd = () => { const W = wbData(); let d = LISTEN_AFTER; if (W) W.items.forEach(it => { if (isTsl(it) && it.date > d) d = it.date; }); return d; };
   const SUBJ = {
@@ -3296,8 +3297,24 @@ table.pm td.c-key { text-align: center }
     wbWrite("meta", { tslMove: today(), tslMoveN: mv.length });
     if (mv.length) toast("TSL 照讀書規則挪：" + mv.length + " 組從週末、空大考試週挪到平日，排到 " + md(mv.reduce((a, x) => (x[1] > a ? x[1] : a), "")));
   }
+  // 一次性（tslMoveFix）：之前把標題有「單字」的也當成 TSL（例如每週五的「Part 6＋單字」），tslMove 可能把它們跟著 TSL 挪走；
+  // 還沒做的挪回原本的日子，原本那天是週末、補課日或空大考試週的就留在挪過去的平日
+  function tslMoveFix() {
+    const meta = (S.wbDocs || {}).meta || {};
+    if (meta.tslMoveFix || !meta.tslMove || !canWrite || !wbDb || !live || !wbFresh) return;
+    const W = wbData(); if (!W) return;
+    const t0 = today(), offs = examWeeks(), patch = {}; let n = 0;
+    W.items.forEach(it => {
+      if (it.done || it.track !== "多益" || it.src === "exam" || it.review || /TSL/i.test(String(it.title || "")) || !/單字|字彙|新字/.test(String(it.title || ""))) return;
+      if (!isDate(it.orig) || it.orig === it.date || !(it.date > t0) || !(it.orig > t0) || restDay(W, it.orig) || inRanges(it.orig, offs)) return;
+      (patch[it.bucket] = patch[it.bucket] || { items: {} }).items[it.id] = { date: it.orig, moved: Math.max(0, (it.moved || 1) - 1) || null }; n++;
+    });
+    Object.keys(patch).forEach(b => wbWrite(b, patch[b]));
+    wbWrite("meta", { tslMoveFix: t0, tslMoveFixN: n });
+    if (n) toast("「Part 6＋單字」等 " + n + " 項挪回原本的日子（之前誤當成 TSL 跟著挪了）");
+  }
   async function examPlan() {
-    tslTwoRounds(); tslMove(); dropVocabApp(); dropAppVocabItems(); addRegReminders(); addNouReminders(); addNou115b();
+    tslTwoRounds(); tslMove(); tslMoveFix(); dropVocabApp(); dropAppVocabItems(); addRegReminders(); addNouReminders(); addNou115b();
     addNsysuExam(); planDedupe(); planExtend(); weekendFix();
     if ((S.wbDocs && S.wbDocs.meta || {}).examPlan) { examPlanFix(); examPlanFit(); return; }
     const docs = S.wbDocs || {};
