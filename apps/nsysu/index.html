@@ -176,6 +176,10 @@ nav.tabs a:focus-visible, button:focus-visible, textarea:focus-visible, select:f
 .wrongview h2 { font-size: 1.05rem; margin: 18px 0 6px }
 .wrongview .row { background: var(--paper); border: 1px solid var(--line); border-radius: 8px; margin-bottom: 6px }
 .wrongview .mine { grid-column: 2 / -1; font-size: .82rem }
+.wrongview .wq { background: var(--paper); border: 1px solid var(--line); border-radius: 8px; overflow: hidden; border-bottom: 0 }
+.wrongview .wq > .q:first-child { border-top: 0 }
+.wrongview .wq > .q:last-child { border-bottom: 1px solid var(--line) }
+.minibtns a.goto { color: var(--accent); font: .8rem var(--font-body); text-decoration: none; line-height: normal }
 
 @media (max-width: 760px) {
   .yearview { grid-template-columns: minmax(0, 1fr) }
@@ -904,14 +908,14 @@ html.in-dt nav.tabs a.dt-hide { display: none }
       [...DATA.cs.map(k => "cs:" + k.c), ...DATA.mis.map(k => "mis:" + k.c)].forEach(k => {
         if (!groups[k]) return;
         box.appendChild(el("h2", { text: SUBJ[KEYS[k].subj] + "｜" + KEYS[k].name + "（" + groups[k].length + "）" }));
+        // 錯題本直接顯示題目本身（原卷截圖），跟做題頁同一套：可以看文字版、解析、自己的筆記，也能直接改標記
+        const ql = el("div", { class: "qlist wq" });
         groups[k].forEach(({ p, q }) => {
-          const qs = qState(paperId(p), q.id);
-          box.appendChild(el("div", { class: "row" }, [
-            el("span", { class: "qid", text: q.id }),
-            el("span", null, [q.t + " ", ...pills(qs, false)]),
-            el("a", { href: "#y" + paperId(p) + "-p" + q.p + "-" + q.id.replace(/\s/g, ""), text: "重做" }),
-            qs.a ? (() => { const m = el("div", { class: "mine notev" }); m.innerHTML = noteHTML(qs.a); return m; })() : null]));
+          const row = questionRow(p, q, false), mb = row.querySelector(".minibtns");
+          if (mb) mb.appendChild(el("a", { class: "goto", href: "#y" + paperId(p) + "-p" + q.p + "-" + q.id.replace(/\s/g, ""), text: "到原卷這頁" }));
+          ql.appendChild(row);
         });
+        box.appendChild(ql);
       });
     }
     main.textContent = ""; main.appendChild(box);
