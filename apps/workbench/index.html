@@ -173,6 +173,9 @@ table.g tr.load small .lg.g { background: var(--load-g) } table.g tr.load small 
 
 /* IG */
 .igsum { overflow-x: auto; margin-bottom: 14px }
+/* 表格比畫面寬時，右邊（或左邊）出現淡淡的陰影，提示可以左右滑 */
+.igsum { background: linear-gradient(to right, var(--surface) 30%, transparent) left / 24px 100% no-repeat local, linear-gradient(to left, var(--surface) 30%, transparent) right / 24px 100% no-repeat local, radial-gradient(farthest-side at 0 50%, rgba(0,0,0,.16), transparent) left / 10px 100% no-repeat scroll, radial-gradient(farthest-side at 100% 50%, rgba(0,0,0,.16), transparent) right / 10px 100% no-repeat scroll; background-color: var(--surface); border-radius: 10px }
+.igsum table.t { background: transparent }
 table.t { border-collapse: collapse; width: 100%; font-size: .84rem; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; overflow: hidden }
 table.t th, table.t td { padding: 6px 10px; border-bottom: 1px solid var(--line); text-align: left; white-space: nowrap }
 table.t th { color: var(--muted); font-weight: 500; background: var(--soft) }
@@ -241,6 +244,11 @@ button.ms:hover > span:nth-child(2) { text-decoration: underline; text-underline
 @media (max-width: 900px) {
   .grid2, .lists { grid-template-columns: minmax(0, 1fr) }
   .cards { grid-template-columns: minmax(0, 1fr) }
+}
+@media (max-width: 480px) {
+  /* 單獨開工作台時，六個分頁在手機上一排放得下 */
+  nav.tabs { gap: 0; justify-content: space-between }
+  nav.tabs a { padding: 6px 8px; font-size: .9rem }
 }
 @media (max-width: 640px) {
   .legend { margin-left: 0 }
