@@ -573,7 +573,7 @@ table.pm td.c-key { text-align: center }
      互動用 data-act 交給下面的 CLICK / CHANGE 處理。
      類型自己的設定與小清單放在 mods/{模組id}，大量資料各自一個集合。 */
   // 內建網站的版本：改了 apps/ 底下的網站就把這個值換掉，瀏覽器才不會繼續用快取裡的舊版
-  const BUILD = "20261204m";
+  const BUILD = "20261205a";
   const TYPES = {
     today: { label: "今天", desc: "一份清單看完今天：任務、里程碑、考試、工作台的課程與讀書、固定時段。", view: vToday },
     // 總覽的月曆、甘特圖、重要日期共用同一個工作台頁面（frame），只是打開不同的畫面（hash）
@@ -1109,6 +1109,14 @@ table.pm td.c-key { text-align: center }
   // 每週固定時段：工作台當天已經排了同一條讀書線（或同一個時段的課），就不再重複列
   const TRACK_HINT = [["多益", /多益|toeic|tsl/i], ["iPAS", /ipas|資安/i], ["碩班", /中山|碩班|計概|資管/i]];
   const routineTrack = r => r.track || (TRACK_HINT.find(x => x[1].test(r.t || "")) || [])[0] || "";
+  // 工作台有排讀書事項的讀書線（多益、iPAS、碩班）
+  let wbLineMemo = null;
+  function wbLineTracks(W) {
+    if (!W) return new Set();
+    if (wbLineMemo && wbLineMemo.W === W) return wbLineMemo.set;
+    const set = new Set(W.items.filter(it => it.tag === "讀" && it.track).map(it => it.track));
+    wbLineMemo = { W, set }; return set;
+  }
   function timeKey(s) {
     const m = /(\d{1,2})(?::(\d{2}))?\s*[–\-~～至]\s*(\d{1,2})(?::(\d{2}))?/.exec(String(s || ""));
     return m ? (+m[1] * 60 + +(m[2] || 0)) + "-" + (+m[3] * 60 + +(m[4] || 0)) : "";
@@ -1141,6 +1149,7 @@ table.pm td.c-key { text-align: center }
       const tr = routineTrack(r), tk = timeKey(r.time);
       const cover = wb.filter(it => (tr && it.tag === "讀" && it.track === tr) || (tk && timeKey(it.title) === tk));
       if (cover.length) { if (r.to && modById(r.to) && !links[cover[0].id]) links[cover[0].id] = r.to; return; }
+      if (tr && wbLineTracks(W).has(tr)) return;   // 這條讀書線由工作台排（哪天讀、哪天休由工作台決定），當天沒排就是不用讀，不拿固定時段補
       routines.push(Object.assign({}, r, { mod: m.id, done: routineDone(r, d), partList: routineParts(r), sel: routineSel(r, d) }));
     }));
     routines.sort((a, b) => String(a.time || "99").localeCompare(String(b.time || "99")));
@@ -1752,7 +1761,7 @@ table.pm td.c-key { text-align: center }
   function routinePanel(m) {
     const rt = modDoc(m.id).routine || [], t0 = today(), mon = mondayOf(t0), mid = esc(m.id);
     const order = [1, 2, 3, 4, 5, 6, 0];
-    let h = '<div class="toolbar" style="margin-top:14px"><h3 class="sec">每週固定時段</h3><span class="muted small">會列在「今天」頁；工作台那天已經排了同一條讀書線（多益、碩班、iPAS）就只列工作台的進度</span><span class="grow"></span><button class="btn" data-act="rnew" aria-expanded="' + ui.rnew + '">＋ 新時段</button></div>';
+    let h = '<div class="toolbar" style="margin-top:14px"><h3 class="sec">每週固定時段</h3><span class="muted small">會列在「今天」頁；多益、碩班、iPAS 這幾條讀書線由工作台排，工作台那天有排就只列工作台的進度，沒排（例如週末補課日）就不列</span><span class="grow"></span><button class="btn" data-act="rnew" aria-expanded="' + ui.rnew + '">＋ 新時段</button></div>';
     if (ui.rnew) {
       h += '<section class="panel" style="margin-bottom:14px"><div class="pb stack" style="gap:10px" data-form><div class="btnrow"><input type="text" id="r-t" placeholder="要做什麼，例如：多益單字 50 個" style="flex:2 1 220px" aria-label="時段內容"><input type="text" id="r-time" placeholder="時間，例如 20:00" style="flex:0 1 130px" aria-label="時間"><label class="inline"><input type="number" id="r-min" min="5" max="600" step="5" style="width:80px" aria-label="分鐘"> 分鐘</label></div>'
         + '<div class="daypick">' + order.map(wd => '<label><input type="checkbox" id="rd-' + wd + '"' + chk(wd === dow(t0)) + ">週" + WD[wd] + "</label>").join("") + "</div>"
