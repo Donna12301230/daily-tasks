@@ -573,7 +573,7 @@ table.pm td.c-key { text-align: center }
      互動用 data-act 交給下面的 CLICK / CHANGE 處理。
      類型自己的設定與小清單放在 mods/{模組id}，大量資料各自一個集合。 */
   // 內建網站的版本：改了 apps/ 底下的網站就把這個值換掉，瀏覽器才不會繼續用快取裡的舊版
-  const BUILD = "20261208c";
+  const BUILD = "20261208d";
   const TYPES = {
     today: { label: "今天", desc: "一份清單看完今天：任務、里程碑、考試、工作台的課程與讀書、固定時段。", view: vToday },
     // 總覽的月曆、甘特圖、重要日期共用同一個工作台頁面（frame），只是打開不同的畫面（hash）
@@ -1189,7 +1189,7 @@ table.pm td.c-key { text-align: center }
     const [pk, pa] = key.split(":"), ex = pk === "w" && (wbItem(pa) || {}).src === "exam";
     return '<div class="ppbar" data-form><span class="muted small">延到</span>' + opt(addDays(from, 1), isT ? "明天" : "隔天") + opt(addDays(from, 2), isT ? "後天" : "再隔一天") + opt(nm, "下週一")
       + '<input type="date" id="pp-d" value="' + addDays(from, 1) + '" aria-label="選日期"><button class="btn primary sm" data-act="ppgo" data-k="' + esc(key) + '">確定</button><button class="btn ghost sm" data-act="pp" data-k="' + esc(key) + '">取消</button>'
-      + (ex ? '<label class="small"><input type="checkbox" id="pp-set"' + (ui.ppSet === false ? "" : " checked") + '> 後面的考古題整組一起往後延</label>' : "") + "</div>";
+      + (ex ? '<label class="small"><input type="checkbox" id="pp-set"' + (ui.ppSet === false ? "" : " checked") + '> 後面的進度整組一起往後延</label>' : "") + "</div>";
   }
   // 考古題整組往後延：這一題移到 to，同一科後面還沒做的題目一起往後挪同樣的「可讀書天數」（跳過週末、假日、iPAS 衝刺）
   const examSubj = it => subOf(it);
@@ -1269,7 +1269,7 @@ table.pm td.c-key { text-align: center }
     const badges = [M.ph, ppOn ? "休養期第 " + (diff(ppR[0], t0) + 1) + " 天・讀書減半（到 " + md(ppR[1]) + "）" : "", M.rest || weekend(t0) ? "補課日" : "", M.nou ? "空大 " + M.nou + " 小時" : ""].filter(Boolean);
     // 休養期開始的按鈕：還沒按、而且離預估開始一個半月內（或已經在預估期間）才出現；按了之後可以改日期或取消
     const ppAsk = wbModId() && ((!ppSet && (!ppR || (t0 >= addDays(ppR[0], -45) && t0 <= ppR[1]))) || ui.ppEdit);
-    const ppRow = !ppAsk ? "" : '<div class="btnrow" style="margin-top:8px;align-items:center"><span class="muted small">' + (ppSet ? "休養期從 " + md(ppR[0]) + " 開始，" : "休養期" + (ppR ? "（預估 " + md(ppR[0]) + " 起）" : "") + "開始時按一下，") + "那天起 " + PP_DAYS + " 天考古題份量減半</span>"
+    const ppRow = !ppAsk ? "" : '<div class="btnrow" style="margin-top:8px;align-items:center"><span class="muted small">' + (ppSet ? "休養期從 " + md(ppR[0]) + " 開始，" : "休養期" + (ppR ? "（預估 " + md(ppR[0]) + " 起）" : "") + "開始時按一下，") + "那天起 " + PP_DAYS + " 天讀書進度份量減半</span>"
       + (ppSet ? "" : '<button class="btn primary sm" data-act="ppStart" data-d="' + t0 + '">休養期今天開始</button>')
       + '<input type="date" id="pp-date" value="' + (ppSet ? ppR[0] : t0) + '" aria-label="休養期開始日期"><button class="btn sm" data-act="ppStart">' + (ppSet ? "改成這天" : "從這天開始") + "</button>"
       + (ppSet ? '<button class="btn ghost sm" data-act="ppClear">取消，回到預估日期</button>' : "") + "</div>";
@@ -2275,12 +2275,12 @@ table.pm td.c-key { text-align: center }
       moveWb(it, to); toast("工作台事項移到 " + mdw(to));
     },
     pp: el => { ui.pp = ui.pp === el.dataset.k ? null : el.dataset.k; },
-    // 休養期開始：記在工作台 meta，考古題會從明天起照減半重排
+    // 休養期開始：記在工作台 meta，每日進度會從明天起照減半重排
     ppStart: el => {
       const inp = document.getElementById("pp-date"), d = el.dataset.d || (inp && inp.value);
       if (!isDate(d)) { toast("請選開始的日期"); return; }
       wbWrite("meta", { ppStart: d }); ui.ppEdit = false;
-      toast("休養期 " + md(d) + "–" + md(addDays(d, PP_DAYS - 1)) + "，考古題份量減半，明天起重排");
+      toast("休養期 " + md(d) + "–" + md(addDays(d, PP_DAYS - 1)) + "，讀書進度份量減半，明天起重排");
     },
     ppEdit: () => { ui.ppEdit = !ui.ppEdit; },
     ppClear: () => { wbWrite("meta", { ppStart: null }); ui.ppEdit = false; toast("已取消，休養期回到預估日期"); },
@@ -2728,7 +2728,7 @@ table.pm td.c-key { text-align: center }
     const msg = [begin ? "考古題改從 " + md(begin) + " 開始" : "", nOld ? "拿掉 " + nOld + " 項舊的課本進度" : ""].filter(Boolean).join("，");
     if (msg) toast(msg);
   }
-  /* ── 考古題每日進度：中山（計概、MIS）、iPAS 初級（管理、技術）、多益（Vol.7、Vol.8）共用一套排法 ──
+  /* ── 每日進度：iPAS 初級（管理、技術）、iPAS 中級（規劃、防護）、雅思（聽力、閱讀、寫作）共用一套排法（以前的中山計概、MIS 和多益也是） ──
      依章節排；期限是那場考試的前一個月（平台「考試」裡有就用，沒有用預估日期）；
      週六、週日（補課日）、假日、空大期中／期末考那一週不排；iPAS 衝刺期中山暫停；延後時同一科後面的整組往後挪。 */
   const EXAM_VER = 9;   // 9：改計畫（雅思為主線，拿掉多益、中山筆試，iPAS 中級改 2028/4），全部重排   // 8： 8：TSL 只認標題有 TSL 的（「Part 6＋單字」不算），挪回誤挪的事項後全部重排一次   // 7：週六也變成補課日，明天起重排   // 題目有變（例如計概加進 C 語言）靠 EXAM_REV 觸發重排   // 3：事項編號改成「科目＋日期」並清掉重複；4：同一天題目一樣、或同一筆在兩個月份的也算重複；5：整份重寫月份文件（之前寫入被拒絕但排程紀錄已寫成功的，要重排一次）
@@ -2827,7 +2827,7 @@ table.pm td.c-key { text-align: center }
   const examRestS = (W, s, offs) => d => restDay(W, d) || inRanges(d, offs || examOff(s)) || examMasked(s, d) || (!!SUBJ[s].wd && !SUBJ[s].wd.includes(dow(d)));   // wd：只排星期幾（雅思寫作一三五、閱讀二四）
   // 分天（輕重緩急照考試時間）：考試早的線先分；每一天最多 4 項（工作台原本的讀書事項也算），一條線一天一項，
   // 同一條線的科目照份量輪流（每天給「份量 ÷（已分到天數＋1）」最大的那一科）。
-  // 份量排不下的（中山計概＋MIS）再把同一天的第二項放在比較空的日子（別的線都考完之後），一天還是不超過 4 項。
+  // 份量排不下的（以前的中山計概＋MIS）再把同一天的第二項放在比較空的日子，一天還是不超過 4 項。
   const DAY_CAP = 4;
   const lineDate = ln => ln === "vb" ? ielts1() : ln === "ns" ? IV_DEF : Object.keys(SUBJ).filter(s => LINE_OF[s] === ln && examEndOf(s) >= today()).map(s => SUBJ[s].date()).sort()[0] || "9999";
   function examMasks(W, left) {
@@ -2848,7 +2848,7 @@ table.pm td.c-key { text-align: center }
         ms.forEach(s => { if (!ok(s, d)) return; const v = w[s] / (got[s] + 1); if (v > bv) { bv = v; best = s; } });
         if (best) { days[best].add(d); got[best]++; load[d] = (load[d] || 0) + 1; }
       }
-      // 第二項：一天一題組的科目（中山）天數不夠時，挑比較空的日子（同一天另一科），空的優先、早的優先
+      // 第二項：一天一筆的科目天數不夠時，挑比較空的日子（同一天另一科），空的優先、早的優先
       ms.filter(s => SUBJ[s].pack === "max3" || SUBJ[s].pack === "one").sort((a, b) => (left[b].length - days[b].size) - (left[a].length - days[a].size)).forEach(s => {
         let need = left[s].length - days[s].size; if (need <= 0) return;
         const cand = [];
@@ -2859,7 +2859,7 @@ table.pm td.c-key { text-align: center }
       ms.forEach(s => { EXAM_MASK[s] = { from: st[s], to: en[s], days: days[s] }; });   // 只管到這一科自己的期限；排不下的接在期限之後
     });
   }
-  // 一天幾題：中山「2 題＋1 題」併成 3 題直到排得下（先同一章）；iPAS 照期限平均分、同一天不跨章；多益一天一筆，整回接在那一回的 Part 後面
+  // 一天幾題：iPAS 初級照書的小節、中級照期限平均分、同一天不跨章；雅思一天一筆（以前中山「2 題＋1 題」併成 3 題的 max3 還留著）
   function examPackMax3(groups, days) {
     const need = groups.length - days; if (need <= 0) return groups;
     const ch = g => g[0][3] || "", same = [], cross = [];
@@ -2957,8 +2957,8 @@ table.pm td.c-key { text-align: center }
       qs: one ? null : g.map(q => ({ 0: q[0], 1: q[1] })) };   // Firestore 不收陣列裡的陣列，所以每題存成 {0: 題號, 1: 考古題的位置}，讀的時候照樣用 q[0]、q[1]
   }
   // 從 start 起把 groups 排進可讀書的日子，回傳 [排了幾天, 幾天 3 題, 最後一天]
-  // 中山近三年的整卷（tools/exam_plan.py 的 mock()）接在計概、MIS 那條線最後：章節進度排到期限（考前一個月），
-  // 整卷排在期限之後到考前 3 天，可讀書的日子平均分給每一份，檢討排在下一個可讀書日。計概、MIS 同一年會排在同一天。
+  // 整回模考（雅思第 8–10 本，tools/exam_plan.py 的 ielts_listen()）接在雅思聽力那條線最後：每天的進度排到期限（考前三週），
+  // 模考排在期限之後到考前 3 天，可讀書的日子平均分給每一份，檢討排在下一個可讀書日。
   const examMockG = g => g[0] && (g[0][3] === "mock" || g[0][3] === "rev");
   function examLayMock(rest, groups, start, end) {
     const days = []; for (let d = start; d <= end; d = addDays(d, 1)) if (!rest(d)) days.push(d);
@@ -2988,10 +2988,10 @@ table.pm td.c-key { text-align: center }
     const used = new Set();
     while (queue.length) {
       let g = queue.shift(), at;
-      // 多益整回也排在平日（週末是補課日），接在那一回的 Part 後面
+      // 週末是補課日，只排平日
       while (rest(d) || used.has(d)) d = addDays(d, 1);
       at = d; d = addDays(d, 1);
-      // 休養期減半：一天的份量拆兩天做；拆不開的（一題、多益一個 Part）隔一天排一次
+      // 休養期減半：一天的份量拆兩天做；拆不開的（一題、雅思一筆）隔一天排一次
       if (isPP(at) && !halves.has(g)) {
         const h = SUBJ[s].pack === "one" ? null : examHalf(s, g);
         if (h) { g = h[0]; halves.add(h[1]); queue.unshift(h[1]); }
@@ -3046,15 +3046,6 @@ table.pm td.c-key { text-align: center }
     Object.keys(patch).forEach(b => wbWrite(b, patch[b]));
     wbWrite("meta", { weekendFix: today() });
     if (n) toast("週六改成補課日：" + n + " 項週末的讀書進度挪到平日");
-  }
-  // 一次性：考試裡沒有中山的筆試就加一筆（預估日期），考古題期限照它算，首頁倒數也看得到
-  function addNsysuExam() {
-    const meta = (S.wbDocs || {}).meta || {};
-    if (!canWrite || !db || !live || !wbFresh || meta.nsysuExamAdded || nsysuExam()) return;
-    const g = arr("goals").find(x => /中山|資管|碩/.test(x.name || x.t || "")) || null;
-    patch("exams", "e-mis-written", { name: "中山資管碩士班考試入學（筆試）", kind: "入學考", date: NSYSU_DEF, end: "", place: "", score: "", url: "", goal: g ? g.id : "", mod: "exams", prep: [], prepMerged: [],
-      note: "日期是估計（參考 116 學年度：12/1–12/16 報名、2 月初考試），以簡章為準。計概、MIS 考古題的期限照這場算。" }, true);
-    wbWrite("meta", { nsysuExamAdded: today() });
   }
   // 一次性整理（planDedupe）：
   // (1) iPAS 初級只讀一次書：書由考古題那條線照小節讀；工作台原本的攻略第一輪、第二輪拿掉，原本的考古題、舊題在考古題線做完（期限）以前的拿掉，之後的改成「複習標示的重點」（一天一筆）
@@ -3128,7 +3119,7 @@ table.pm td.c-key { text-align: center }
       // 題目資料（工作台的 EXAM_PLAN）要跟這一版的排法對得上；GitHub 還沒更新完時可能抓到舊的，先不排
       const okShape = s => Array.isArray(plan[s]) && (!plan[s].length || (SUBJ[s].pack === "book" ? !!(plan[s][0] && plan[s][0].u && Array.isArray(plan[s][0].q)) : Array.isArray(plan[s][0])));
       const subs0 = plan && W ? (examStale(S.wbDocs.meta || {}) || []).filter(s => plan[s]) : [], subs = subs0.filter(okShape);
-      if (subs0.length > subs.length) toast("考古題資料還沒更新完，等幾分鐘重新整理再排（" + subs0.filter(s => !okShape(s)).map(s => SUBJ[s].name).join("、") + "）");
+      if (subs0.length > subs.length) toast("每日進度的資料還沒更新完，等幾分鐘重新整理再排（" + subs0.filter(s => !okShape(s)).map(s => SUBJ[s].name).join("、") + "）");
       if (!subs.length) return;
       const patch = {}, put = (b, id, v) => { (patch[b] = patch[b] || { items: {} }).items[id] = v; };
       const tag = Date.now().toString(36), msg = [], sig = {}, off = {}, info = {};
@@ -3174,8 +3165,8 @@ table.pm td.c-key { text-align: center }
       await Promise.all(writes);
       wbWrite("meta", { examSig: sig, examOff: off, examVer: EXAM_VER, examInfo: info });
       EXAM_MASK = {};
-      if (msg.length) toast("考古題重排：" + msg.join("；") + (gone ? "（清掉 " + gone + " 筆舊的、重複的）" : ""));
-    } catch (e) { EXAM_MASK = {}; subsDone.forEach(k => examFitDone.delete(k)); toast("考古題重排沒有完成：" + ((e && (e.code || e.message)) || e) + "，下次打開會再試"); } finally { examFitBusy = false; }
+      if (msg.length) toast("每日進度重排：" + msg.join("；") + (gone ? "（清掉 " + gone + " 筆舊的、重複的）" : ""));
+    } catch (e) { EXAM_MASK = {}; subsDone.forEach(k => examFitDone.delete(k)); toast("每日進度重排沒有完成：" + ((e && (e.code || e.message)) || e) + "，下次打開會再試"); } finally { examFitBusy = false; }
   }
   // 一次性：多益單字事項不再附「＋App 20 分」（只留 TSL 新字）
   const APP_RE = /\s*[＋+]\s*App\s*\d*\s*分(?:鐘)?/i;
@@ -3196,14 +3187,14 @@ table.pm td.c-key { text-align: center }
   // 一次性：報名日期提醒（參考 115 年 iPAS 簡章、116 學年度中山招生時程推估），放進工作台當「截止與交件」的重要事項，會出現在「重要日期」和當天
   const REG_REMIND = [
     ["2027-04-10", "iPAS 初級報名截止（預估）", "參考 115 年：1/1–4/10 報名、5/23 考試。官方公告後以官網為準。"],
-    ["2027-05-01", "iPAS 中級（8 月場）開始報名（預估）", "參考 115 年：5/1–7/10 報名、8/22 考試；中級不必先考過初級。"],
-    ["2027-07-10", "iPAS 中級（8 月場）報名截止（預估）", "參考 115 年：5/1–7/10 報名。"],
-    ["2027-05-24", "確認多益第一場報名（預估 7/11 場）", "多益報名通常在考前約一個月截止，先確認場次。"],
-    ["2027-07-26", "確認多益第二場報名（預估 9/12 場）", "兩場要隔兩個月以上；成績約考後兩週出來，要趕在中山甄試報名前。"],
-    ["2027-10-01", "中山資管碩士班甄試開始報名（預估）", "參考 116 學年度：10/1–10/14 報名、11 月上旬面試；附上多益成績。"],
+    null,   // 改計畫拿掉（iPAS 中級（8 月場）開始報名（預估）），留空讓後面的編號不變
+    null,   // 改計畫拿掉（iPAS 中級（8 月場）報名截止（預估）），留空讓後面的編號不變
+    null,   // 改計畫拿掉（確認多益第一場報名（預估 7/11 場）），留空讓後面的編號不變
+    null,   // 改計畫拿掉（確認多益第二場報名（預估 9/12 場）），留空讓後面的編號不變
+    ["2027-10-01", "中山資管碩士班甄試開始報名（預估）", "參考 116 學年度：10/1–10/14 報名、11 月上旬面試；附上雅思成績。"],
     ["2027-10-14", "中山甄試報名截止（預估）", "參考 116 學年度：10/14 截止。"],
-    ["2027-12-01", "中山碩士班考試開始報名（預估）", "參考 116 學年度：12/1–12/16 報名、2 月初考試。"],
-    ["2027-12-16", "中山碩士班考試報名截止（預估）", "參考 116 學年度：12/16 截止。"],
+    null,   // 改計畫拿掉（中山碩士班考試開始報名（預估）），留空讓後面的編號不變
+    null,   // 改計畫拿掉（中山碩士班考試報名截止（預估）），留空讓後面的編號不變
     ["2027-01-01", "iPAS 初級開始報名（預估）", "參考 115 年：1/1–4/10 報名、5/23 考試。官方公告後以官網為準。"],
   ];
   const REG_REMIND_V = 2;   // 2：補上 iPAS 初級開始報名（第 10 筆）；已經加過第一批的只補新的
@@ -3211,7 +3202,7 @@ table.pm td.c-key { text-align: center }
     const meta = (S.wbDocs || {}).meta || {};
     if ((meta.regRemindV || (meta.regRemind ? 1 : 0)) >= REG_REMIND_V || !canWrite || !wbDb || !live || !wbFresh) return;
     const t0 = today(), patch = {}, from = meta.regRemind ? 9 : 0;   // 第一批是前 9 筆
-    REG_REMIND.forEach(([d, title, detail], i) => { if (i < from) return; (patch["m-" + d.slice(0, 7)] = patch["m-" + d.slice(0, 7)] || { items: {} }).items["rem-reg-" + i] = { date: d, orig: d, tag: "交", title, detail, important: true, done: false, added: t0 }; });
+    REG_REMIND.forEach((row, i) => { if (i < from || !row) return; const [d, title, detail] = row; (patch["m-" + d.slice(0, 7)] = patch["m-" + d.slice(0, 7)] || { items: {} }).items["rem-reg-" + i] = { date: d, orig: d, tag: "交", title, detail, important: true, done: false, added: t0 }; });
     Object.keys(patch).forEach(b => wbWrite(b, patch[b]));
     wbWrite("meta", { regRemind: meta.regRemind || t0, regRemindV: REG_REMIND_V });
   }
@@ -3464,7 +3455,7 @@ table.pm td.c-key { text-align: center }
   }
   async function examPlan() {
     tslTwoRounds(); tslMove(); tslMoveFix(); dropVocabApp(); dropAppVocabItems(); addRegReminders(); addNouReminders(); addNou115b();
-    planDedupe(); planExtend(); weekendFix();
+    planDedupe(); weekendFix();   // planExtend（排多益第二場、中山筆試）改計畫後不再用
     if (ieltsSwitch()) return;   // 剛改完計畫：等工作台存好、下一次讀到再重排（免得重排時整份重寫月份文件蓋掉剛刪的）
     if ((S.wbDocs && S.wbDocs.meta || {}).examPlan) { examPlanFix(); examPlanFit(); return; }
     const docs = S.wbDocs || {};
