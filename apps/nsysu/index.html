@@ -581,11 +581,20 @@ html.in-dt nav.tabs a.dt-hide { display: none }
     ed.addEventListener("input", () => { clearTimeout(timer); timer = setTimeout(save, 500); keep(); sync(); });
     ["keyup", "mouseup", "touchend", "focus"].forEach(ev => ed.addEventListener(ev, () => { keep(); sync(); }));
     ed.addEventListener("blur", save);
+    // iPhone 從某些 App 複製時，格式版（HTML）沒標編碼，會被當成 Big5 讀成亂碼（例如「，」變「嚗」）；
+    // 格式版的中文字跟純文字版幾乎對不上時就當作亂碼，改用純文字版
+    const garbled = (h, tx) => {
+      if (!tx) return false;
+      const han = s => s.match(/[\u3400-\u9fff]/g) || [];
+      const want = new Set(han(tx)), got = han(new DOMParser().parseFromString(h, "text/html").body.textContent || "");
+      if (!want.size || got.length < 4) return false;
+      return got.filter(c => want.has(c)).length / got.length < 0.6;
+    };
     // 貼上：AI 網頁複製的表格、列點、粗體保留下來（只留基本格式），Markdown 文字也轉成格式
     ed.addEventListener("paste", e => {
       const cd = e.clipboardData; if (!cd) return;
       const h = cd.getData("text/html"), tx = cd.getData("text/plain");
-      let frag = h ? cleanNote(h) : "";
+      let frag = h && !garbled(h, tx) ? cleanNote(h) : "";
       if ((!frag || !/<(table|ul|ol|li|b)\b/.test(frag)) && tx && looksMd(tx)) frag = mdToHtml(tx);
       else if (!frag && tx) frag = escHTML(tx).replace(/\n/g, "<br>");
       if (frag) frag = cleanNote(frag);

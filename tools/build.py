@@ -39,6 +39,17 @@ PATCHES = {
         ('<a href="#terms" data-v="terms">英文術語</a>', '<a href="#terms" data-v="terms" class="dt-hide">英文術語</a>'),
         # 左上角「← 選擇考古題」：回到平台的「選擇考古題」（之後會有多益、iPAS 等其他套）
         ('<a href="#year" data-v="year">依年度</a>', '<a href="#" class="dt-back" onclick="parent.postMessage({dt:\'nav\',type:\'examBanks\'},location.origin);return false;">← 選擇考古題</a>\n    <a href="#year" data-v="year">依年度</a>'),
+        # 筆記貼上：iPhone 複製的格式版（HTML）沒標編碼會變亂碼，對不上純文字版時改用純文字（跟 apps/ipas 一樣）
+        ('      let frag = h ? cleanNote(h) : "";', '      let frag = h && !garbled(h, tx) ? cleanNote(h) : "";'),
+        ('    // 貼上：AI 網頁複製的表格、列點、粗體保留下來（只留基本格式），Markdown 文字也轉成格式\n',
+         '    const garbled = (h, tx) => {\n'
+         '      if (!tx) return false;\n'
+         '      const han = s => s.match(/[\\u3400-\\u9fff]/g) || [];\n'
+         '      const want = new Set(han(tx)), got = han(new DOMParser().parseFromString(h, "text/html").body.textContent || "");\n'
+         '      if (!want.size || got.length < 4) return false;\n'
+         '      return got.filter(c => want.has(c)).length / got.length < 0.6;\n'
+         '    };\n'
+         '    // 貼上：AI 網頁複製的表格、列點、粗體保留下來（只留基本格式），Markdown 文字也轉成格式\n'),
     ],
     "vocab": [
         # 一進單字先選單字庫：目前使用中的單字庫也要有「進入」按鈕
