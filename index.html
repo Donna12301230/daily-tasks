@@ -573,7 +573,7 @@ table.pm td.c-key { text-align: center }
      互動用 data-act 交給下面的 CLICK / CHANGE 處理。
      類型自己的設定與小清單放在 mods/{模組id}，大量資料各自一個集合。 */
   // 內建網站的版本：改了 apps/ 底下的網站就把這個值換掉，瀏覽器才不會繼續用快取裡的舊版
-  const BUILD = "20261208b";
+  const BUILD = "20261208c";
   const TYPES = {
     today: { label: "今天", desc: "一份清單看完今天：任務、里程碑、考試、工作台的課程與讀書、固定時段。", view: vToday },
     // 總覽的月曆、甘特圖、重要日期共用同一個工作台頁面（frame），只是打開不同的畫面（hash）
@@ -3341,6 +3341,8 @@ table.pm td.c-key { text-align: center }
   // (3) 考試：明天起的多益、中山筆試拿掉；iPAS 中級 2027/12 以前的改到 2028/4；加雅思第一次、第二次（接學習目標「雅思 7 分」，沒有就建一個，附步驟）、中山甄試面試（預估）
   // (4) 甄試準備：7–9 月每週二、四一項書審資料，面試前三週一三五面試準備、二四計概／MIS 重點複習（選做），面試當天一筆
   // (5) 每天的階段（ph）照新計畫改
+  // (6) 其他跟多益、中山筆試有關的：工作台其他事項（★、交、課，例如自己加的「多益報名」）、平台的任務、每週固定時段（TSL 的留著）拿掉；
+  //     多益的學習目標連步驟刪掉；中山的學習目標目標日改成甄試面試、還沒做的筆試步驟拿掉；空大課程說明裡的「筆試」改掉
   const IV_DOCS = [
     ["看簡章與去年的書審要求，列出要交的資料", "中山資管碩士班甄試簡章（約 8–9 月公布，先看去年的）：書審項目、配分、截止日"],
     ["盤點修過的課、證照、作品", "空大修過的資管課、iPAS 初級、雅思成績、專題或作品；挑出跟資管相關的"],
@@ -3425,6 +3427,28 @@ table.pm td.c-key { text-align: center }
       n.iv++;
     }
     if (iv.date > t0 && !has(iv.date, /★.*甄試/)) addW(iv.date, "iv-exam", { tag: "讀", track: "碩班", title: "★中山資管甄試面試" });
+    // (6)
+    const TOE = x => /多益|TOEIC/i.test(x) && !/TSL/i.test(x), NSW = x => (/中山|碩士班|碩班|研究所|資管/.test(x) && /筆試|考試入學|入學考/.test(x) || /計概考古題|MIS 考古題/.test(x)) && !IVRE.test(x);
+    W.items.forEach(it => {
+      if (it.done || !(it.date >= t1) || it.src === "exam" || (wp[it.bucket] && wp[it.bucket].items[it.id])) return;
+      const t = String(it.title || "") + " " + String(it.detail || "");
+      if (TOE(t) || NSW(t)) { putW(it.bucket, it.id, { deleted: true, replacedBy: "ielts" }); n.other = (n.other || 0) + 1; }
+      else if (/^nou115b-/.test(it.id) && /筆試|計概必考/.test(it.detail || "")) putW(it.bucket, it.id, { detail: String(it.detail).replace("MIS 筆試的基礎", "MIS 的基礎，甄試面試用得到").replace("計概必考", "資管核心，甄試面試用得到") });
+    });
+    arr("goals").filter(g => /多益|TOEIC/i.test(g.name || "")).forEach(g => {
+      arr("tasks").filter(t => t.goal === g.id).forEach(t => del("tasks", t.id));
+      arr("exams").filter(e => e.goal === g.id).forEach(e => patch("exams", e.id, { goal: "" }, true));
+      del("goals", g.id); n.goal = (n.goal || 0) + 1;
+    });
+    arr("goals").filter(g => /中山|資管|碩/.test(g.name || "") && !/雅思|IELTS/i.test(g.name || "")).forEach(g => {
+      if (iv.date > t0 && g.target !== iv.date) patch("goals", g.id, { target: iv.date }, true);
+      arr("tasks").filter(t => t.goal === g.id && t.st !== "done" && /計概|MIS|筆試|考古題|C 語言|作業系統|考試入學/.test(t.t || "") && !IVRE.test(t.t || "")).forEach(t => { del("tasks", t.id); n.step = (n.step || 0) + 1; });
+    });
+    arr("tasks").filter(t => t.st !== "done" && (TOE(t.t || "") || NSW(t.t || ""))).forEach(t => { del("tasks", t.id); n.step = (n.step || 0) + 1; });
+    cfg().mods.filter(m => m.type === "studyPlan").forEach(m => {
+      const rt = modDoc(m.id).routine || [], keep = rt.filter(r => !(TOE(String(r.t || "")) || (r.track === "多益" && !/TSL/i.test(String(r.t || "")))));
+      if (keep.length < rt.length) { patch("mods", m.id, { routine: keep }, true); n.rt = (n.rt || 0) + rt.length - keep.length; }
+    });
     // (5)
     const ip = examDate(ipasExam, IPAS_DEF), e1 = ielts1(), e2 = ielts2(), days = {};
     Object.keys(W.dayMeta).forEach(d => {
@@ -3435,7 +3459,7 @@ table.pm td.c-key { text-align: center }
     Object.keys(days).forEach(b => { (wp[b] = wp[b] || { items: {} }).days = days[b]; });
     Object.keys(wp).forEach(b => { if ((S.wbDocs || {})[b]) wbWrite(b, wp[b]); else wbSetDoc(b, wp[b]); });
     wbWrite("meta", { ieltsSwitch: t0, ieltsSwitchN: n });
-    toast("讀書計畫改成雅思為主：拿掉多益 " + n.toeic + " 項、中山筆試 " + n.ns + " 項" + (n.rem ? "、提醒 " + n.rem + " 筆" : "") + "，加上雅思兩次考試、甄試準備 " + n.iv + " 項；接著重排每日進度");
+    toast("讀書計畫改成雅思為主：拿掉多益 " + n.toeic + " 項、中山筆試 " + n.ns + " 項" + (n.rem ? "、提醒 " + n.rem + " 筆" : "") + (n.other ? "、其他相關事項 " + n.other + " 項" : "") + (n.goal ? "、多益目標" : "") + (n.step ? "、步驟 " + n.step + " 個" : "") + (n.rt ? "、固定時段 " + n.rt + " 個" : "") + "，加上雅思兩次考試、甄試準備 " + n.iv + " 項；接著重排每日進度");
     return true;
   }
   async function examPlan() {
