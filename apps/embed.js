@@ -27,19 +27,42 @@
   function tidy() { document.querySelectorAll("a[href]").forEach(a => { if (SOURCE.test(a.href)) a.hidden = true; }); }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", tidy); else tidy();
   new MutationObserver(tidy).observe(document.documentElement, { childList: true, subtree: true });
-  // 考古題：從別處跳到某一題時（例如單字的「考過」題號），題目圖片載入後畫面會位移，等圖片載好再對準那一題；使用者一捲動就不再自動對準
-  if (document.documentElement.dataset.dtApp === "nsysu") {
+  // 考古題：從別處跳到某一題時（總覽的題號、單字的「考過」題號），把那一題對準在上方分頁列的正下方。
+  // 題目圖片、字型載入後畫面會位移，所以前幾秒會再對準幾次；使用者一捲動就不再自動對準
+  const APP = document.documentElement.dataset.dtApp;
+  const QHASH = { nsysu: /^#y(cs|mis)(\d{2,3})-p\d+-(.+)$/, ipas: /^#year\/([^/]+)\/(\d+)$/ }[APP];
+  if (QHASH) {
     let stop = 0;
-    const target = () => { const m = /^#y(cs|mis)(\d{2,3})-p\d+-(.+)$/.exec(location.hash); return m ? document.getElementById("q-" + m[1] + m[2] + "-" + decodeURIComponent(m[3])) : null; };
-    const aim = () => { if (Date.now() > stop) return; const el = target(); if (el) el.scrollIntoView({ block: "start" }); };
+    const target = () => {
+      const m = QHASH.exec(location.hash); if (!m) return null;
+      return document.getElementById(APP === "nsysu" ? "q-" + m[1] + m[2] + "-" + decodeURIComponent(m[3]) : "q-" + m[1] + "-" + m[2]);
+    };
+    // 上方黏住的分頁列（手機上可能折成兩行）有多高，題目就放在它下面
+    const topBar = () => {
+      let y = 0;
+      document.body.querySelectorAll(":scope > *, :scope > * > *").forEach(el => {
+        const cs = getComputedStyle(el); if (cs.position !== "sticky" && cs.position !== "fixed") return;
+        const r = el.getBoundingClientRect(); if (r.height && r.top <= 1 && r.bottom > y && r.width > innerWidth / 2) y = r.bottom;
+      });
+      return y;
+    };
+    const aim = () => {
+      if (Date.now() > stop) return; const el = target(); if (!el) return;
+      const y = el.getBoundingClientRect().top + scrollY - topBar() - 8;
+      if (Math.abs(y - scrollY) > 2) window.scrollTo(0, Math.max(0, y));
+    };
     const arm = () => {
+      if (!QHASH.test(location.hash)) return;
       stop = Date.now() + 4000;
-      [150, 500, 1000, 1800, 3000].forEach(t => setTimeout(aim, t));
+      requestAnimationFrame(aim);
+      [80, 200, 500, 1000, 1800, 3000].forEach(t => setTimeout(aim, t));
       document.querySelectorAll("img").forEach(img => { if (!img.complete) img.addEventListener("load", aim, { once: true }); });
+      if (document.fonts && document.fonts.ready) document.fonts.ready.then(aim);
     };
     ["wheel", "touchstart", "keydown", "mousedown"].forEach(ev => window.addEventListener(ev, () => { stop = 0; }, { passive: true }));
     window.addEventListener("hashchange", arm);
-    if (/^#y(cs|mis)\d/.test(location.hash)) window.addEventListener("load", arm);
+    window.addEventListener("dt-aim", arm);   // 平台再點同一題時（網址沒變）也重新對準
+    if (document.readyState === "complete") arm(); else window.addEventListener("load", arm);
   }
   // 讓平台的「今天」頁知道這個網站的資料剛更新過
   window.addEventListener("storage", () => {});

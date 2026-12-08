@@ -578,7 +578,7 @@ table.pm td.c-key { text-align: center }
      互動用 data-act 交給下面的 CLICK / CHANGE 處理。
      類型自己的設定與小清單放在 mods/{模組id}，大量資料各自一個集合。 */
   // 內建網站的版本：改了 apps/ 底下的網站就把這個值換掉，瀏覽器才不會繼續用快取裡的舊版
-  const BUILD = "20261208e";
+  const BUILD = "20261208f";
   const TYPES = {
     today: { label: "今天", desc: "一份清單看完今天：任務、里程碑、考試、工作台的課程與讀書、固定時段。", view: vToday },
     // 總覽的月曆、甘特圖、重要日期共用同一個工作台頁面（frame），只是打開不同的畫面（hash）
@@ -2121,8 +2121,13 @@ table.pm td.c-key { text-align: center }
       f.className = "appframe"; f.dataset.frame = key; f.src = T.src + (T.src.includes("?") ? "&" : "?") + "v=" + BUILD + (want ? "#" + want : "");
       apphost.appendChild(f);
     } else if (want && changed) {
-      // 只在切換頁面時換畫面，資料更新重畫時不會把使用者在網站裡的位置拉回來
-      try { if (f.contentWindow.location.hash !== "#" + want) f.contentWindow.location.hash = want; } catch (e) { f.src = T.src + (T.src.includes("?") ? "&" : "?") + "v=" + BUILD + "#" + want; }
+      // 只在切換頁面時換畫面，資料更新重畫時不會把使用者在網站裡的位置拉回來；先把網站顯示出來，網站裡才量得到位置
+      apphost.hidden = false; main.hidden = true;
+      try {
+        const w = f.contentWindow;
+        if (w.location.hash !== "#" + want) w.location.hash = want;
+        else if (sub) { w.dispatchEvent(new HashChangeEvent("hashchange")); w.dispatchEvent(new Event("dt-aim")); }   // 再點同一題：網址沒變，也要重新跳過去
+      } catch (e) { f.src = T.src + (T.src.includes("?") ? "&" : "?") + "v=" + BUILD + "#" + want; }
     }
     f.title = m.name;
     if (sub) { history.replaceState(null, "", "#m-" + m.id); lastHash = location.hash; }
