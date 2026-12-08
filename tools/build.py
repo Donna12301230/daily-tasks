@@ -192,6 +192,9 @@ def build(app):
                 if app == "nsysu":
                     import nsysu_notes   # 補寫的解析（tools/nsysu_notes/）
                     html = nsysu_notes.apply(html)
+                if app == "vocab":
+                    import vocab_awl     # AWL 學術單字（tools/vocab_awl.txt）
+                    html = vocab_awl.apply(html)
             open(p, "w", encoding="utf-8", newline="\n").write(inject(html, app, depth))
             n += 1
     size = sum(os.path.getsize(os.path.join(dp, f)) for dp, _, fs in os.walk(dst) for f in fs)
