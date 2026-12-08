@@ -573,12 +573,12 @@ table.pm td.c-key { text-align: center }
      互動用 data-act 交給下面的 CLICK / CHANGE 處理。
      類型自己的設定與小清單放在 mods/{模組id}，大量資料各自一個集合。 */
   // 內建網站的版本：改了 apps/ 底下的網站就把這個值換掉，瀏覽器才不會繼續用快取裡的舊版
-  const BUILD = "20261208a";
+  const BUILD = "20261208b";
   const TYPES = {
     today: { label: "今天", desc: "一份清單看完今天：任務、里程碑、考試、工作台的課程與讀書、固定時段。", view: vToday },
     // 總覽的月曆、甘特圖、重要日期共用同一個工作台頁面（frame），只是打開不同的畫面（hash）
     wbCal: { label: "月曆", desc: "整個月的課程、截止、讀書、IG 發文、專案期限、里程碑和考試。", src: "apps/workbench/index.html", frame: "workbench", hash: "cal" },
-    wbStudy: { label: "讀書進度", desc: "計概、MIS 考古題和多益、iPAS、C 語言每條讀書線的進度、落後天數和接下來要做的；可以整條線往後挪。", src: "apps/workbench/index.html", frame: "workbench", hash: "study" },
+    wbStudy: { label: "讀書進度", desc: "TSL 單字、雅思（聽力、寫作／閱讀）、iPAS、甄試每條讀書線的進度、落後天數和接下來要做的；可以整條線往後挪。", src: "apps/workbench/index.html", frame: "workbench", hash: "study" },
     wbGantt: { label: "甘特圖", desc: "專案、學習目標、考試和工作台排程的時程與每週負載。", src: "apps/workbench/index.html", frame: "workbench", hash: "gantt" },
     wbIG: { label: "IG 發文日程表", desc: "每一篇 IG 的日期、格式、開頭、結尾提問和狀態。", src: "apps/workbench/index.html", frame: "workbench", hash: "ig" },
     wbDates: { label: "重要日期", desc: "里程碑、考試、重要截止日，加上待確認事項、寫稿原則與路線圖。", src: "apps/workbench/index.html", frame: "workbench", hash: "lists" },
@@ -594,7 +594,7 @@ table.pm td.c-key { text-align: center }
     workbenchApp: { label: "工作台", desc: "月曆、甘特圖、IG 發文、讀書進度與清單（原本的赫滋與羊工作台）。", src: "apps/workbench/index.html" },
     vocabApp: { label: "單字練習", desc: "先選單字庫，再做閃卡、不熟清單、每天 10 個今日複習、考試和發音；中山資管英文術語的題號點了會跳到考古題。", src: "apps/vocab/index.html", hash: "/banks" },
     // 考古題：平台的「選擇考古題」頁列出每一套（group: "examBanks" 的模組會收在它底下）
-    examBanks: { label: "考古題", desc: "選一套考古題進去練習：目前有中山資管、iPAS 資安初級、iPAS 資安中級，之後可以加多益等。", view: vExamBanks },
+    examBanks: { label: "考古題", desc: "選一套考古題進去練習：目前有中山資管、iPAS 資安初級、iPAS 資安中級，之後可以再加其他套。", view: vExamBanks },
     nsysuApp: { label: "中山資管考古題", desc: "資管碩士班甲組・計算機概論＋管理資訊系統・94–115 學年度：依年度、依章節、錯題本。", src: "apps/nsysu/index.html", group: "examBanks" },
     ipasApp: { label: "iPAS 資安初級考古題", desc: "資訊安全工程師・初級 I11 管理＋I12 技術：官方 109–113-1、115-1 年＋樣題 1100 題單選，加上 107、108、108 樣題、113-2～114-2 參考題 600 題（答案多數為 Claude 解答）：依年度、模擬考、隨機練習、錯題本、解析本、搜尋、參考資源。", src: "apps/ipas/index.html", group: "examBanks" },
     ipas2App: { label: "iPAS 資安中級考古題", desc: "資訊安全工程師・中級 I21 規劃實務＋I22 防護實務：官方 115 年 80 題（含複選、題組），加上 108～115-1 年參考題 874 題（從網路整理一題一題收進來，答案標示來源）：依年度、模擬考、隨機練習、錯題本、解析本、搜尋、參考資源。", src: "apps/ipas/index.html?lv=2", group: "examBanks" },
@@ -1107,9 +1107,9 @@ table.pm td.c-key { text-align: center }
   function syncTwins(key, d, done) { twinItems(key, d).forEach(it => { if (!!it.done !== done) wbSetDone(it, done); }); }
 
   // 每週固定時段：工作台當天已經排了同一條讀書線（或同一個時段的課），就不再重複列
-  const TRACK_HINT = [["多益", /多益|toeic|tsl/i], ["iPAS", /ipas|資安/i], ["碩班", /中山|碩班|計概|資管/i]];
+  const TRACK_HINT = [["雅思", /雅思|ielts/i], ["多益", /多益|toeic|tsl/i], ["iPAS", /ipas|資安/i], ["碩班", /中山|碩班|甄試|計概|資管/i]];
   const routineTrack = r => r.track || (TRACK_HINT.find(x => x[1].test(r.t || "")) || [])[0] || "";
-  // 工作台有排讀書事項的讀書線（多益、iPAS、碩班）
+  // 工作台有排讀書事項的讀書線（多益（TSL）、雅思、iPAS、碩班（甄試））
   let wbLineMemo = null;
   function wbLineTracks(W) {
     if (!W) return new Set();
@@ -1713,8 +1713,8 @@ table.pm td.c-key { text-align: center }
     const goals = arr("goals").filter(g => g.mod === m.id).sort((a, b) => ((a.target || "9") < (b.target || "9") ? -1 : 1));
     const tasks = arr("tasks"), mid = esc(m.id);
     let h = pageHead("", "課程和考試，拆成有期限的步驟；考試倒數、成績也在這裡", '<button class="btn primary" data-act="gnew" aria-expanded="' + ui.gnew + '">＋ 新目標</button>');
-    if (ui.gnew) h += '<section class="panel" style="margin-bottom:14px"><div class="addline" data-form style="border-top:0"><input type="text" id="ng-name" placeholder="目標，例如：多益 750、空大 115 下" data-enter="gcreate" aria-label="目標名稱"><select id="ng-kind" aria-label="課程或考試"><option value="course">課程</option><option value="exam">考試</option></select><input type="text" id="ng-cat" placeholder="分類，例如：檢定" style="flex:0 1 140px" aria-label="分類"><label class="inline">目標日 <input type="date" id="ng-target"></label><button class="btn primary" data-act="gcreate" data-mod="' + mid + '">建立</button><button class="btn ghost" data-act="gnew">取消</button></div></section>';
-    if (!goals.length) h += '<div class="panel empty"><b>還沒有學習目標</b>例如「空大 115 上」（課程）、「多益 750」（考試），建立後拆成有期限的步驟。</div>';
+    if (ui.gnew) h += '<section class="panel" style="margin-bottom:14px"><div class="addline" data-form style="border-top:0"><input type="text" id="ng-name" placeholder="目標，例如：雅思 7 分、空大 115 下" data-enter="gcreate" aria-label="目標名稱"><select id="ng-kind" aria-label="課程或考試"><option value="course">課程</option><option value="exam">考試</option></select><input type="text" id="ng-cat" placeholder="分類，例如：檢定" style="flex:0 1 140px" aria-label="分類"><label class="inline">目標日 <input type="date" id="ng-target"></label><button class="btn primary" data-act="gcreate" data-mod="' + mid + '">建立</button><button class="btn ghost" data-act="gnew">取消</button></div></section>';
+    if (!goals.length) h += '<div class="panel empty"><b>還沒有學習目標</b>例如「空大 115 上」（課程）、「雅思 7 分」（考試），建立後拆成有期限的步驟。</div>';
     [["course", "課程"], ["exam", "考試"]].forEach(([k, label]) => {
       const gs = goals.filter(g => goalKind(g) === k);
       if (gs.length) h += '<h3 class="sec" style="margin:6px 0 12px">' + label + '</h3><div class="goals" style="margin-bottom:22px">' + gs.map(g => goalCard(g, tasks)).join("") + "</div>";
@@ -1761,9 +1761,9 @@ table.pm td.c-key { text-align: center }
   function routinePanel(m) {
     const rt = modDoc(m.id).routine || [], t0 = today(), mon = mondayOf(t0), mid = esc(m.id);
     const order = [1, 2, 3, 4, 5, 6, 0];
-    let h = '<div class="toolbar" style="margin-top:14px"><h3 class="sec">每週固定時段</h3><span class="muted small">會列在「今天」頁；多益、碩班、iPAS 這幾條讀書線由工作台排，工作台那天有排就只列工作台的進度，沒排（例如週末補課日）就不列</span><span class="grow"></span><button class="btn" data-act="rnew" aria-expanded="' + ui.rnew + '">＋ 新時段</button></div>';
+    let h = '<div class="toolbar" style="margin-top:14px"><h3 class="sec">每週固定時段</h3><span class="muted small">會列在「今天」頁；TSL、雅思、iPAS、甄試這幾條讀書線由工作台排，工作台那天有排就只列工作台的進度，沒排（例如週末補課日）就不列</span><span class="grow"></span><button class="btn" data-act="rnew" aria-expanded="' + ui.rnew + '">＋ 新時段</button></div>';
     if (ui.rnew) {
-      h += '<section class="panel" style="margin-bottom:14px"><div class="pb stack" style="gap:10px" data-form><div class="btnrow"><input type="text" id="r-t" placeholder="要做什麼，例如：多益單字 50 個" style="flex:2 1 220px" aria-label="時段內容"><input type="text" id="r-time" placeholder="時間，例如 20:00" style="flex:0 1 130px" aria-label="時間"><label class="inline"><input type="number" id="r-min" min="5" max="600" step="5" style="width:80px" aria-label="分鐘"> 分鐘</label></div>'
+      h += '<section class="panel" style="margin-bottom:14px"><div class="pb stack" style="gap:10px" data-form><div class="btnrow"><input type="text" id="r-t" placeholder="要做什麼，例如：TSL 單字 50 個" style="flex:2 1 220px" aria-label="時段內容"><input type="text" id="r-time" placeholder="時間，例如 20:00" style="flex:0 1 130px" aria-label="時間"><label class="inline"><input type="number" id="r-min" min="5" max="600" step="5" style="width:80px" aria-label="分鐘"> 分鐘</label></div>'
         + '<div class="daypick">' + order.map(wd => '<label><input type="checkbox" id="rd-' + wd + '"' + chk(wd === dow(t0)) + ">週" + WD[wd] + "</label>").join("") + "</div>"
         + '<div class="btnrow"><input type="url" id="r-url" placeholder="相關網址（可不填）" style="flex:1 1 240px" aria-label="相關網址"><button class="btn primary" data-act="radd" data-mod="' + mid + '">加入</button><button class="btn ghost" data-act="rnew">取消</button></div></div></section>';
     }
@@ -1775,7 +1775,7 @@ table.pm td.c-key { text-align: center }
           + ([r.time, r.min ? r.min + " 分" : ""].filter(Boolean).length ? "<small>" + esc([r.time, r.min ? r.min + " 分" : ""].filter(Boolean).join("・")) + "</small>" : "") + "</div>").join("")
         + "</div>";
     }).join("") + "</div></section>";
-    if (!rt.length) h += '<p class="empty">還沒有固定時段。按「新時段」排一週的讀書節奏，例如每天 20:00 多益單字。</p>';
+    if (!rt.length) h += '<p class="empty">還沒有固定時段。按「新時段」排一週的讀書節奏，例如每天 20:00 TSL 單字。</p>';
     return h;
   }
 
@@ -1840,7 +1840,7 @@ table.pm td.c-key { text-align: center }
       return "已做 " + q.done + " 題（O " + q.ok + "・X " + q.bad + "・已讀過 " + q.read + "）" + (q.imp ? "・重要 " + q.imp + " 題" : "");
     };
     const rows = kids.map(x => pickRow({ title: x.name, meta: ((TYPES[x.type] || {}).desc || "") + (stat(x) ? "　" + stat(x) : ""), btns: [{ href: "#m-" + x.id, label: "進入", primary: true }] }));
-    return '<h2 class="pick-h">選擇考古題</h2><p class="muted small" style="margin:4px 0 0">每一套考古題分開記錄作答；之後可以再加多益等。</p>'
+    return '<h2 class="pick-h">選擇考古題</h2><p class="muted small" style="margin:4px 0 0">每一套考古題分開記錄作答；之後可以再加其他套。</p>'
       + (rows.length ? '<ul class="picks">' + rows.join("") + "</ul>" : '<p class="empty">還沒有考古題。</p>');
   }
   function noteCourse(m, c, all) {
@@ -2731,46 +2731,56 @@ table.pm td.c-key { text-align: center }
   /* ── 考古題每日進度：中山（計概、MIS）、iPAS 初級（管理、技術）、多益（Vol.7、Vol.8）共用一套排法 ──
      依章節排；期限是那場考試的前一個月（平台「考試」裡有就用，沒有用預估日期）；
      週六、週日（補課日）、假日、空大期中／期末考那一週不排；iPAS 衝刺期中山暫停；延後時同一科後面的整組往後挪。 */
-  const EXAM_VER = 8;   // 8：TSL 只認標題有 TSL 的（「Part 6＋單字」不算），挪回誤挪的事項後全部重排一次   // 7：週六也變成補課日，明天起重排   // 題目有變（例如計概加進 C 語言）靠 EXAM_REV 觸發重排   // 3：事項編號改成「科目＋日期」並清掉重複；4：同一天題目一樣、或同一筆在兩個月份的也算重複；5：整份重寫月份文件（之前寫入被拒絕但排程紀錄已寫成功的，要重排一次）
+  const EXAM_VER = 9;   // 9：改計畫（雅思為主線，拿掉多益、中山筆試，iPAS 中級改 2028/4），全部重排   // 8： 8：TSL 只認標題有 TSL 的（「Part 6＋單字」不算），挪回誤挪的事項後全部重排一次   // 7：週六也變成補課日，明天起重排   // 題目有變（例如計概加進 C 語言）靠 EXAM_REV 觸發重排   // 3：事項編號改成「科目＋日期」並清掉重複；4：同一天題目一樣、或同一筆在兩個月份的也算重複；5：整份重寫月份文件（之前寫入被拒絕但排程紀錄已寫成功的，要重排一次）
   // EXAM_REV:BEGIN
-  const EXAM_REV = {"cs": "95b59371", "mis": "1670b0f7", "ipm": "7d24e606", "ipt": "3248b5c5", "ipr": "cd74b096", "ipd": "ab113623", "toeic7": "d7517139", "toeic8": "d5e3dd28", "toel": "9ac1a1a3", "tovb": "f48f62a4"};
+  const EXAM_REV = {"ipm": "7d24e606", "ipt": "3248b5c5", "ipr": "cd74b096", "ipd": "ab113623", "iel1": "4a19dbcc", "iel2": "e86d02d1", "ier1": "27ff6b83", "ier2": "bc722175", "iew1": "834a65a6", "iew2": "35472fd7"};
   // EXAM_REV:END
   const firstExam = (re, not) => arr("exams").filter(e => isDate(e.date) && re.test(e.name || "") && !(not && not.test(e.name || ""))).sort(byDate);
-  // 中山考古題是為了考試入學的筆試：甄試、面試不算（甄試面試另外在工作台排準備）
+  // 中山資管只準備甄試（2026/12 改計畫）：筆試的計概、MIS 考古題不再排。nsysuExam 留著給舊的一次性整理用
   const nsysuExam = () => { const t0 = today(), xs = arr("exams").filter(e => isDate(e.date) && e.date > t0 && e.kind !== "面試" && !/甄試|面試|推甄/.test(e.name || ""));
     return xs.filter(e => e.kind === "入學考" && /碩|研究所|中山|資管/.test(e.name || "")).sort(byDate)[0] || xs.filter(e => e.kind === "入學考" || /碩士|研究所|中山資管/.test(e.name || "")).sort(byDate)[0] || null; };
   const ipasExam = () => firstExam(/iPAS/i, /中級/).filter(e => e.date >= "2027-01-01")[0] || null;
-  const ipas2Exam = () => firstExam(/iPAS.*中級|中級.*iPAS/i).filter(e => e.date >= "2027-01-01")[0] || null;
-  // 多益兩場：名稱寫「第一場／1」「第二場／2」的優先，不然照日期（2027 年起）的第 1、2 場
-  const toeicExam = k => { const xs = firstExam(/多益|TOEIC/i).filter(e => e.date >= "2027-01-01"); return xs.find(e => (k === 1 ? /第?[一1]場|#1|\(1\)/ : /第?[二2]場|#2|\(2\)/).test(e.name || "")) || xs[k - 1] || null; };
+  // iPAS 中級改考 2028 年 4 月那一次（2027/12 開始準備）：2027/12 以前的中級場次不算
+  const ipas2Exam = () => firstExam(/iPAS.*中級|中級.*iPAS/i).filter(e => e.date >= IPAS2_FROM)[0] || null;
+  // 雅思兩次：名稱寫「第一次／第二次」的優先，不然照日期（2027 年起）的第 1、2 次
+  const ieltsExam = k => { const xs = firstExam(/雅思|IELTS/i).filter(e => e.date >= "2027-01-01"); return xs.find(e => (k === 1 ? /第?[一1]次|#1|\(1\)/ : /第?[二2]次|#2|\(2\)/).test(e.name || "")) || xs[k - 1] || null; };
   const examDate = (f, def) => { const e = f(); return e ? e.date : def; };
-  const EXAM_OF = { cs: () => nsysuExam(), mis: () => nsysuExam(), ipm: () => ipasExam(), ipt: () => ipasExam(), ipr: () => ipas2Exam(), ipd: () => ipas2Exam(), toeic7: () => toeicExam(1), toeic8: () => toeicExam(2), toel: () => toeicExam(1), tovb: () => toeicExam(1) };
-  const EXAM_LABEL = { cs: "中山資管碩士班考試", mis: "中山資管碩士班考試", ipm: "iPAS 初級", ipt: "iPAS 初級", ipr: "iPAS 中級", ipd: "iPAS 中級", toeic7: "多益第一場", toeic8: "多益第二場", toel: "多益第一場", tovb: "多益第一場" };
-  // iPAS 初級預設日期：參考 115 年（2026/5/23 週六），116 年估同一週的週六；中山的 iPAS 衝刺期跟著它：考前三週暫停
+  const EXAM_OF = { ipm: () => ipasExam(), ipt: () => ipasExam(), ipr: () => ipas2Exam(), ipd: () => ipas2Exam(), iel1: () => ieltsExam(1), ier1: () => ieltsExam(1), iew1: () => ieltsExam(1), iel2: () => ieltsExam(2), ier2: () => ieltsExam(2), iew2: () => ieltsExam(2) };
+  const EXAM_LABEL = { ipm: "iPAS 初級", ipt: "iPAS 初級", ipr: "iPAS 中級", ipd: "iPAS 中級", iel1: "雅思第一次", ier1: "雅思第一次", iew1: "雅思第一次", iel2: "雅思第二次", ier2: "雅思第二次", iew2: "雅思第二次" };
+  // iPAS 初級預設日期：參考 115 年（2026/5/23 週六），116 年估同一週的週六
   const IPAS_DEF = "2027-05-22";
-  // iPAS 中級預設日期：參考 115 年（2026/8/22 週六），116 年估同一週的週六
-  const IPAS2_DEF = "2027-08-21";
-  // 中山資管碩士班考試入學（筆試）預設日期：參考 116 學年度 2 月初考試，估 2028/2/5（週六）
+  // iPAS 中級預設日期：參考 115 年第一次（2026/4/11 週六），117 年估 2028/4/8（週六）；2027/12/1 開始準備
+  const IPAS2_DEF = "2028-04-08", IPAS2_FROM = "2027-12-01";
+  // 雅思預設日期（還沒報名）：第一次 2027/9/4（成績放進甄試書審），第二次 2028/1/15（衝 7 分）
+  const IELTS1_DEF = "2027-09-04", IELTS2_DEF = "2028-01-15";
+  const IV_DEF = "2027-11-06";   // 中山甄試面試預估（參考 116 學年度 11 月上旬）
+  // 中山資管碩士班考試入學（筆試）預設日期：不考了，只給舊的一次性整理用
   const NSYSU_DEF = "2028-02-05";
-  const ipasSprint = () => { const d = examDate(ipasExam, IPAS_DEF); return [[addDays(d, -21), d]]; };
-  const LISTEN_AFTER = "2026-12-06";   // 多益聽力從這天的隔天（12/7 週一）開始排；找不到 TSL 時，單字大全也從那天開始
-  // 多益單字：TSL 兩輪做完才接《新制多益單字大全》。TSL 的事項是工作台多益線上標題有 TSL 的（不是考古題線排的）；
-  // 「Part 6＋單字」這類是多益練習，算測驗線，也不算 TSL
+  // iPAS 初級考前一個月專注 iPAS：雅思寫作、閱讀（含口說）暫停，只留 TSL 單字和聽力
+  const ipasSprint = () => { const d = examDate(ipasExam, IPAS_DEF); return [[monthBefore(d), d]]; };
+  const LISTEN_AFTER = "2026-12-06";
+  // 多益只留 TSL 單字（工作台多益線上標題有 TSL 的事項）；之後接雅思單字書（等書的目錄）
   const VOCAB_RE = /TSL/i;
   const isTsl = it => it.track === "多益" && it.src !== "exam" && !it.review && VOCAB_RE.test(String(it.title || ""));
   const tslEnd = () => { const W = wbData(); let d = LISTEN_AFTER; if (W) W.items.forEach(it => { if (isTsl(it) && it.date > d) d = it.date; }); return d; };
+  // 寫作的日子帶一組 AWL（兩週一組，第 1–10 組＝子表 1–10，做完改複習不熟清單）；寫作、閱讀的日子都加口說一小題（劍橋第 1–7 本的口說題輪流）
+  const AWL_FROM = "2026-12-07";   // 這週一起算：兩週一組 AWL，口說題每個平日換一題
+  const awlNote = d => { const k = Math.floor(Math.round((parse(d) - parse(AWL_FROM)) / 864e5) / 14) + 1; return k > 10 ? "AWL：複習不熟清單（單字 → AWL 學術單字 570）" : "AWL 第 " + Math.max(1, k) + " 組：寫作時用上這組的字（單字 → AWL 學術單字 570）"; };
+  const speakNote = d => { const n = Math.max(0, Math.floor(Math.round((parse(d) - parse(AWL_FROM)) / 864e5) / 7) * 5 + (dow(d) + 6) % 7), i = n % 84;
+    return "口說一小題：劍橋第" + (1 + Math.floor(i / 12)) + "本 Test " + (1 + Math.floor(i % 12 / 3)) + " Part " + (1 + i % 3) + "（錄音 2 分鐘，聽一次再錄一次）"; };
+  const ielts1 = () => examDate(() => ieltsExam(1), IELTS1_DEF), ielts2 = () => examDate(() => ieltsExam(2), IELTS2_DEF);
   const SUBJ = {
-    cs: { name: "計概考古題", line: "計概考古題", title: "計概考古題 ", track: "碩班", app: "nsysuApp", pack: "max3", date: () => examDate(nsysuExam, NSYSU_DEF), pause: ipasSprint },
-    mis: { name: "MIS 考古題", line: "MIS 考古題", title: "MIS 考古題 ", track: "碩班", app: "nsysuApp", pack: "max3", date: () => examDate(nsysuExam, NSYSU_DEF), pause: ipasSprint },
     ipm: { name: "iPAS 管理", line: "iPAS 管理", title: "iPAS 管理 ", track: "iPAS", app: "ipasApp", pack: "book", date: () => examDate(ipasExam, IPAS_DEF) },
     ipt: { name: "iPAS 技術", line: "iPAS 技術", title: "iPAS 技術 ", track: "iPAS", app: "ipasApp", pack: "book", date: () => examDate(ipasExam, IPAS_DEF) },
-    ipr: { name: "iPAS 中級規劃", line: "iPAS 中級規劃", title: "iPAS 中級規劃 ", track: "iPAS", app: "ipas2App", pack: "even", date: () => examDate(ipas2Exam, IPAS2_DEF), after: () => examDate(ipasExam, IPAS_DEF) },
-    ipd: { name: "iPAS 中級防護", line: "iPAS 中級防護", title: "iPAS 中級防護 ", track: "iPAS", app: "ipas2App", pack: "even", date: () => examDate(ipas2Exam, IPAS2_DEF), after: () => examDate(ipasExam, IPAS_DEF) },
-    toeic7: { name: "多益 Vol.7", line: "多益官方題", title: "多益 ", track: "多益", app: "", pack: "one", endDays: 14, date: () => examDate(() => toeicExam(1), "2027-07-11"), after: () => examDate(ipasExam, IPAS_DEF) },
-    toeic8: { name: "多益 Vol.8", line: "多益官方題", title: "多益 ", track: "多益", app: "", pack: "one", endDays: 14, date: () => examDate(() => toeicExam(2), "2027-09-12"), after: () => examDate(() => toeicExam(1), "2027-07-11") },
-    // 多益聽力：testtoeic.com 的 Part 1→4 輪流一天一份（72 份），2026/12/7（週一）起只排平日；點「開啟 ↗」到那一份
-    tovb: { name: "單字大全", line: "多益單字", title: "單字大全 ", track: "多益", app: "", pack: "pages", endDays: 14, date: () => examDate(() => toeicExam(1), "2027-07-11"), after: tslEnd },
-    toel: { name: "多益聽力", line: "多益聽力", title: "多益聽力 ", track: "多益", app: "", pack: "one", endDays: 14, date: () => examDate(() => toeicExam(1), "2027-07-11"), after: () => LISTEN_AFTER },   // 為多益第一場準備
+    ipr: { name: "iPAS 中級規劃", line: "iPAS 中級規劃", title: "iPAS 中級規劃 ", track: "iPAS", app: "ipas2App", pack: "even", date: () => examDate(ipas2Exam, IPAS2_DEF), after: () => { const a = addDays(IPAS2_FROM, -1), b = examDate(ipasExam, IPAS_DEF); return a > b ? a : b; } },
+    ipd: { name: "iPAS 中級防護", line: "iPAS 中級防護", title: "iPAS 中級防護 ", track: "iPAS", app: "ipas2App", pack: "even", date: () => examDate(ipas2Exam, IPAS2_DEF), after: () => { const a = addDays(IPAS2_FROM, -1), b = examDate(ipasExam, IPAS_DEF); return a > b ? a : b; } },
+    // 雅思（劍橋真題，tools/exam_plan.py）：期限考前三週，之後到考前 3 天是整回模考＋隔天檢討（接在聽力那條線）
+    iel1: { name: "雅思聽力", line: "雅思聽力", title: "雅思聽力 ", track: "雅思", app: "", pack: "one", endDays: 21, date: ielts1 },
+    iel2: { name: "雅思聽力（第二次）", line: "雅思聽力", title: "雅思聽力 ", track: "雅思", app: "", pack: "one", endDays: 21, date: ielts2, after: ielts1 },
+    ier1: { name: "雅思閱讀", line: "雅思閱讀", title: "雅思閱讀 ", track: "雅思", app: "", pack: "one", endDays: 21, date: ielts1, wd: [2, 4], pause: ipasSprint, extra: d => speakNote(d) },
+    ier2: { name: "雅思閱讀（第二次）", line: "雅思閱讀", title: "雅思閱讀 ", track: "雅思", app: "", pack: "one", endDays: 21, date: ielts2, after: ielts1, wd: [2, 4], extra: d => speakNote(d) },
+    iew1: { name: "雅思寫作", line: "雅思寫作", title: "雅思寫作 ", track: "雅思", app: "", pack: "one", endDays: 21, date: ielts1, wd: [1, 3, 5], pause: ipasSprint, extra: d => awlNote(d) + "\n" + speakNote(d) },
+    iew2: { name: "雅思寫作（第二次）", line: "雅思寫作", title: "雅思寫作 ", track: "雅思", app: "", pack: "one", endDays: 21, date: ielts2, after: ielts1, wd: [1, 3, 5], extra: d => awlNote(d) + "\n" + speakNote(d) },
   };
   const EXAM_SUBJ = SUBJ;
   const subOf = it => it.sub || (/^MIS/.test(it.title || "") ? "mis" : "cs");
@@ -2807,18 +2817,19 @@ table.pm td.c-key { text-align: center }
   const inRanges = (d, rs) => rs.some(r => d >= r[0] && d <= r[1]);
   // 補課日：週六、週日都不排新進度（留給補進度、複習），加上工作台標成複習日的日子（假日等）
   const restDay = (W, d) => { const x = W.dayMeta[d]; return weekend(d) || !!(x && x.rest); };
-  // 四條讀書線，一條線一天最多一項：A 多益單字（TSL→單字大全）、B 多益測驗（testtoeic 聽力、官方題）、C 中山（計概、MIS）、D iPAS（初級管理、技術→中級規劃、防護）。
+  // 讀書線，一條線一天最多一項：A 單字（TSL，之後接雅思單字書）、B 雅思聽力（劍橋真題＋整回模考）、C 雅思寫作／閱讀＋口說（寫作一三五、閱讀二四）、D iPAS（初級管理、技術→中級規劃、防護）；
+  // 2027/7 起另有甄試（工作台碩班那條線：書審資料、面試準備），一天最多 4 項。
   // 同一條線的科目照份量輪流分天（EXAM_MASK：重排時算好每一科可以排哪幾天）；工作台原本已經排在那條線的事項那天也不排
-  const LINE_OF = { tovb: "vb", toel: "te", toeic7: "te", toeic8: "te", cs: "ns", mis: "ns", ipm: "ip", ipt: "ip", ipr: "ip", ipd: "ip" };
-  const lineKey = it => it.src === "exam" ? LINE_OF[subOf(it)] || "" : it.track === "多益" ? (VOCAB_RE.test(String(it.title || "")) ? "vb" : "te") : it.track === "碩班" ? "ns" : it.track === "iPAS" ? "ip" : "";
+  const LINE_OF = { iel1: "li", iel2: "li", ier1: "wr", ier2: "wr", iew1: "wr", iew2: "wr", ipm: "ip", ipt: "ip", ipr: "ip", ipd: "ip" };
+  const lineKey = it => it.src === "exam" ? LINE_OF[subOf(it)] || "" : it.track === "多益" ? (VOCAB_RE.test(String(it.title || "")) ? "vb" : "") : it.track === "碩班" ? "ns" : it.track === "iPAS" ? "ip" : it.track === "雅思" ? "wr" : "";
   let EXAM_MASK = {};
   const examMasked = (s, d) => { const m = EXAM_MASK[s]; return !!m && d >= m.from && d <= m.to && !m.days.has(d); };
-  const examRestS = (W, s, offs) => d => restDay(W, d) || inRanges(d, offs || examOff(s)) || examMasked(s, d);
+  const examRestS = (W, s, offs) => d => restDay(W, d) || inRanges(d, offs || examOff(s)) || examMasked(s, d) || (!!SUBJ[s].wd && !SUBJ[s].wd.includes(dow(d)));   // wd：只排星期幾（雅思寫作一三五、閱讀二四）
   // 分天（輕重緩急照考試時間）：考試早的線先分；每一天最多 4 項（工作台原本的讀書事項也算），一條線一天一項，
   // 同一條線的科目照份量輪流（每天給「份量 ÷（已分到天數＋1）」最大的那一科）。
   // 份量排不下的（中山計概＋MIS）再把同一天的第二項放在比較空的日子（別的線都考完之後），一天還是不超過 4 項。
   const DAY_CAP = 4;
-  const lineDate = ln => Object.keys(SUBJ).filter(s => LINE_OF[s] === ln && examEndOf(s) >= today()).map(s => SUBJ[s].date()).sort()[0] || "9999";
+  const lineDate = ln => ln === "vb" ? ielts1() : ln === "ns" ? IV_DEF : Object.keys(SUBJ).filter(s => LINE_OF[s] === ln && examEndOf(s) >= today()).map(s => SUBJ[s].date()).sort()[0] || "9999";
   function examMasks(W, left) {
     EXAM_MASK = {};
     const t0 = today(), load = {}, busy = {};
@@ -2937,12 +2948,12 @@ table.pm td.c-key { text-align: center }
     if (examMockG(g)) {   // 模擬考整卷（點了打開整份）、隔天的檢討（沒有題號，用 key 認得做過沒）
       const rev = g[0][3] === "rev";
       return { date: d, orig: d, tag: "讀", track: S0.track, src: "exam", sub: s, done: false, deleted: false, added: t0,
-        title: "模擬考・" + g[0][0], detail: g[0][2], key: rev ? g[0][4] : null, qs: rev ? null : [{ 0: g[0][0], 1: g[0][1] }] };
+        title: "模擬考・" + g[0][0], detail: g[0][2], key: rev || !g[0][1] ? g[0][4] || null : null, qs: rev || !g[0][1] ? null : [{ 0: g[0][0], 1: g[0][1] }] };   // 雅思模考沒有考古題頁（g[0][1] 空的），用 key 認得做過沒
     }
     return { date: d, orig: d, tag: "讀", track: S0.track, src: "exam", sub: s, done: false, deleted: false, added: t0,
-      url: one && g[0][5] ? g[0][5] : null,
+      url: one && g[0][5] ? g[0][5] : null, key: one && g[0][4] ? g[0][4] : null,   // 雅思每一筆有固定 key（書的編號改了也認得做過沒）
       title: one ? S0.title + g[0][0] : ip ? S0.title + g.length + " 題｜" + g[0][2] : S0.title + g.map(q => q[0]).join("、"),
-      detail: one ? g[0][2] : ip ? g.map(q => q[0]).join("、") : g.map(q => q[0] + "　" + q[2]).join("\n"),
+      detail: one ? g[0][2] + (S0.extra ? "\n" + S0.extra(d) : "") : ip ? g.map(q => q[0]).join("、") : g.map(q => q[0] + "　" + q[2]).join("\n"),
       qs: one ? null : g.map(q => ({ 0: q[0], 1: q[1] })) };   // Firestore 不收陣列裡的陣列，所以每題存成 {0: 題號, 1: 考古題的位置}，讀的時候照樣用 q[0]、q[1]
   }
   // 從 start 起把 groups 排進可讀書的日子，回傳 [排了幾天, 幾天 3 題, 最後一天]
@@ -2990,7 +3001,7 @@ table.pm td.c-key { text-align: center }
       used.add(at);
       if (SUBJ[s].pack === "max3" && g.length === 3) n3++;
       const item = examItem(s, g, at, t0);
-      put("m-" + at.slice(0, 7), "exam-" + s + "-" + at, Object.assign({ moved: null, units: null, qs: null, url: null, pg: null }, item));   // 一科一天一筆，編號固定：重排幾次都只會覆蓋，不會多出一份
+      put("m-" + at.slice(0, 7), "exam-" + s + "-" + at, Object.assign({ moved: null, units: null, qs: null, url: null, pg: null, key: null }, item));   // 一科一天一筆，編號固定：重排幾次都只會覆蓋，不會多出一份
       if (at > last) last = at;
       i++;
     }
@@ -3080,7 +3091,7 @@ table.pm td.c-key { text-align: center }
     const W = wbData(); if (!W) return;
     const ks = Object.keys(W.dayMeta).sort(), last = ks[ks.length - 1];
     if (!last) return;
-    const toe2 = examDate(() => toeicExam(2), "2027-09-12"), nsW = SUBJ.cs.date();
+    const toe2 = "2027-09-12", nsW = examDate(nsysuExam, NSYSU_DEF);
     const iv = arr("exams").filter(e => isDate(e.date) && e.date > last && /甄試|面試/.test(e.name || "") && /中山|資管|碩/.test(e.name || "")).sort(byDate)[0];
     const ivD = iv ? iv.date : "";
     const docsP = {}, add = (d, id, v) => { const b = "m-" + d.slice(0, 7); (docsP[b] = docsP[b] || { items: {}, days: {} }).items[id] = Object.assign({ date: d, orig: d, tag: "讀", done: false, added: today() }, v); };
@@ -3148,7 +3159,7 @@ table.pm td.c-key { text-align: center }
         if (left.length) msg.push(examMsg(s, examLay(W, s, left, examStartOf(s), end, put, t0, tag), end));
         sig[s] = examSig(s); off[s] = examOff(s).map(r => r[0] + "~" + r[1]); examFitDone.add(s + "|" + sig[s]); subsDone.push(s + "|" + sig[s]);
         const ex = EXAM_OF[s] && EXAM_OF[s]();
-        info[s] = { exam: ex ? ex.name || EXAM_LABEL[s] : EXAM_LABEL[s], date: SUBJ[s].date(), end, est: !ex, start: examStartOf(s) };
+        info[s] = { exam: ex ? ex.name || EXAM_LABEL[s] : EXAM_LABEL[s], date: SUBJ[s].date(), end, est: !ex, start: examStartOf(s), wd: SUBJ[s].wd || null };
       });
       // 每個月的文件：套上這次的改動，再把已刪除的考古題事項拿掉，整份重寫
       let gone = 0; const writes = [];
@@ -3324,9 +3335,113 @@ table.pm td.c-key { text-align: center }
     wbWrite("meta", { tslMoveFix: t0, tslMoveFixN: n });
     if (n) toast("「Part 6＋單字」等 " + n + " 項挪回原本的日子（之前誤當成 TSL 跟著挪了）");
   }
+  // 一次性（ieltsSwitch，2026/12/8 改計畫）：雅思學術組 7 分是主線（5 分起），iPAS 初級同步（考前一個月才專注），中山資管只準備甄試，iPAS 中級改考 2028/4。
+  // (1) 明天起還沒做的：多益（TSL 以外）、中山筆試（計概、MIS 考古題、C 語言、筆試複習與應考）都拿掉；甄試、面試的留著
+  // (2) 提醒：多益報名、中山筆試報名、iPAS 中級 8 月場拿掉；甄試報名改成附雅思成績；加雅思兩次報名、iPAS 中級 4 月場報名
+  // (3) 考試：明天起的多益、中山筆試拿掉；iPAS 中級 2027/12 以前的改到 2028/4；加雅思第一次、第二次（接學習目標「雅思 7 分」，沒有就建一個，附步驟）、中山甄試面試（預估）
+  // (4) 甄試準備：7–9 月每週二、四一項書審資料，面試前三週一三五面試準備、二四計概／MIS 重點複習（選做），面試當天一筆
+  // (5) 每天的階段（ph）照新計畫改
+  const IV_DOCS = [
+    ["看簡章與去年的書審要求，列出要交的資料", "中山資管碩士班甄試簡章（約 8–9 月公布，先看去年的）：書審項目、配分、截止日"],
+    ["盤點修過的課、證照、作品", "空大修過的資管課、iPAS 初級、雅思成績、專題或作品；挑出跟資管相關的"],
+    ["整理專題／作品：做了什麼、用了什麼技術、成果", "每個作品一段：動機、做法、技術、成果、自己負責的部分"],
+    ["查中山資管的老師與研究領域", "挑 2–3 位研究方向有興趣的老師，讀書計畫和面試都用得到"],
+    ["自傳大綱", "成長與學習歷程、為什麼走資管、做過的事、未來方向"],
+    ["自傳初稿", "照大綱寫完，先不修"],
+    ["讀書計畫大綱", "碩一、碩二想修的課、研究方向、想找的老師、雙聯學位規劃"],
+    ["查雙聯學位：合作學校與申請條件", "中山資管（管理學院）的雙聯學位合作學校、語言門檻（雅思幾分）、申請時間，寫進讀書計畫"],
+    ["讀書計畫初稿", "照大綱寫完，先不修"],
+    ["作品集：選 2–3 個作品，每個一頁", "截圖、架構圖、一段說明；放進書審資料"],
+    ["自傳修改", "對照簡章的評分重點，刪掉跟資管無關的"],
+    ["讀書計畫修改", "研究方向跟老師的領域對得上；寫清楚雙聯學位的規劃"],
+    ["推薦信：確認推薦人、提供資料", "需要的話，給推薦人自傳、成績、作品簡介"],
+    ["找人看自傳和讀書計畫", "請老師、學長姐或朋友看，記下要改的地方"],
+    ["自傳第二版", ""], ["讀書計畫第二版", ""], ["作品集排版", "統一格式、加目錄"],
+    ["準備報名資料", "成績單、證照影本（iPAS）、雅思成績單、作品集 PDF"],
+    ["書審資料定稿、轉 PDF", "檔名、頁數照簡章規定"],
+  ];
+  function ieltsSwitch() {
+    const docs = S.wbDocs || {}, meta = docs.meta || {};
+    if (meta.ieltsSwitch || !canWrite || !db || !wbDb || !live || !wbFresh) return false;
+    const W = wbData(); if (!W) return false;
+    const t0 = today(), t1 = addDays(t0, 1), wp = {};
+    const putW = (b, id, v) => { (wp[b] = wp[b] || { items: {} }).items[id] = v; };
+    const addW = (d, id, v) => putW("m-" + d.slice(0, 7), id, Object.assign({ date: d, orig: d, done: false, added: t0 }, v));
+    const n = { toeic: 0, ns: 0, rem: 0, iv: 0 };
+    const OLD = ["toeic7", "toeic8", "toel", "tovb", "cs", "mis"], IVRE = /甄試|面試|推甄/;
+    // (1)
+    W.items.forEach(it => {
+      if (it.done || !(it.date >= t1)) return;
+      const t = String(it.title || "") + " " + String(it.detail || "");
+      if (it.src === "exam") { if (OLD.includes(subOf(it))) { putW(it.bucket, it.id, { deleted: true, replacedBy: "ielts" }); n[/^(cs|mis)$/.test(subOf(it)) ? "ns" : "toeic"]++; } return; }
+      if (it.track === "多益" && !isTsl(it)) { putW(it.bucket, it.id, { deleted: true, replacedBy: "ielts" }); n.toeic++; }
+      else if (it.track === "碩班" && !IVRE.test(t)) { putW(it.bucket, it.id, { deleted: true, replacedBy: "ielts" }); n.ns++; }
+    });
+    // (2)
+    const byId = {}; W.items.forEach(it => { byId[it.id] = it; });
+    ["rem-reg-1", "rem-reg-2", "rem-reg-3", "rem-reg-4", "rem-reg-7", "rem-reg-8"].forEach(id => { const it = byId[id]; if (it && !it.done) { putW(it.bucket, id, { deleted: true, replacedBy: "ielts" }); n.rem++; } });
+    if (byId["rem-reg-5"] && !byId["rem-reg-5"].done) putW(byId["rem-reg-5"].bucket, "rem-reg-5", { detail: "參考 116 學年度：10/1–10/14 報名、11 月上旬面試；附上雅思成績（第一次考試的成績單）。" });
+    [["2027-07-15", "rem-ielts-1", "報名雅思第一次（預估 9 月場）", "IDP 或英國文化協會的電腦考：場次多、約 3–5 天出成績；要趕在中山甄試報名（10 月初）前拿到成績單。"],
+     ["2027-11-15", "rem-ielts-2", "報名雅思第二次（預估 2028/1 月場）", "目標 7 分；成績兩年有效，涵蓋碩一申請雙聯學位。"],
+     ["2028-01-05", "rem-ipas2-1", "iPAS 中級（4 月場）報名（預估）", "參考 115 年第一次：報名到 3/10、考試 4/11。官方公告後以官網為準。"],
+     ["2028-03-10", "rem-ipas2-2", "iPAS 中級（4 月場）報名截止（預估）", "參考 115 年第一次：3/10 截止。"]].forEach(([d, id, title, detail]) => { if (d > t0 && !byId[id]) addW(d, id, { tag: "交", title, detail, important: true }); });
+    // (3)
+    const ex = arr("exams");
+    ex.filter(e => isDate(e.date) && e.date > t0 && (/多益|TOEIC/i.test(e.name || "") || (e.kind === "入學考" && /碩|研究所|中山|資管/.test(e.name || "") && !IVRE.test(e.name || "")))).forEach(e => del("exams", e.id));
+    ex.filter(e => isDate(e.date) && e.date > t0 && e.date < IPAS2_FROM && /iPAS.*中級|中級.*iPAS/i.test(e.name || "")).forEach(e => patch("exams", e.id, { date: IPAS2_DEF, note: "改考 2028 年 4 月那一次（日期估計，參考 115 年第一次 4/11），2027/12 開始準備。" + (e.note ? "\n原本的備註：" + e.note : "") }, true));
+    const studyMod = (cfg().mods.find(x => x.type === "studyPlan" && !x.hidden) || cfg().mods.find(x => x.type === "studyPlan") || {}).id || "";
+    let goal = arr("goals").find(x => /雅思|IELTS/i.test(x.name || ""));
+    if (!goal) {
+      const gid = uid("g");
+      put("goals", gid, { mod: studyMod, name: "雅思 7 分", kind: "exam", cat: "檢定", target: IELTS2_DEF, url: "", note: "學術組，目前 5 分；聽力、寫作比較弱。為了碩班雙聯學位，進碩班前先考到。", at: t0 });
+      goal = { id: gid, mod: studyMod };
+      [["用一回劍橋真題做完整模考，記下四項分數（起點）", "2026-12-31"], ["AWL 子表 1–10 背完", "2027-05-07"], ["報名雅思第一次", "2027-07-15"],
+       ["雅思第一次 6–6.5 分（放進甄試書審）", IELTS1_DEF], ["報名雅思第二次", "2027-11-15"], ["雅思第二次 7 分", IELTS2_DEF]]
+        .forEach(([t, due]) => put("tasks", uid("t"), { t, st: "todo", due, pri: 0, at: t0, goal: gid, mod: studyMod }));
+    }
+    if (!ieltsExam(1)) patch("exams", "e-ielts-1", { name: "雅思第一次（學術組）", kind: "檢定", date: IELTS1_DEF, end: "", place: "", score: "", url: "", goal: goal.id, mod: "exams", prep: [], prepMerged: [], note: "日期是預估，報名後改成實際日期（每日進度會跟著重排）。目標 6–6.5 分，成績放進中山甄試書審。" }, true);
+    if (!ieltsExam(2)) patch("exams", "e-ielts-2", { name: "雅思第二次（學術組）", kind: "檢定", date: IELTS2_DEF, end: "", place: "", score: "", url: "", goal: goal.id, mod: "exams", prep: [], prepMerged: [], note: "日期是預估。目標 7 分；成績兩年有效，涵蓋碩一申請雙聯學位。" }, true);
+    if (!ipas2Exam()) patch("exams", "e-ipas2-2028", { name: "iPAS 資安中級", kind: "檢定", date: IPAS2_DEF, end: "", place: "", score: "", url: "", goal: "", mod: "exams", prep: [], prepMerged: [], note: "預估（參考 115 年第一次 4/11），2027/12 開始準備；沒考過或太趕改考 2028/8。" }, true);
+    let iv = ex.find(e => isDate(e.date) && e.date > t0 && IVRE.test(e.name || "") && /中山|資管|碩/.test(e.name || ""));
+    if (!iv) {
+      const g2 = arr("goals").find(x => /中山|資管|碩/.test(x.name || ""));
+      patch("exams", "e-nsysu-iv", { name: "中山資管碩士班甄試面試（預估）", kind: "面試", date: IV_DEF, end: "", place: "", score: "", url: "", goal: g2 ? g2.id : "", mod: "exams", prep: [], prepMerged: [], note: "參考 116 學年度：10/1–10/14 報名、11 月上旬面試。簡章公布後改成實際日期。" }, true);
+      iv = { date: IV_DEF };
+    }
+    // (4)
+    const ok = d => !restDay(W, d) && !inRanges(d, examWeeks());
+    const has = (d, re) => W.items.some(it => it.date === d && re.test(String(it.title || "")));
+    let k = 0;
+    for (let d = "2027-07-01"; d <= "2027-09-30"; d = addDays(d, 1)) {
+      if (d <= t0 || !ok(d) || (dow(d) !== 2 && dow(d) !== 4)) continue;
+      const x = IV_DOCS[k] || ["書審資料修改", "自傳、讀書計畫、作品集挑一份改"]; k++;
+      addW(d, "iv-doc-" + d, { tag: "讀", track: "碩班", title: "甄試書審：" + x[0], detail: x[1] }); n.iv++;
+    }
+    for (let d = addDays(iv.date, -21); d < iv.date; d = addDays(d, 1)) {
+      if (d <= t0 || !ok(d) || has(d, /甄試面試準備/)) continue;
+      const wd = dow(d);
+      if (wd === 1 || wd === 3 || wd === 5) addW(d, "iv-prep-" + d, { tag: "讀", track: "碩班", title: "甄試面試準備", detail: "自我介紹（1 分鐘、3 分鐘版，中英文）、讀書計畫口述、為什麼選中山資管、雙聯學位規劃、作品說明；找人模擬問答" });
+      else addW(d, "iv-cs-" + d, { tag: "讀", track: "碩班", title: "計概／MIS 重點複習（選做）", detail: "面試可能問的專業題：作業系統、資料庫、網路、資管概念；考古題網站依章節挑重點看" });
+      n.iv++;
+    }
+    if (iv.date > t0 && !has(iv.date, /★.*甄試/)) addW(iv.date, "iv-exam", { tag: "讀", track: "碩班", title: "★中山資管甄試面試" });
+    // (5)
+    const ip = examDate(ipasExam, IPAS_DEF), e1 = ielts1(), e2 = ielts2(), days = {};
+    Object.keys(W.dayMeta).forEach(d => {
+      if (d <= t0 || !W.dayMeta[d] || !W.dayMeta[d].ph) return;
+      const ph = d < monthBefore(ip) ? "雅思打底＋iPAS 初級" : d <= ip ? "iPAS 初級衝刺" : d <= e1 ? "雅思第一次" : d <= iv.date ? "甄試" : d <= e2 ? "雅思第二次" : d <= IPAS2_DEF ? "iPAS 中級" : "入學準備";
+      (days["m-" + d.slice(0, 7)] = days["m-" + d.slice(0, 7)] || {})[d] = { ph };
+    });
+    Object.keys(days).forEach(b => { (wp[b] = wp[b] || { items: {} }).days = days[b]; });
+    Object.keys(wp).forEach(b => { if ((S.wbDocs || {})[b]) wbWrite(b, wp[b]); else wbSetDoc(b, wp[b]); });
+    wbWrite("meta", { ieltsSwitch: t0, ieltsSwitchN: n });
+    toast("讀書計畫改成雅思為主：拿掉多益 " + n.toeic + " 項、中山筆試 " + n.ns + " 項" + (n.rem ? "、提醒 " + n.rem + " 筆" : "") + "，加上雅思兩次考試、甄試準備 " + n.iv + " 項；接著重排每日進度");
+    return true;
+  }
   async function examPlan() {
     tslTwoRounds(); tslMove(); tslMoveFix(); dropVocabApp(); dropAppVocabItems(); addRegReminders(); addNouReminders(); addNou115b();
-    addNsysuExam(); planDedupe(); planExtend(); weekendFix();
+    planDedupe(); planExtend(); weekendFix();
+    if (ieltsSwitch()) return;   // 剛改完計畫：等工作台存好、下一次讀到再重排（免得重排時整份重寫月份文件蓋掉剛刪的）
     if ((S.wbDocs && S.wbDocs.meta || {}).examPlan) { examPlanFix(); examPlanFit(); return; }
     const docs = S.wbDocs || {};
     if (examPlanBusy || !canWrite || !wbDb || !live || (docs.meta || {}).examPlan || !Object.keys(docs).some(id => id.startsWith("m-"))) return;

@@ -1,5 +1,6 @@
 # -*- coding: utf-8 -*-
-"""考古題每日進度（中山計概、MIS，iPAS 初級管理、技術，多益 Vol.7、Vol.8）：從中山資管考古題（apps/nsysu/index.html）排出計概、MIS 的題目順序，
+"""每日進度的題目順序（iPAS 初級管理、技術，iPAS 中級規劃、防護，雅思劍橋真題的聽力、閱讀、寫作）。以前也排中山計概、MIS（從 apps/nsysu/index.html），
+現在中山只準備甄試，計概、MIS 不再排；多益也拿掉了。以下是原本中山的說明：
 寫進工作台（apps/workbench/index.html 的 EXAM_PLAN）。工作台第一次打開時會把計概(一)、MIS 課本、
 補充和它們的看題／做題換成「一天 1–2 題」的考古題（見 examPlan()）。
 順序：依章節（照考古題網站「依章節」的順序），同一章裡新的年度在前、同一年照原卷題號；同一天不跨章節。選擇題一天 2 題，問答／填充／申論一天 1 題。
@@ -110,137 +111,48 @@ def book(s):
     return out
 
 
-# 多益官方全真試題 Vol.7、Vol.8（各 2 回）：一天一個 Part，每一回的 Part 都做完後，在下一個週六計時做一次整回
-PARTS = [("Part 1", "聽力・照片描述 6 題"), ("Part 2", "聽力・應答問題 25 題"), ("Part 3", "聽力・簡短對話 39 題"), ("Part 4", "聽力・簡短獨白 30 題"),
-         ("Part 5", "閱讀・句子填空 30 題"), ("Part 6", "閱讀・段落填空 16 題"), ("Part 7", "閱讀・單篇／多篇閱讀 54 題")]
+# 雅思（學術組）：劍橋雅思十本（第 1–10 本，先用相對編號；知道實際是第幾本後改 BOOK_NAME，key 不變、做過的不會重排）。
+# 舊的 7 本拆開練，新的 3 本（第 8–10 本）留著整回模考：第一次考前 6 回、第二次考前 6 回（接在聽力那條線的最後，隔天檢討）。
+# 份量照每條線可以排的天數分（聽力每個平日、寫作一三五、閱讀二四）：
+#   第一次：聽力第 1–7 本（一天一個 Section）＋第 1–2 本第二輪（聽寫）、閱讀第 1–4 本＋第 5 本 Test 1–2（一天一篇）、寫作第 1–7 本（一天一題）
+#   第二次：聽力第 3–6 本第二輪（聽寫）、閱讀第 5 本 Test 3–4＋第 6–7 本、寫作第 1–7 本的 Task 2 重寫一輪（寫作題目書的目錄拿到後再加進來）
+# 每一筆 [標籤, "", 說明, 類別, 固定 key]；模考 [標籤, "", 說明, "mock", key]，隔天檢討 [標籤, "", 說明, "rev", key]
+BOOK_NAME = lambda b: "劍橋第%d本" % b
+LISTEN = {1: [(1, b) for b in range(1, 8)] + [(2, 1), (2, 2)], 2: [(2, 3), (2, 4), (2, 5), (2, 6)]}   # (第幾輪, 第幾本)
+READ = {1: [(b, t) for b in range(1, 5) for t in range(1, 5)] + [(5, 1), (5, 2)], 2: [(5, 3), (5, 4)] + [(b, t) for b in (6, 7) for t in range(1, 5)]}   # (第幾本, Test)
+WRITE_BOOKS = [1, 2, 3, 4, 5, 6, 7]
+MOCKS = {1: [(8, 1), (8, 2), (8, 3), (8, 4), (9, 1), (9, 2)], 2: [(9, 3), (9, 4), (10, 1), (10, 2), (10, 3), (10, 4)]}
+SECTION = {1: "生活對話（表格、筆記填空）", 2: "生活獨白（導覽、地圖）", 3: "學術討論（選擇、配對）", 4: "學術講座（筆記填空）"}
 
 
-def toeic(v):
+def ielts_listen(k):
     out = []
-    for t in (1, 2):
-        for pt, d in PARTS:
-            out.append([["Vol.%d Test %d %s" % (v, t, pt), "", d, "T%d" % t]])
-        out.append([["Vol.%d Test %d 整回" % (v, t), "", "模擬考 200 題・計時 2 小時，做完再對答案", "full"]])   # 這一回的 Part 做完後的週六
+    for rd, b in LISTEN[k]:
+        for t in range(1, 5):
+            for sc in range(1, 5):
+                if rd == 1:
+                    out.append([["%s Test %d Section %d" % (BOOK_NAME(b), t, sc), "", "%s・10 題，做完對答案，聽錯的句子精聽（聽寫），錯的字記進錯字本" % SECTION[sc], "L", "iel-b%d-t%d-s%d" % (b, t, sc)]])
+                else:
+                    out.append([["%s Test %d Section %d（第二輪）" % (BOOK_NAME(b), t, sc), "", "%s・不看題目先整段聽寫，再對原文找出聽不到的地方（連音、同義替換），跟讀一次" % SECTION[sc], "L2", "iel2-b%d-t%d-s%d" % (b, t, sc)]])
+    for b, t in MOCKS[k]:
+        out.append([["%s Test %d 整回" % (BOOK_NAME(b), t), "", "聽力 30 分、閱讀 60 分、寫作 60 分，照正式考試計時；做完對答案、換算分數", "mock", "iel-mock-b%d-t%d" % (b, t)]])
+        out.append([["檢討 %s Test %d" % (BOOK_NAME(b), t), "", "聽力、閱讀的錯題找原因（同義替換、拼字、漏聽），寫作對照範文或 AI 批改再改寫一次", "rev", "iel-rev-b%d-t%d" % (b, t)]])
     return out
 
 
-# 多益聽力（testtoeic.com）：Part 1→2→3→4 輪流，每個 Part 18 份（Practice Test 01–10、Simulation 2026 Test 3–10），一天一份，只排平日。
-# 每一筆 [標籤, "", 說明, "L", "", 網址]；平台排成工作台事項，點「開啟 ↗」到那一份
-LISTEN = [
-    "toeic-practice-test-01-TOETA36OM",
-    "toeic-practice-test-01-TOE5MM0NR",
-    "toeic-practice-test-01-TOEPD6B7L",
-    "toeic-practice-test-01-TOEEV059J",
-    "toeic-practice-test-02-TOE8F3T4T",
-    "toeic-practice-test-02-TOEV5SLAC",
-    "toeic-practice-test-02-TOES59IO6",
-    "toeic-practice-test-02-TOE0P4KQM",
-    "toeic-practice-test-03-TOEOY07SH",
-    "toeic-practice-test-03-TOEH4QER0",
-    "toeic-practice-test-03-TOEMYA6UH",
-    "toeic-practice-test-03-TOEPPIELM",
-    "toeic-practice-test-04-TOER9L6Q5",
-    "toeic-practice-test-04-TOEHSHPGM",
-    "toeic-practice-test-04-TOE67B97K",
-    "toeic-practice-test-04-TOEBT1LI8",
-    "toeic-practice-test-05-TOE01Y1V2",
-    "toeic-practice-test-05-TOESGA1YV",
-    "toeic-practice-test-05-TOELGPAZS",
-    "toeic-practice-test-05-TOEQNK4P4",
-    "toeic-practice-test-06-TOEGMCRRL",
-    "toeic-practice-test-06-TOEECJ0O4",
-    "toeic-practice-test-06-TOE24UJHE",
-    "toeic-practice-test-06-TOEROQO1I",
-    "toeic-practice-test-07-TOE4YQEHE",
-    "toeic-practice-test-07-TOEJM6QSP",
-    "toeic-practice-test-07-TOEZMEH6J",
-    "toeic-practice-test-07-TOEE5ECBT",
-    "toeic-practice-test-08-TOESC3HOZ",
-    "toeic-practice-test-08-TOE8EGI7Y",
-    "toeic-practice-test-08-TOEHJVV67",
-    "toeic-practice-test-08-TOETZCCR7",
-    "toeic-practice-test-09-TOEPMO79U",
-    "toeic-practice-test-09-TOESE1RMP",
-    "toeic-practice-test-09-TOEQ8F735",
-    "toeic-practice-test-09-TOEXEZR43",
-    "toeic-practice-test-10-TOE5AUJS7",
-    "toeic-practice-test-10-TOEWFVWW9",
-    "toeic-practice-test-10-TOEHPP7AQ",
-    "toeic-practice-test-10-TOE0O0QLM",
-    "test-3-simulation-set-2026-DAULM9VEH",
-    "test-3-simulation-set-2026-DAUTSBIWZ",
-    "test-3-simulation-set-2026-DAUDXZDTI",
-    "test-3-simulation-set-2026-DAUFZOF8N",
-    "test-4-simulation-set-2026-DAU3BQSBK",
-    "test-4-simulation-set-2026-DAUS7EIZT",
-    "test-4-simulation-set-2026-DAUHS1VPI",
-    "test-4-simulation-set-2026-DAUERNDK5",
-    "test-5-simulation-set-2026-DAU673OCY",
-    "test-5-simulation-set-2026-DAUHIY79J",
-    "test-5-simulation-set-2026-DAUOTQ1P4",
-    "test-5-simulation-set-2026-DAUCX1NP1",
-    "test-6-simulation-set-2026-DAUILN2EQ",
-    "test-6-simulation-set-2026-DAUCBMYMG",
-    "test-6-simulation-set-2026-DAUOV8WP6",
-    "test-6-simulation-set-2026-DAU9973OD",
-    "test-7-simulation-set-2026-DAUIO4O9E",
-    "test-7-simulation-set-2026-DAUXEWJE5",
-    "test-7-simulation-set-2026-DAU5NCYQ3",
-    "test-7-simulation-set-2026-DAU42L1VR",
-    "test-8-simulation-set-2026-DAUPVKSUJ",
-    "test-8-simulation-set-2026-DAU49GJJI",
-    "test-8-simulation-set-2026-DAUEU61AX",
-    "test-8-simulation-set-2026-DAUI6U243",
-    "test-9-simulation-set-2026-DAUEUEJFJ",
-    "test-9-simulation-set-2026-DAUA4ZF6A",
-    "test-9-simulation-set-2026-DAU9C7NZJ",
-    "test-9-simulation-set-2026-DAU2OEHG3",
-    "test-10-simulation-set-2026-DAU0PC6Y9",
-    "test-10-simulation-set-2026-DAU2TVZCD",
-    "test-10-simulation-set-2026-DAUHXFTUF",
-    "test-10-simulation-set-2026-DAUUVMUKG",
-]
-LISTEN_PART = [("照片描述", 6), ("應答問題", 25), ("簡短對話", 39), ("簡短獨白", 30)]
+def ielts_read(k):
+    return [[["%s Test %d Passage %d" % (BOOK_NAME(b), t, ps), "", "限時 20 分鐘・對完答案，把題目和原文的同義替換畫出來，生字記下來", "R", "ier-b%d-t%d-p%d" % (b, t, ps)]]
+            for b, t in READ[k] for ps in range(1, 4)]
 
 
-def listen():
-    out = []
-    for i, s in enumerate(LISTEN):
-        pt = i % 4
-        m = re.match(r"toeic-practice-test-(\d+)", s)
-        lb = "Practice Test %d" % int(m.group(1)) if m else "Simulation 2026 Test " + re.match(r"test-(\d+)-", s).group(1)
-        nm, q = LISTEN_PART[pt]
-        out.append([["Part %d %s・%s" % (pt + 1, nm, lb), "", "%d 題，做完看解析、把聽錯的句子再聽一次" % q, "L", "", "https://testtoeic.com/test/toeic/part-%d-%s.html" % (pt + 1, s)]])
-    return out
+def ielts_write(k):
+    task = {1: "Task 1・20 分鐘、150 字以上（圖表描述）", 2: "Task 2・40 分鐘、250 字以上（議論文）"}
+    if k == 1:
+        return [[["%s Test %d Task %d" % (BOOK_NAME(b), t, w), "", task[w] + "；寫完對照範文或請 AI 批改，改寫一次", "W", "iew-b%d-t%d-w%d" % (b, t, w)]]
+                for b in WRITE_BOOKS for t in range(1, 5) for w in (1, 2)]
+    return [[["%s Test %d Task 2（重寫）" % (BOOK_NAME(b), t), "", task[2] + "；不看上次寫的，用學到的句型和 AWL 重寫，寫完跟上次比", "W2", "iew2-b%d-t%d-w2" % (b, t)]]
+            for b in WRITE_BOOKS for t in range(1, 5)]
 
-
-# 新制多益單字大全（國際學村，Hackers TOEIC Vocabulary）：p.22–559 平均分到 TSL 兩輪做完之後、多益第一場考前兩週之間的平日（平台照天數裝，一天幾頁，同一天不跨 DAY）。
-# 目錄：(起始頁, 單元, 主題)；實戰 Test 各自一天。每一頁一筆 [標籤, key, 說明, 單元代號, 單元名稱]
-VOCAB_PAGES = (22, 559)
-VOCAB_TOC = [
-    (22, "DAY 01 擺脫失業", "雇用"), (40, "DAY 02 服裝規定", "規則、法律"), (58, "DAY 03 工作達人", "一般工作（1）"),
-    (76, "DAY 04 工作祕訣", "一般工作（2）"), (94, "DAY 05 祕密武器", "一般工作（3）"), (112, "DAY 06 假日休息", "休閒、社交"),
-    (130, "DAY 07 銷售策略", "行銷（1）"), (150, "DAY 08 國際行銷", "行銷（2）"), (168, "DAY 09 挽救經濟", "經濟"),
-    (184, "DAY 10 購物高手", "購物"), (202, "實戰 Test 1", "DAY 01–10"),
-    (204, "DAY 11 新產品上市", "產品開發"), (222, "DAY 12 工廠自動化", "生產"), (240, "DAY 13 顧客至上", "顧客服務"),
-    (258, "DAY 14 出差的目的", "旅遊、機場"), (276, "DAY 15 談判的鬼才", "契約"), (294, "DAY 16 貿易協定", "商業"),
-    (312, "DAY 17 限時配送", "貿易、貨運"), (330, "DAY 18 特別料理", "住宿、餐廳"), (346, "DAY 19 獎金呢？", "收益"),
-    (364, "DAY 20 節省經費", "會計"), (382, "實戰 Test 2", "DAY 11–20"),
-    (384, "DAY 21 辦公室氣氛", "公司動向"), (402, "DAY 22 緊急會議", "會議"), (422, "DAY 23 將心比心", "員工福利"),
-    (440, "DAY 24 升遷第一天", "人事異動"), (456, "DAY 25 開車", "交通"), (474, "DAY 26 存款與盡孝", "銀行"),
-    (492, "DAY 27 友情與投資", "投資"), (508, "DAY 28 古典風味？", "建築、住宅"), (524, "DAY 29 天氣預報", "環境"),
-    (542, "DAY 30 重大疾病", "健康"), (558, "實戰 Test 3", "DAY 21–30"),
-]
-
-
-def vocab_book():
-    out = []
-    for n in range(VOCAB_PAGES[0], VOCAB_PAGES[1] + 1):
-        i = max(k for k, x in enumerate(VOCAB_TOC) if x[0] <= n)
-        _, unit, topic = VOCAB_TOC[i]
-        desc = (topic + " 的小測驗，做完對答案（正確答案和解析在 p.562 起）") if unit.startswith("實戰") else (topic + "｜背這幾頁的單字、聽音檔跟讀，不熟的標起來")
-        out.append([["p.%d" % n, "vb-p%d" % n, desc, "vb%02d" % i, unit]])
-    return out
 
 # 模擬考：MOCK_FROM 學年度起每一年一份整卷（舊的年度在前，最新的一份最接近考試），接在計概、MIS 各自那條線的章節進度後面，
 # 每份後面接一天檢討。整卷那一筆 [標籤, "ycs115", 說明, "mock"]，點了打開整份；檢討那一筆 [標題, "", 說明, "rev", 認得做過沒的 key]。
@@ -254,7 +166,9 @@ def mock(s):
     return out
 
 
-plan = {"cs": groups("cs") + mock("cs"), "mis": groups("mis") + mock("mis"), "ipm": book("I11"), "ipt": book("I12"), "ipr": ipas("I21"), "ipd": ipas("I22"), "toeic7": [], "toeic8": toeic(8), "toel": listen(), "tovb": vocab_book()}   # Vol.7 給多益第一場：工作台原本的多益線已經排了整回模考、檢討、重寫，這條線只排 Vol.8（第二場）
+# 中山資管筆試不準備了（只準備甄試）：計概、MIS 不再排進每日進度（groups()、mock() 留著，之後要再排加回 plan 就好）
+plan = {"ipm": book("I11"), "ipt": book("I12"), "ipr": ipas("I21"), "ipd": ipas("I22"),
+        "iel1": ielts_listen(1), "iel2": ielts_listen(2), "ier1": ielts_read(1), "ier2": ielts_read(2), "iew1": ielts_write(1), "iew2": ielts_write(2)}
 js = "const EXAM_PLAN = " + json.dumps(plan, ensure_ascii=False, separators=(",", ":")) + ";"
 path = os.path.join(ROOT, "apps/workbench/index.html")
 html = open(path, encoding="utf-8").read()
@@ -271,7 +185,8 @@ ih2, n2 = re.subn(r"  // EXAM_REV:BEGIN\n.*?\n  // EXAM_REV:END", lambda m: "  /
 if not n2:
     raise SystemExit("平台裡找不到 EXAM_REV 標記")
 open(ipath, "w", encoding="utf-8").write(ih2)
-print("模擬考 %d 份（含在計概、MIS 那兩條線的最後）" % sum(1 for k in ("cs", "mis") for g in plan[k] if g[0][3] == "mock"))
-print("計概 %d 天、MIS %d 天、中級規劃 %d 題、中級防護 %d 題、多益 Vol.7 %d 天、Vol.8 %d 天" % tuple(len(plan[k]) for k in ("cs", "mis", "ipr", "ipd", "toeic7", "toeic8")))
+print("中級規劃 %d 題、中級防護 %d 題" % (len(plan["ipr"]), len(plan["ipd"])))
+for k in (1, 2):
+    print("雅思第%s次：聽力 %d 天（含模考與檢討）、閱讀 %d 篇、寫作 %d 題" % ("一" if k == 1 else "二", len(plan["iel%d" % k]), len(plan["ier%d" % k]), len(plan["iew%d" % k])))
 for k in ("ipm", "ipt"):
     print("iPAS %s：%d 小節、%d 頁、%d 題" % ("管理" if k == "ipm" else "技術", len(plan[k]), sum(x["n"] for x in plan[k]), sum(len(x["q"]) for x in plan[k])))
