@@ -44,7 +44,7 @@ def load():
     return {"id": "awl", "name": "AWL 學術單字 570", "size": 60,
             "source": "Academic Word List（第 1–10 組＝子表 1–10）",
             "credit": "單字：Coxhead, A. (2000). A New Academic Word List. TESOL Quarterly, 34(2)（Victoria University of Wellington）。"
-                      "570 個字首對照過官方字表；分組（子表）依記憶整理，中文、詞性、解釋與字族為自行補充。",
+                      "字首、子表與字族依官方字表；中文、詞性與解釋為自行補充。",
             "ids": ids, "words": words}
 
 
