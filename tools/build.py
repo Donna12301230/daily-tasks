@@ -195,7 +195,8 @@ def build(app):
                 if app == "vocab":
                     import vocab_awl     # AWL 學術單字（tools/vocab_awl.txt）
                     html = vocab_awl.apply(html)
-            open(p, "w", encoding="utf-8", newline="\n").write(inject(html, app, depth))
+            import csp           # 資安：每頁加上 Content-Security-Policy（tools/csp.py）
+            open(p, "w", encoding="utf-8", newline="\n").write(csp.apply(inject(html, app, depth)))
             n += 1
     size = sum(os.path.getsize(os.path.join(dp, f)) for dp, _, fs in os.walk(dst) for f in fs)
     print(f"{app}: {n} 個頁面，{size / 1048576:.1f} MB")
