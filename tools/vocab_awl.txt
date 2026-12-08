@@ -1,0 +1,584 @@
+# Academic Word List（Coxhead, 2000）570 個字首，依子表 1–10（子表 1 最常用）
+# 格式：編號 | 單字 | 詞性 | 中文 | 英文解釋 | 字族
+# 編號固定不改（作答紀錄靠編號）；改內容直接改這裡，再執行 python tools/vocab_awl.py
+# 570 個字對照過官方字表（字母序，美式拼法）；分到哪一個子表是依記憶整理，還沒對照官方子表
+# 子表 1
+1 | analyze | v. | 分析 | to examine something in detail | analysis, analyst, analytical（英式 analyse）
+2 | approach | n./v. | 方法；接近 | a way of dealing with something | approachable, approached
+3 | area | n. | 領域；地區 | a subject or field of activity | areas
+4 | assess | v. | 評估 | to judge the value or quality of something | assessment, assessable, reassess
+5 | assume | v. | 假定；承擔 | to accept something as true without proof | assumption, assumed
+6 | authority | n. | 權威；當局 | the power to control; an official body | authoritative, authorities
+7 | available | adj. | 可得到的 | able to be used or obtained | availability, unavailable
+8 | benefit | n./v. | 好處；受益 | an advantage gained from something | beneficial, beneficiary
+9 | concept | n. | 概念 | an abstract idea | conception, conceptual, conceptualize
+10 | consist | v. | 由…組成 | to be made up of | consistent, consistency, inconsistent
+11 | constitute | v. | 構成 | to form or make up something | constitution, constitutional, constituent
+12 | context | n. | 背景；上下文 | the situation in which something happens | contextual, contextualize
+13 | contract | n./v. | 合約；收縮 | a legal agreement | contractor, contractual
+14 | create | v. | 創造 | to make something new | creation, creative, creativity, creator
+15 | data | n. | 資料；數據 | facts or figures collected for analysis | datum
+16 | define | v. | 定義 | to state the exact meaning of | definition, definable, redefine
+17 | derive | v. | 源自；取得 | to get something from a source | derivation, derivative, derived
+18 | distribute | v. | 分配；分布 | to give or spread out | distribution, distributor, redistribute
+19 | economy | n. | 經濟 | the system of money, trade and industry | economic, economical, economics, economist
+20 | environment | n. | 環境 | the surroundings or natural world | environmental, environmentalist
+21 | establish | v. | 建立；確立 | to set up or prove | establishment, established
+22 | estimate | v./n. | 估計 | to roughly calculate | estimation, overestimate, underestimate
+23 | evident | adj. | 明顯的 | clearly seen or understood | evidence, evidently
+24 | export | v./n. | 出口 | to sell goods to another country | exporter, exported
+25 | factor | n. | 因素 | something that influences a result | factored, factors
+26 | finance | n./v. | 財務；資助 | the management of money | financial, financially, financier
+27 | formula | n. | 公式；方案 | a rule or method expressed in symbols | formulae, formulate, formulation
+28 | function | n./v. | 功能；運作 | the purpose of something | functional, functionally
+29 | identify | v. | 辨認；找出 | to recognize or establish who or what | identification, identity, identifiable
+30 | income | n. | 收入 | money received from work or investments | incomes
+31 | indicate | v. | 指出；表明 | to show or point out | indication, indicator, indicative
+32 | individual | n./adj. | 個人；個別的 | a single person or thing | individually, individualism, individuality
+33 | interpret | v. | 詮釋；口譯 | to explain the meaning of | interpretation, interpreter, misinterpret
+34 | involve | v. | 涉及；包含 | to include as a necessary part | involvement, involved
+35 | issue | n./v. | 議題；發布 | an important topic or problem | issued, issues
+36 | labor | n. | 勞動；勞工 | work, especially physical work | laborer, labored（英式 labour）
+37 | legal | adj. | 法律的；合法的 | relating to or allowed by law | legality, legally, illegal
+38 | legislate | v. | 立法 | to make laws | legislation, legislative, legislator, legislature
+39 | major | adj. | 主要的；重大的 | important, serious or large | majority
+40 | method | n. | 方法 | a particular way of doing something | methodical, methodology
+41 | occur | v. | 發生 | to happen | occurrence, occurred, reoccur
+42 | percent | n. | 百分比 | one part in every hundred | percentage
+43 | period | n. | 時期 | a length of time | periodic, periodical
+44 | policy | n. | 政策 | a plan of action by a government or organization | policies
+45 | principle | n. | 原則；原理 | a basic truth or rule | principled, unprincipled
+46 | proceed | v. | 進行；繼續 | to continue or go forward | procedure, procedural, process, proceedings
+47 | process | n./v. | 過程；處理 | a series of actions to achieve a result | processed, processing
+48 | require | v. | 需要；要求 | to need or demand | requirement, required
+49 | research | n./v. | 研究 | careful study to discover new facts | researcher, researched
+50 | respond | v. | 回應 | to reply or react | response, respondent, responsive
+51 | role | n. | 角色；作用 | the function of someone or something | roles
+52 | section | n. | 部分；段落 | one of the parts of something | sectioned, sectioning
+53 | sector | n. | 部門；產業 | a part of an economy or society | sectors
+54 | significant | adj. | 重要的；顯著的 | large or important enough to be noticed | significance, significantly, insignificant
+55 | similar | adj. | 相似的 | almost the same | similarity, similarly, dissimilar
+56 | source | n. | 來源 | where something comes from | sourced, sources
+57 | specific | adj. | 特定的；具體的 | clearly defined or particular | specifically, specification, specify
+58 | structure | n./v. | 結構 | the way parts are arranged | structural, restructure, unstructured
+59 | theory | n. | 理論 | a set of ideas that explain something | theoretical, theorist, theorize
+60 | vary | v. | 變化；不同 | to be different or change | variable, variation, variety, various, invariably
+# 子表 2
+61 | achieve | v. | 達成 | to succeed in doing something | achievement, achievable
+62 | acquire | v. | 獲得；習得 | to get or gain something | acquisition, acquired
+63 | administrate | v. | 管理；執行 | to manage or organize | administration, administrative, administrator
+64 | affect | v. | 影響 | to have an influence on | affected, unaffected
+65 | appropriate | adj. | 適當的 | suitable for a situation | appropriately, inappropriate
+66 | aspect | n. | 方面 | one part or feature of something | aspects
+67 | assist | v. | 協助 | to help | assistance, assistant
+68 | category | n. | 類別 | a group of similar things | categorize, categorization
+69 | chapter | n. | 章；時期 | a section of a book | chapters
+70 | commission | n./v. | 委員會；委託 | an official group or a formal request for work | commissioner, commissioned
+71 | community | n. | 社區；群體 | people living in one place or sharing interests | communities
+72 | complex | adj. | 複雜的 | having many connected parts | complexity
+73 | compute | v. | 計算 | to calculate | computation, computer, computational
+74 | conclude | v. | 下結論；結束 | to decide after thinking; to end | conclusion, conclusive, inconclusive
+75 | conduct | v./n. | 進行；行為 | to organize and carry out | conducted, misconduct
+76 | consequent | adj. | 隨之發生的 | following as a result | consequence, consequently
+77 | construct | v. | 建造；建構 | to build or form | construction, constructive, reconstruct
+78 | consume | v. | 消耗；消費 | to use up or buy | consumer, consumption
+79 | credit | n./v. | 信用；學分；功勞 | praise or approval; money lent | credited, credits
+80 | culture | n. | 文化 | the customs and beliefs of a group | cultural, culturally
+81 | design | n./v. | 設計 | a plan or drawing; to plan | designer, designed
+82 | distinct | adj. | 明顯不同的 | clearly separate or different | distinction, distinctive, distinctly
+83 | element | n. | 要素；元素 | a basic part of something | elements
+84 | equate | v. | 視為相等 | to consider one thing the same as another | equation, equations
+85 | evaluate | v. | 評估 | to judge the value of | evaluation, evaluative, reevaluate
+86 | feature | n./v. | 特色；以…為特色 | an important part or quality | featured, features
+87 | final | adj. | 最後的 | coming at the end | finally, finalize, finality
+88 | focus | n./v. | 焦點；專注 | the main center of attention | focused, refocus
+89 | impact | n./v. | 衝擊；影響 | a strong effect | impacted, impacts
+90 | injure | v. | 傷害 | to hurt | injury, injured
+91 | institute | n./v. | 機構；設立 | an organization; to start something | institution, institutional
+92 | invest | v. | 投資 | to put money or effort into something | investment, investor
+93 | item | n. | 項目 | a single thing in a list | itemize
+94 | journal | n. | 期刊；日誌 | a serious magazine or a diary | journals
+95 | maintain | v. | 維持；主張 | to keep in good condition; to claim | maintenance
+96 | normal | adj. | 正常的 | usual or ordinary | normally, normality, abnormal
+97 | obtain | v. | 獲得 | to get | obtainable, unobtainable
+98 | participate | v. | 參與 | to take part | participant, participation, participatory
+99 | perceive | v. | 察覺；認為 | to notice or understand | perception, perceptive, perceived
+100 | positive | adj. | 正面的；確定的 | good or hopeful; certain | positively
+101 | potential | adj./n. | 潛在的；潛力 | possible in the future | potentially
+102 | previous | adj. | 先前的 | existing before | previously
+103 | primary | adj. | 主要的；初級的 | most important; first | primarily
+104 | purchase | n./v. | 購買 | to buy | purchaser, purchased
+105 | range | n./v. | 範圍；分布 | a set of different things of the same type | ranged, ranges
+106 | region | n. | 區域 | an area of a country or the world | regional, regionally
+107 | regulate | v. | 規範；調節 | to control with rules | regulation, regulator, regulatory, deregulate
+108 | relevant | adj. | 相關的 | connected with the subject | relevance, irrelevant
+109 | reside | v. | 居住 | to live in a place | resident, residence, residential
+110 | resource | n. | 資源 | a supply of something useful | resourceful, resources
+111 | restrict | v. | 限制 | to limit | restriction, restrictive, unrestricted
+112 | secure | adj./v. | 安全的；取得 | safe; to get something | security, securely, insecure
+113 | seek | v. | 尋求 | to try to find or get | seeking, sought
+114 | select | v. | 選擇 | to choose | selection, selective, selectively
+115 | site | n. | 地點；網站 | a place where something is | sites
+116 | strategy | n. | 策略 | a plan to achieve a goal | strategic, strategically, strategist
+117 | survey | n./v. | 調查 | a set of questions asked to many people | surveyed, surveys
+118 | text | n. | 文本 | written words | textual, texts
+119 | tradition | n. | 傳統 | a custom passed down over time | traditional, traditionally
+120 | transfer | v./n. | 轉移；轉讓 | to move from one place to another | transferable, transference
+# 子表 3
+121 | alternative | n./adj. | 替代方案；替代的 | another possible choice | alternatively
+122 | circumstance | n. | 情況 | a fact or condition affecting a situation | circumstances
+123 | comment | n./v. | 評論 | an opinion that you say or write | commentary, commentator
+124 | compensate | v. | 補償 | to pay for loss or damage | compensation, compensatory
+125 | component | n. | 組成部分 | one part of a larger whole | components
+126 | consent | n./v. | 同意 | permission or agreement | consensus, consented
+127 | considerable | adj. | 相當大的 | large in size or amount | considerably
+128 | constant | adj. | 持續的；不變的 | happening all the time; not changing | constantly, constancy
+129 | constrain | v. | 限制；約束 | to limit or restrict | constraint, constrained
+130 | contribute | v. | 貢獻；促成 | to give or help cause | contribution, contributor
+131 | convene | v. | 召開；集會 | to bring together for a meeting | convention, conventional, convener
+132 | coordinate | v. | 協調 | to organize people or parts to work together | coordination, coordinator
+133 | core | n./adj. | 核心 | the central or most important part | cores
+134 | corporate | adj. | 公司的；企業的 | relating to a large company | corporation
+135 | correspond | v. | 符合；通信 | to match; to write letters | correspondence, corresponding
+136 | criteria | n. | 標準（複數） | standards used to judge something | criterion
+137 | deduce | v. | 推論 | to reach a conclusion by reasoning | deduction, deductive
+138 | demonstrate | v. | 證明；示範 | to show clearly | demonstration, demonstrable
+139 | document | n./v. | 文件；記錄 | an official paper; to record | documentation, documented
+140 | dominate | v. | 支配；主導 | to control or have power over | dominant, dominance, domination
+141 | emphasis | n. | 強調；重點 | special importance | emphasize, emphatic
+142 | ensure | v. | 確保 | to make certain | ensured, ensures
+143 | exclude | v. | 排除 | to leave out | exclusion, exclusive, exclusively
+144 | framework | n. | 架構 | a basic structure or system | frameworks
+145 | fund | n./v. | 資金；資助 | money for a purpose; to pay for | funding, funded
+146 | illustrate | v. | 說明；圖解 | to explain with examples or pictures | illustration, illustrative
+147 | immigrate | v. | 移入（他國） | to come to live in a new country | immigrant, immigration
+148 | imply | v. | 暗示；意味 | to suggest without saying directly | implication, implied
+149 | initial | adj. | 最初的 | happening at the beginning | initially
+150 | instance | n. | 例子 | an example | instances
+151 | interact | v. | 互動 | to act on each other | interaction, interactive
+152 | justify | v. | 證明…合理 | to give good reasons for | justification, justifiable, unjustified
+153 | layer | n. | 層 | a level of something | layered, layers
+154 | link | n./v. | 連結；關聯 | a connection | linkage, linked
+155 | locate | v. | 找出位置；位於 | to find where something is | location, located, relocate
+156 | maximize | v. | 最大化 | to make as large as possible | maximum, maximization（英式 maximise）
+157 | minor | adj. | 次要的 | small or less important | minority
+158 | negate | v. | 否定；使無效 | to cancel the effect of | negative, negation
+159 | outcome | n. | 結果 | a result | outcomes
+160 | partner | n. | 夥伴 | a person or organization you work with | partnership
+161 | philosophy | n. | 哲學；理念 | the study of ideas; a set of beliefs | philosopher, philosophical
+162 | physical | adj. | 身體的；物理的 | relating to the body or material things | physically
+163 | proportion | n. | 比例 | a part of a whole | proportional, disproportionate
+164 | publish | v. | 出版；發表 | to print and make public | publisher, published, unpublished
+165 | react | v. | 反應 | to respond to something | reaction, reactive, reactor
+166 | register | v./n. | 登記；註冊 | to put on an official list | registration, registered
+167 | rely | v. | 依賴 | to depend on | reliable, reliability, reliance
+168 | remove | v. | 移除 | to take away | removal, removable
+169 | scheme | n. | 計畫；方案 | an official plan | schemes, schematic
+170 | sequence | n. | 順序 | a series of things in order | sequential, sequencing
+171 | sex | n. | 性別 | being male or female | sexual, sexuality
+172 | shift | n./v. | 轉變 | a change in position or direction | shifted, shifting
+173 | specify | v. | 明確指出 | to state exactly | specification, specified
+174 | sufficient | adj. | 足夠的 | enough | sufficiency, sufficiently, insufficient
+175 | task | n. | 任務 | a piece of work to be done | tasks
+176 | technical | adj. | 技術的 | relating to practical knowledge or machines | technically
+177 | technique | n. | 技巧；技術 | a particular method of doing something | techniques
+178 | technology | n. | 科技 | scientific knowledge used in practice | technological, technologically
+179 | valid | adj. | 有效的；合理的 | legally acceptable; logical | validity, validate, invalid
+180 | volume | n. | 量；冊；音量 | an amount; a book | volumes
+# 子表 4
+181 | access | n./v. | 使用權；取得 | the right or way to use something | accessible, accessibility, inaccessible
+182 | adequate | adj. | 足夠的；適當的 | enough or good enough | adequacy, adequately, inadequate
+183 | annual | adj. | 每年的 | happening once a year | annually
+184 | apparent | adj. | 明顯的；表面上的 | easily seen; seeming | apparently
+185 | approximate | adj./v. | 大約的 | almost exact | approximately, approximation
+186 | attitude | n. | 態度 | a way of thinking or feeling | attitudes
+187 | attribute | v./n. | 歸因於；特質 | to say something is caused by; a quality | attribution, attributable
+188 | civil | adj. | 公民的；民用的 | relating to citizens | civilian
+189 | code | n. | 規範；代碼 | a set of rules; a system of signals | coded, coding
+190 | commit | v. | 承諾；犯（罪） | to promise; to do something wrong | commitment, committed
+191 | communicate | v. | 溝通 | to share information | communication, communicative
+192 | concentrate | v. | 集中；專心 | to focus attention | concentration, concentrated
+193 | confer | v. | 商議；授予 | to discuss; to give an honor | conference, conferred
+194 | contrast | n./v. | 對比 | a clear difference | contrasting, contrasted
+195 | cycle | n. | 循環；週期 | a series of events that repeat | cyclic, cyclical
+196 | debate | n./v. | 辯論 | a discussion of opposing views | debatable
+197 | despite | prep. | 儘管 | without being affected by | —
+198 | dimension | n. | 面向；尺寸 | an aspect; a measurement | dimensional, multidimensional
+199 | domestic | adj. | 國內的；家庭的 | of one's own country or home | domestically
+200 | emerge | v. | 出現；浮現 | to appear or become known | emergence, emergent, emerging
+201 | error | n. | 錯誤 | a mistake | erroneous
+202 | ethnic | adj. | 種族的 | relating to a group with shared culture | ethnicity
+203 | goal | n. | 目標 | an aim | goals
+204 | grant | n./v. | 補助金；授予 | money given for a purpose; to allow | granted
+205 | hence | adv. | 因此 | for this reason | —
+206 | hypothesis | n. | 假設 | an idea to be tested | hypotheses, hypothetical
+207 | implement | v. | 實施 | to put into action | implementation
+208 | implicate | v. | 牽連；暗示 | to show someone is involved | implication, implicated
+209 | impose | v. | 強加；課（稅） | to force something on someone | imposition
+210 | integrate | v. | 整合 | to combine into one | integration, integrated
+211 | internal | adj. | 內部的 | inside | internally, internalize
+212 | investigate | v. | 調查 | to examine carefully | investigation, investigator
+213 | job | n. | 工作 | paid work | jobs
+214 | label | n./v. | 標籤；標示 | a piece of paper with information; to name | labeled, labeling
+215 | mechanism | n. | 機制 | a process or system that does something | mechanisms
+216 | obvious | adj. | 明顯的 | easy to see or understand | obviously
+217 | occupy | v. | 佔據；從事 | to fill a space or time | occupation, occupational, occupant
+218 | option | n. | 選擇 | a choice | optional
+219 | output | n. | 產出；產量 | the amount produced | outputs
+220 | overall | adj./adv. | 整體的 | including everything | —
+221 | parallel | adj./n. | 平行的；相似處 | similar and happening at the same time | parallels, unparalleled
+222 | parameter | n. | 參數；範圍 | a limit or factor that defines a system | parameters
+223 | phase | n. | 階段 | a stage in a process | phased, phases
+224 | predict | v. | 預測 | to say what will happen | prediction, predictable, unpredictable
+225 | principal | adj./n. | 主要的；校長 | most important; the head of a school | principally
+226 | prior | adj. | 先前的 | earlier | priority
+227 | professional | adj./n. | 專業的；專業人士 | relating to a skilled job | profession, professionally
+228 | project | n./v. | 計畫；預估 | a planned piece of work; to estimate | projection, projected
+229 | promote | v. | 促進；升職 | to encourage; to raise in rank | promotion, promoter
+230 | regime | n. | 政權；制度 | a government or system | regimes
+231 | resolve | v. | 解決；決心 | to find a solution; to decide | resolution, resolved
+232 | retain | v. | 保留 | to keep | retention, retained
+233 | series | n. | 系列 | a number of similar things in order | —
+234 | statistic | n. | 統計數字 | a number from collected data | statistics, statistical, statistically
+235 | status | n. | 地位；狀態 | social position; situation | —
+236 | stress | n./v. | 壓力；強調 | pressure; to emphasize | stressful, stressed
+237 | subsequent | adj. | 隨後的 | coming after | subsequently
+238 | sum | n./v. | 總數；總結 | a total amount | summation, summed
+239 | summary | n. | 摘要 | a short statement of the main points | summarize
+240 | undertake | v. | 承擔；著手 | to start or take responsibility for | undertaking, undertaken
+# 子表 5
+241 | academy | n. | 學院 | a school or society for special study | academic, academically
+242 | adjust | v. | 調整 | to change slightly | adjustment, adjustable
+243 | alter | v. | 改變 | to change | alteration, altered, unaltered
+244 | amend | v. | 修訂 | to change a law or document | amendment, amended
+245 | aware | adj. | 意識到的 | knowing about something | awareness, unaware
+246 | capacity | n. | 能力；容量 | the ability or amount something can hold | capacities, incapacitate
+247 | challenge | n./v. | 挑戰 | something difficult; to question | challenging, challenged
+248 | clause | n. | 條款；子句 | a part of a contract; a group of words | clauses
+249 | compound | n./adj. | 化合物；複合的 | something made of two or more parts | compounded
+250 | conflict | n./v. | 衝突 | a serious disagreement | conflicting
+251 | consult | v. | 諮詢；查閱 | to ask for advice; to look up | consultant, consultation, consultative
+252 | contact | n./v. | 聯繫；接觸 | communication; to get in touch | contactable
+253 | decline | v./n. | 下降；婉拒 | to become less; to refuse | declining, declined
+254 | discrete | adj. | 個別的；分離的 | separate and distinct | discretely
+255 | draft | n./v. | 草稿；起草 | an early version of writing | drafted, redraft
+256 | enable | v. | 使能夠 | to make possible | enabled, enabling
+257 | energy | n. | 能源；精力 | power used for work | energetic, energetically
+258 | enforce | v. | 執行；強制 | to make people obey a law | enforcement, enforced
+259 | entity | n. | 實體 | something that exists separately | entities
+260 | equivalent | adj./n. | 相等的；等值物 | equal in value or meaning | equivalence
+261 | evolve | v. | 演化；發展 | to develop gradually | evolution, evolutionary
+262 | expand | v. | 擴張 | to become larger | expansion, expansive
+263 | expose | v. | 暴露；揭露 | to uncover; to show | exposure, exposed
+264 | external | adj. | 外部的 | outside | externally, externalize
+265 | facilitate | v. | 促進；使便利 | to make easier | facilitator, facilities, facility
+266 | fundamental | adj. | 基本的 | basic and important | fundamentally
+267 | generate | v. | 產生 | to produce | generated, generating
+268 | generation | n. | 世代 | people born around the same time | generations
+269 | image | n. | 形象；影像 | a picture; public impression | imagery, images
+270 | liberal | adj. | 自由的；開明的 | open to new ideas | liberalism, liberate, liberation
+271 | license | n. | 執照；許可 | an official permission | licensed, licensing（英式 licence）
+272 | logic | n. | 邏輯 | a way of reasoning | logical, logically, illogical
+273 | margin | n. | 邊緣；差距；利潤 | an edge; a difference in amount | marginal, marginally
+274 | medical | adj. | 醫療的 | relating to medicine | medically
+275 | mental | adj. | 心理的；精神的 | relating to the mind | mentality, mentally
+276 | modify | v. | 修改 | to change slightly | modification, modified
+277 | monitor | v./n. | 監測；螢幕 | to watch over time; a screen | monitored, monitoring
+278 | network | n. | 網絡 | a system of connected parts | networking, networked
+279 | notion | n. | 概念；想法 | an idea or belief | notions
+280 | objective | n./adj. | 目標；客觀的 | an aim; not influenced by feelings | objectively, objectivity
+281 | orient | v. | 使適應；以…為導向 | to direct toward | orientation, oriented
+282 | perspective | n. | 觀點 | a way of thinking about something | perspectives
+283 | precise | adj. | 精確的 | exact | precisely, precision, imprecise
+284 | prime | adj. | 主要的；最好的 | most important | primacy
+285 | psychology | n. | 心理學 | the study of the mind | psychological, psychologist
+286 | pursue | v. | 追求；從事 | to try to achieve | pursuit
+287 | ratio | n. | 比率 | the relationship between two amounts | ratios
+288 | reject | v. | 拒絕 | to refuse to accept | rejection, rejected
+289 | revenue | n. | 收入；稅收 | income of a business or government | revenues
+290 | stable | adj. | 穩定的 | not changing | stability, stabilize, unstable
+291 | style | n. | 風格 | a way of doing something | stylish, stylistic
+292 | substitute | n./v. | 替代品；代替 | something used instead | substitution
+293 | sustain | v. | 維持；支撐 | to keep going | sustainable, sustainability
+294 | symbol | n. | 象徵；符號 | a sign that represents something | symbolic, symbolize, symbolism
+295 | target | n./v. | 目標；針對 | an aim; to aim at | targeted
+296 | transit | n. | 運輸；過境 | moving people or goods | transition, transitional
+297 | trend | n. | 趨勢 | a general direction of change | trends
+298 | version | n. | 版本 | a form of something slightly different | versions
+299 | welfare | n. | 福利；福祉 | health and happiness; government help | —
+300 | whereas | conj. | 然而；鑒於 | while on the other hand | —
+# 子表 6
+301 | abstract | adj./n. | 抽象的；摘要 | not concrete; a summary of a paper | abstraction
+302 | accurate | adj. | 準確的 | correct and exact | accuracy, accurately, inaccurate
+303 | acknowledge | v. | 承認；致謝 | to accept as true; to thank | acknowledgment
+304 | aggregate | n./adj. | 總計；合計的 | a total formed from parts | aggregation
+305 | allocate | v. | 分配 | to give out for a purpose | allocation
+306 | assign | v. | 指派；分配 | to give a task | assignment, assigned
+307 | attach | v. | 附上；附屬 | to fasten or connect | attachment, attached
+308 | author | n. | 作者 | a writer | authorship
+309 | bond | n. | 連結；債券 | a close connection; a type of investment | bonded, bonding
+310 | brief | adj./v. | 簡短的；簡報 | short; to give information | briefly, briefing
+311 | capable | adj. | 有能力的 | able to do something | capability, incapable
+312 | cite | v. | 引用 | to mention as evidence | citation, cited
+313 | cooperate | v. | 合作 | to work together | cooperation, cooperative
+314 | discriminate | v. | 歧視；區別 | to treat unfairly; to tell apart | discrimination, discriminatory
+315 | display | n./v. | 展示 | to show | displayed, displays
+316 | diverse | adj. | 多樣的 | very different from each other | diversity, diversify, diversification
+317 | domain | n. | 領域 | an area of knowledge or activity | domains
+318 | edit | v. | 編輯 | to correct and prepare text | edition, editor, editorial
+319 | enhance | v. | 提升 | to improve | enhancement, enhanced
+320 | estate | n. | 地產；遺產 | land or property | estates
+321 | exceed | v. | 超過 | to be more than | excess, excessive, exceedingly
+322 | expert | n. | 專家 | a person with special knowledge | expertise, expertly
+323 | explicit | adj. | 明確的 | clear and direct | explicitly
+324 | federal | adj. | 聯邦的 | relating to a central government | federation
+325 | fee | n. | 費用 | money paid for a service | fees
+326 | flexible | adj. | 有彈性的 | able to change easily | flexibility, inflexible
+327 | furthermore | adv. | 此外 | in addition | —
+328 | gender | n. | 性別 | being male or female (social) | genders
+329 | ignorance | n. | 無知 | lack of knowledge | ignorant, ignore
+330 | incentive | n. | 誘因；獎勵 | something that encourages action | incentives
+331 | incidence | n. | 發生率 | how often something happens | incident, incidentally
+332 | incorporate | v. | 納入；合併 | to include as part of | incorporation, incorporated
+333 | index | n. | 指數；索引 | a measure; a list at the back of a book | indexed, indices
+334 | inhibit | v. | 抑制 | to slow down or prevent | inhibition, inhibited
+335 | initiate | v. | 發起 | to start | initiative, initiation
+336 | input | n. | 投入；輸入 | what is put into a system | inputs
+337 | instruct | v. | 指示；教導 | to tell or teach | instruction, instructor, instructive
+338 | intelligence | n. | 智力；情報 | ability to learn; secret information | intelligent, intelligently
+339 | interval | n. | 間隔 | a period between two events | intervals
+340 | lecture | n./v. | 講課 | a talk to students | lecturer
+341 | migrate | v. | 遷移 | to move from one place to another | migration, migrant, migratory
+342 | minimum | n./adj. | 最小值；最低的 | the smallest amount | —
+343 | ministry | n. | （政府）部 | a government department | minister, ministerial
+344 | motive | n. | 動機 | a reason for doing something | motivate, motivation
+345 | neutral | adj. | 中立的 | not taking sides | neutrality, neutralize
+346 | nevertheless | adv. | 儘管如此 | in spite of that | —
+347 | overseas | adj./adv. | 海外的 | in or to a foreign country | —
+348 | precede | v. | 在…之前 | to come before | precedent, preceding, unprecedented
+349 | presume | v. | 推定；假設 | to suppose something is true | presumption, presumably
+350 | rational | adj. | 理性的 | based on reason | rationality, rationalize, irrational
+351 | recover | v. | 恢復；收回 | to get better; to get back | recovery, recoverable
+352 | reveal | v. | 揭露 | to make known | revelation, revealed
+353 | scope | n. | 範圍 | the range a subject covers | —
+354 | subsidy | n. | 補貼 | money given by government to help | subsidize, subsidized
+355 | tape | n. | 錄音帶；膠帶 | a strip for recording or sticking | taped
+356 | trace | v./n. | 追蹤；痕跡 | to find the origin; a small sign | traceable, traced
+357 | transform | v. | 轉變 | to change completely | transformation
+358 | transport | n./v. | 運輸 | moving people or goods | transportation
+359 | underlie | v. | 構成…的基礎 | to be the real reason for | underlying
+360 | utilize | v. | 利用 | to use | utilization, utility（英式 utilise）
+# 子表 7
+361 | adapt | v. | 適應；改編 | to change to suit new conditions | adaptation, adaptable, adaptive
+362 | adult | n. | 成人 | a fully grown person | adulthood
+363 | advocate | v./n. | 提倡；擁護者 | to publicly support | advocacy
+364 | aid | n./v. | 援助 | help or support | aided
+365 | channel | n./v. | 管道；引導 | a way of sending; to direct | channeled
+366 | chemical | n./adj. | 化學物質；化學的 | a substance made by chemistry | chemically
+367 | classic | adj./n. | 經典的 | of high quality and lasting value | classical
+368 | comprehensive | adj. | 全面的 | including everything | comprehensively
+369 | comprise | v. | 包含；組成 | to consist of | comprised
+370 | confirm | v. | 確認；證實 | to show that something is true | confirmation, confirmed
+371 | contrary | adj./n. | 相反的 | opposite | contrarily
+372 | convert | v. | 轉換 | to change into another form | conversion, convertible
+373 | couple | n./v. | 一對；結合 | two things; to join | coupled
+374 | decade | n. | 十年 | a period of ten years | decades
+375 | definite | adj. | 明確的；確定的 | clear and certain | definitely, indefinite
+376 | deny | v. | 否認；拒絕 | to say something is not true | denial
+377 | differentiate | v. | 區分 | to show the difference between | differentiation
+378 | dispose | v. | 處理；丟棄 | to get rid of | disposal, disposable
+379 | dynamic | adj. | 動態的；有活力的 | always changing; energetic | dynamics, dynamically
+380 | eliminate | v. | 消除 | to remove completely | elimination
+381 | empirical | adj. | 實證的 | based on observation or experiment | empirically, empiricism
+382 | equip | v. | 配備 | to provide with tools | equipment, equipped
+383 | extract | v./n. | 提取；摘錄 | to take out | extraction
+384 | file | n./v. | 檔案；歸檔 | a collection of documents | filed, filing
+385 | finite | adj. | 有限的 | having limits | infinite, infinitely
+386 | foundation | n. | 基礎；基金會 | a base; an organization giving money | foundations
+387 | globe | n. | 地球；全球 | the world | global, globally, globalization
+388 | grade | n./v. | 等級；評分 | a level; to mark | graded, grading
+389 | guarantee | n./v. | 保證 | a promise | guaranteed
+390 | hierarchy | n. | 階層 | a system of levels of importance | hierarchical
+391 | identical | adj. | 完全相同的 | exactly the same | identically
+392 | ideology | n. | 意識形態 | a set of political beliefs | ideological
+393 | infer | v. | 推斷 | to conclude from evidence | inference
+394 | innovate | v. | 創新 | to introduce new ideas | innovation, innovative, innovator
+395 | insert | v. | 插入 | to put into | insertion
+396 | intervene | v. | 介入 | to become involved to change a situation | intervention
+397 | isolate | v. | 隔離；孤立 | to separate from others | isolation, isolated
+398 | media | n. | 媒體 | TV, newspapers, the internet | —
+399 | mode | n. | 模式；方式 | a way of doing something | modes
+400 | paradigm | n. | 典範；範例 | a model or pattern | paradigms
+401 | phenomenon | n. | 現象 | something that happens or exists | phenomena, phenomenal
+402 | priority | n. | 優先事項 | something more important than others | prioritize
+403 | prohibit | v. | 禁止 | to forbid by law | prohibition, prohibitive
+404 | publication | n. | 出版物；出版 | a published book or article | publications
+405 | quote | v./n. | 引用；報價 | to repeat someone's words; a price | quotation, quoted
+406 | release | v./n. | 釋放；發布 | to set free; to make public | released
+407 | reverse | v./adj. | 反轉；相反的 | to change to the opposite | reversal, reversible, irreversible
+408 | simulate | v. | 模擬 | to imitate | simulation
+409 | sole | adj. | 唯一的 | only one | solely
+410 | somewhat | adv. | 有點 | to some degree | —
+411 | submit | v. | 提交；服從 | to hand in; to accept authority | submission
+412 | successor | n. | 繼任者 | a person who comes after | succession, successive
+413 | survive | v. | 存活 | to continue to live | survival, survivor
+414 | thesis | n. | 論文；論點 | a long essay; a main argument | theses
+415 | topic | n. | 主題 | a subject | topical
+416 | transmit | v. | 傳送；傳播 | to send or pass on | transmission
+417 | ultimate | adj. | 最終的 | final; greatest | ultimately
+418 | unique | adj. | 獨特的 | the only one of its kind | uniquely, uniqueness
+419 | visible | adj. | 可見的 | able to be seen | visibility, invisible
+420 | voluntary | adj. | 自願的 | done by choice | volunteer, voluntarily
+# 子表 8
+421 | abandon | v. | 放棄；拋棄 | to leave or give up completely | abandonment, abandoned
+422 | accompany | v. | 陪同；伴隨 | to go with | accompaniment, accompanied
+423 | accumulate | v. | 累積 | to gather over time | accumulation
+424 | ambiguous | adj. | 模稜兩可的 | having more than one meaning | ambiguity, unambiguous
+425 | append | v. | 附加 | to add at the end | appendix, appended
+426 | appreciate | v. | 欣賞；感激；增值 | to value; to be grateful | appreciation
+427 | arbitrary | adj. | 任意的；武斷的 | based on chance, not reason | arbitrarily
+428 | automate | v. | 自動化 | to make work by machine | automatic, automation, automatically
+429 | bias | n. | 偏見 | an unfair preference | biased, unbiased
+430 | chart | n./v. | 圖表 | a diagram showing information | charted
+431 | clarify | v. | 闡明 | to make clear | clarification, clarity
+432 | commodity | n. | 商品；原物料 | a product that can be traded | commodities
+433 | complement | v./n. | 補足；互補物 | to go well with | complementary
+434 | conform | v. | 遵從；符合 | to follow rules | conformity
+435 | contemporary | adj./n. | 當代的；同時代的人 | modern; of the same time | —
+436 | contradict | v. | 矛盾；反駁 | to say the opposite | contradiction, contradictory
+437 | crucial | adj. | 關鍵的 | extremely important | crucially
+438 | currency | n. | 貨幣 | the money of a country | currencies
+439 | denote | v. | 表示；代表 | to be a sign of | denotation
+440 | detect | v. | 偵測；察覺 | to notice or discover | detection, detective, detector
+441 | deviate | v. | 偏離 | to move away from the usual | deviation
+442 | displace | v. | 取代；使流離失所 | to force out of place | displacement, displaced
+443 | drama | n. | 戲劇 | a play; an exciting event | dramatic, dramatically
+444 | eventual | adj. | 最後的 | happening in the end | eventually
+445 | exhibit | v./n. | 展出；展品 | to show publicly | exhibition
+446 | exploit | v. | 開發；剝削 | to use fully; to use unfairly | exploitation
+447 | fluctuate | v. | 波動 | to change up and down | fluctuation
+448 | guideline | n. | 指引 | advice on how to do something | guidelines
+449 | highlight | v./n. | 強調；亮點 | to emphasize | highlighted
+450 | implicit | adj. | 隱含的 | suggested but not stated | implicitly
+451 | induce | v. | 誘發；引起 | to cause | induction
+452 | inevitable | adj. | 不可避免的 | certain to happen | inevitably, inevitability
+453 | infrastructure | n. | 基礎建設 | basic systems like roads and power | —
+454 | inspect | v. | 檢查 | to look at closely | inspection, inspector
+455 | intense | adj. | 強烈的 | very strong | intensity, intensify, intensive
+456 | manipulate | v. | 操縱；處理 | to control cleverly | manipulation
+457 | minimize | v. | 最小化 | to make as small as possible | minimal（英式 minimise）
+458 | nuclear | adj. | 核能的 | relating to atomic energy | —
+459 | offset | v. | 抵銷 | to balance the effect of | —
+460 | paragraph | n. | 段落 | a section of writing | paragraphs
+461 | plus | prep./n. | 加上；優點 | and also; an advantage | pluses
+462 | practitioner | n. | 從業人員 | someone who works in a profession | practitioners
+463 | predominant | adj. | 主要的；占優勢的 | most common or strongest | predominantly, predominate
+464 | prospect | n. | 前景 | a possibility for the future | prospective
+465 | radical | adj. | 根本的；激進的 | basic; extreme | radically
+466 | random | adj. | 隨機的 | without a plan or pattern | randomly
+467 | reinforce | v. | 強化 | to make stronger | reinforcement
+468 | restore | v. | 恢復；修復 | to bring back | restoration
+469 | revise | v. | 修訂；複習 | to change; to study again | revision
+470 | schedule | n./v. | 時間表；安排 | a plan of times | scheduled
+471 | tense | adj. | 緊張的 | nervous; stretched tight | tension, tensely
+472 | terminate | v. | 終止 | to end | termination
+473 | theme | n. | 主題 | the main idea | thematic
+474 | thereby | adv. | 因此；藉此 | as a result of that | —
+475 | uniform | adj./n. | 一致的；制服 | the same everywhere | uniformity, uniformly
+476 | vehicle | n. | 車輛；工具 | a car; a means of expressing | vehicles
+477 | via | prep. | 經由 | through | —
+478 | virtual | adj. | 虛擬的；實質上的 | online; almost | virtually
+479 | visual | adj. | 視覺的 | relating to seeing | visualize, visually
+480 | widespread | adj. | 普遍的 | existing in many places | —
+# 子表 9
+481 | accommodate | v. | 容納；提供住宿 | to provide space for | accommodation
+482 | analogy | n. | 類比 | a comparison of similar things | analogous
+483 | anticipate | v. | 預期 | to expect | anticipation
+484 | assure | v. | 保證；使放心 | to tell confidently | assurance, reassure
+485 | attain | v. | 達到 | to achieve | attainment, attainable
+486 | behalf | n. | 代表 | (on behalf of) for someone | —
+487 | bulk | n. | 大部分；大量 | the largest part | bulky
+488 | cease | v. | 停止 | to stop | ceaseless, ceaselessly
+489 | coherent | adj. | 連貫的 | logical and clear | coherence, incoherent
+490 | coincide | v. | 同時發生；一致 | to happen at the same time | coincidence, coincidental
+491 | commence | v. | 開始 | to begin | commencement
+492 | compatible | adj. | 相容的 | able to work together | compatibility, incompatible
+493 | concurrent | adj. | 同時發生的 | happening at the same time | concurrently
+494 | confine | v. | 限制；侷限 | to keep within limits | confinement, confined
+495 | controversy | n. | 爭議 | public disagreement | controversial
+496 | converse | v./adj. | 交談；相反的 | to talk; opposite | conversely
+497 | device | n. | 裝置 | a tool or machine | devices
+498 | devote | v. | 致力於 | to give time or effort to | devotion, devoted
+499 | diminish | v. | 減少 | to become smaller | diminished, undiminished
+500 | distort | v. | 扭曲 | to change the shape or truth | distortion
+501 | duration | n. | 期間 | the length of time | —
+502 | erode | v. | 侵蝕；削弱 | to wear away gradually | erosion
+503 | ethic | n. | 倫理 | moral principles | ethics, ethical, unethical
+504 | format | n. | 格式 | the arrangement or layout | formatted
+505 | found | v. | 創立 | to start an organization | founder, founded, foundation
+506 | inherent | adj. | 固有的 | existing as a natural part | inherently
+507 | insight | n. | 洞察 | deep understanding | insightful
+508 | integral | adj. | 不可或缺的 | necessary to the whole | —
+509 | intermediate | adj. | 中級的；中間的 | in the middle | —
+510 | manual | adj./n. | 手動的；手冊 | done by hand; a book of instructions | manually
+511 | mature | adj./v. | 成熟的 | fully developed | maturity, immature
+512 | mediate | v. | 調解 | to help two sides agree | mediation, mediator
+513 | medium | n./adj. | 媒介；中等的 | a way of communicating; middle size | —
+514 | military | adj./n. | 軍事的；軍隊 | relating to armed forces | —
+515 | minimal | adj. | 最少的 | very small | minimally
+516 | mutual | adj. | 相互的 | shared by two or more | mutually
+517 | norm | n. | 規範；常態 | a usual standard | norms
+518 | overlap | v./n. | 重疊 | to cover part of the same area | overlapping
+519 | passive | adj. | 被動的 | accepting without acting | passively, passivity
+520 | portion | n. | 部分 | a part of something | portions
+521 | preliminary | adj. | 初步的 | coming before the main part | —
+522 | protocol | n. | 協定；禮節 | official rules or procedures | protocols
+523 | qualitative | adj. | 定性的；質的 | relating to quality | qualitatively
+524 | refine | v. | 精煉；改善 | to improve with small changes | refinement, refined
+525 | relax | v. | 放鬆；放寬 | to rest; to make less strict | relaxation, relaxed
+526 | restrain | v. | 克制；限制 | to control or limit | restraint
+527 | revolution | n. | 革命 | a major change | revolutionary, revolutionize
+528 | rigid | adj. | 嚴格的；僵硬的 | not able to change | rigidity, rigidly
+529 | route | n. | 路線 | a way from one place to another | routed, routes
+530 | scenario | n. | 情境；情況 | a possible situation | scenarios
+531 | sphere | n. | 領域；球體 | an area of activity; a ball shape | spherical
+532 | subordinate | adj./n. | 次要的；下屬 | lower in rank | subordination
+533 | supplement | n./v. | 補充 | something added | supplementary
+534 | suspend | v. | 暫停；懸掛 | to stop for a time; to hang | suspension
+535 | team | n. | 團隊 | a group working together | teamwork
+536 | temporary | adj. | 暫時的 | lasting a short time | temporarily
+537 | trigger | v./n. | 引發；觸發因素 | to cause to start | triggered
+538 | unify | v. | 統一 | to bring together into one | unification, unified
+539 | violate | v. | 違反 | to break a rule or law | violation
+540 | vision | n. | 願景；視力 | an idea of the future; sight | visionary
+# 子表 10
+541 | adjacent | adj. | 鄰近的 | next to | —
+542 | albeit | conj. | 雖然 | although | —
+543 | assemble | v. | 組裝；集合 | to put together; to gather | assembly
+544 | collapse | v./n. | 倒塌；崩潰 | to fall down suddenly | collapsed
+545 | colleague | n. | 同事 | a person you work with | colleagues
+546 | compile | v. | 彙編 | to collect into a list or book | compilation
+547 | conceive | v. | 構想；設想 | to think of an idea | conceivable, inconceivable
+548 | convince | v. | 說服 | to make someone believe | convincing, convinced, unconvincing
+549 | depress | v. | 使沮喪；壓低 | to make sad; to reduce | depression, depressed
+550 | encounter | v./n. | 遇到 | to meet or experience | encountered
+551 | enormous | adj. | 巨大的 | very large | enormously
+552 | forthcoming | adj. | 即將到來的 | about to happen | —
+553 | incline | v./n. | 傾向；斜坡 | to tend to; a slope | inclination, inclined
+554 | integrity | n. | 正直；完整 | honesty; being whole | —
+555 | intrinsic | adj. | 本質的 | belonging naturally | intrinsically
+556 | invoke | v. | 援引；喚起 | to use a law or idea as support | invocation
+557 | levy | n./v. | 徵稅 | a tax; to impose a tax | levied
+558 | likewise | adv. | 同樣地 | in the same way | —
+559 | nonetheless | adv. | 儘管如此 | despite that | —
+560 | notwithstanding | prep. | 儘管 | in spite of | —
+561 | odd | adj. | 奇怪的；奇數的 | strange; not even | oddly, oddity
+562 | ongoing | adj. | 進行中的 | continuing | —
+563 | panel | n. | 小組；面板 | a group of experts; a flat piece | panels
+564 | persist | v. | 堅持；持續 | to continue firmly | persistent, persistence
+565 | pose | v. | 提出；造成 | to present a problem or question | posed
+566 | reluctance | n. | 不情願 | unwillingness | reluctant, reluctantly
+567 | so-called | adj. | 所謂的 | named this way (often doubtfully) | —
+568 | straightforward | adj. | 直接的；簡單的 | easy to understand | —
+569 | undergo | v. | 經歷 | to experience something | underwent, undergone
+570 | whereby | adv. | 藉此 | by which | —
