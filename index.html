@@ -926,7 +926,42 @@ table.pm td.c-key { text-align: center }
     });
     wbWrite("tasks", { igLinked: 1, tasks: links });
   }
-  function afterLive() { upgradeCfg(); addIpas(); addIpas2(); addStudyProg(); mergeExamPrep(); fillProjCats(); makeIgProjects(); linkTwins(); }
+  // 一次性（2026/12/9，專案上記 illus2027）：「插畫與繪本比賽」照查證過的截止日排好。
+  // 已有的任務補到期日（沒填的開始日才補）、備註附上查證重點；沒有的 Applied Arts、金風車、JIA 加進來。
+  // 「待確認」的是照去年推的日期，官方公告後再改。
+  const ILLUS = [
+    [/Communication Arts/i, "Communication Arts 插畫競賽", "TODAY", "2027-01-08", "已查證：2027/1/8 截止（沒有延期的消息）。收 2026/1～2027/1 完成或發表的作品，系列最多 5 張，不收 AI 生成。費用未公告（2017 年單件 $40、系列 $80）。這週決定投不投"],
+    [/Applied Arts/i, "Applied Arts 插畫獎（包裝）", "2027-01-02", "2027-01-29", "待確認：2027 簡章未公布，去年 11/24 開放、1/30 截止。國際可投、不收生成式 AI。投赫滋與羊包裝：實品照＋平面展開圖"],
+    [/WIA|世界插畫/i, "英國世界插畫大獎（WIA）", "", "2027-02-17", "待確認：去年 2/17 截止，早鳥到 1/9（去年單件 £34、多件 £53）。類別有 Children's Publishing、Design/Product/Packaging。已出版的繪本跨頁可以投"],
+    [/3x3/i, "3x3 當代插畫年鑑（Show No.24）", "2027-02-15", "2027-03-26", "待確認：去年 3/27 截止、4/3 延遲截止。付費"],
+    [/大港/, "大港經典升級提案競賽", "", "2027-06-30", "待確認：2026 年 5/15～6/28 報名、10/24 決選。限 18～35 歲（個人或 1～4 人組隊）。高雄品牌出題：識別、包裝、行銷體驗，總獎金 67 萬"],
+    [/金風車|Golden Pinwheel/i, "金風車青年插畫家大賽", "2027-04-01", "2027-06-07", "待確認：2026 年收件 3/26～6/8，年齡 16～45 歲（每年可能調整，先確認）。不收 AI、投過的作品不能再投"],
+    [/JIA/i, "JIA Illustration Award", "2027-05-01", "2027-06-30", "待確認：連續兩年 6/30 截止，4 月初開始收件。2024 年每件 5,000 日圓"],
+    [/文化部/, "文化部繪本及圖文書創作新秀獎勵", "", "2027-09-30", "待確認：2025 年 8/28～9/30 收件。資格：出版過 2 本（含）以內（妳出版過 1 本，符合）、要有身分證；作品必須是沒在國內出版或公開發表過的新作。跟波隆那用不同作品"],
+    [/波隆那|Bologna/i, "波隆那插畫展（2028）", "2027-07-01", "2027-10-05", "待確認：2027 屆已截止；2025 屆是 2024/10/12 截止。一套剛好 5 張，€25＋稅"],
+    [/好繪芽/, "好繪芽獎（第五屆）", "", "2028-10-10", "待確認：每兩年一次，第四屆 2026/9/14～10/11 徵件，高市圖國際繪本中心主辦。不確定收不收出版過的人：(07)536-0238 分機 1161、1162"]
+  ];
+  function addIllusAwards() {
+    if (!live || !canWrite || !db || firstSeen.size < COLS.length + 1) return;
+    const p = arr("projects").find(x => String(x.name || "").trim() === "插畫與繪本比賽" && !x.illus2027);
+    if (!p) return;
+    const t0 = today(), mine = arr("tasks").filter(t => t.proj === p.id), board = modOfType(p.area, "projectBoard") || "";
+    let nNew = 0, nFix = 0;
+    patch("projects", p.id, { illus2027: t0 }, true);
+    ILLUS.forEach(([re, name, start, due, note]) => {
+      const s = start === "TODAY" ? t0 : start, t = mine.find(x => re.test(x.t || ""));
+      if (t) {
+        const p2 = { due };
+        if (s && !isDate(t.start)) p2.start = s;
+        if (!String(t.note || "").includes(note)) p2.note = t.note ? t.note + "\n" + note : note;
+        patch("tasks", t.id, p2, true); nFix++;
+      } else {
+        put("tasks", uid("t"), { t: name, st: "todo", start: s, due, pri: 0, proj: p.id, mod: board, at: t0, note }); nNew++;
+      }
+    });
+    toast("「插畫與繪本比賽」排好了：更新 " + nFix + " 項、新增 " + nNew + " 項（標「待確認」的是照去年推的日期）");
+  }
+  function afterLive() { upgradeCfg(); addIpas(); addIpas2(); addStudyProg(); mergeExamPrep(); fillProjCats(); makeIgProjects(); linkTwins(); addIllusAwards(); }
   function mergeExamPrep() {
     if (!live || !canWrite || !db) return;
     arr("exams").filter(e => !prepSeen.has(e.id) && e.prepMerged === undefined && (e.goal === undefined || (e.prep || []).length)).forEach(e => {
