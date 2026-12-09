@@ -939,7 +939,68 @@ table.pm td.c-key { text-align: center }
     });
     wbWrite("tasks", { igLinked: 1, tasks: links });
   }
-  function afterLive() { upgradeCfg(); addIpas(); addIpas2(); addIelts(); addStudyProg(); mergeExamPrep(); fillProjCats(); makeIgProjects(); linkTwins(); }
+  // 一次性（2026/12/9，專案上記 illus2027）：「插畫與繪本比賽」照查證過的截止日排好。
+  // 已有的任務補到期日（沒填的開始日才補）、備註附上查證重點；沒有的 Applied Arts、金風車、JIA 加進來。
+  // 「待確認」的是照去年推的日期，官方公告後再改。
+  const ILLUS = [
+    [/Communication Arts/i, "Communication Arts 插畫競賽", "TODAY", "2027-01-08", "已查證：2027/1/8 截止（沒有延期的消息）。收 2026/1～2027/1 完成或發表的作品，系列最多 5 張，不收 AI 生成。費用未公告（2017 年單件 $40、系列 $80）。這週決定投不投"],
+    [/Applied Arts/i, "Applied Arts 插畫獎（包裝）", "2027-01-02", "2027-01-29", "待確認：2027 簡章未公布，去年 11/24 開放、1/30 截止。國際可投、不收生成式 AI。投赫滋與羊包裝：實品照＋平面展開圖"],
+    [/WIA|世界插畫/i, "英國世界插畫大獎（WIA）", "", "2027-02-17", "待確認：去年 2/17 截止，早鳥到 1/9（去年單件 £34、多件 £53）。類別有 Children's Publishing、Design/Product/Packaging。已出版的繪本跨頁可以投"],
+    [/3x3/i, "3x3 當代插畫年鑑（Show No.24）", "2027-02-15", "2027-03-26", "待確認：去年 3/27 截止、4/3 延遲截止。付費"],
+    [/大港/, "大港經典升級提案競賽", "", "2027-06-30", "待確認：2026 年 5/15～6/28 報名、10/24 決選。限 18～35 歲（個人或 1～4 人組隊）。高雄品牌出題：識別、包裝、行銷體驗，總獎金 67 萬"],
+    [/金風車|Golden Pinwheel/i, "金風車青年插畫家大賽", "2027-04-01", "2027-06-07", "待確認：2026 年收件 3/26～6/8，年齡 16～45 歲（每年可能調整，先確認）。不收 AI、投過的作品不能再投"],
+    [/JIA/i, "JIA Illustration Award", "2027-05-01", "2027-06-30", "待確認：連續兩年 6/30 截止，4 月初開始收件。2024 年每件 5,000 日圓"],
+    [/文化部/, "文化部繪本及圖文書創作新秀獎勵", "", "2027-09-30", "待確認：2025 年 8/28～9/30 收件。資格：出版過 2 本（含）以內（妳出版過 1 本，符合）、要有身分證；作品必須是沒在國內出版或公開發表過的新作。跟波隆那用不同作品"],
+    [/波隆那|Bologna/i, "波隆那插畫展（2028）", "2027-07-01", "2027-10-05", "待確認：2027 屆已截止；2025 屆是 2024/10/12 截止。一套剛好 5 張，€25＋稅"],
+    [/好繪芽/, "好繪芽獎（第五屆）", "", "2028-10-10", "待確認：每兩年一次，第四屆 2026/9/14～10/11 徵件，高市圖國際繪本中心主辦。不確定收不收出版過的人：(07)536-0238 分機 1161、1162"]
+  ];
+  // 同一場比賽在平台其他地方（工作台事項、別的任務、里程碑、考試）也有的話不刪，記在這個任務的備註裡讓妳自己決定；
+  // 已經跟這個任務連動的工作台事項（link）不算重複，改到期日時一起改（syncLinkedDate）
+  function illusElsewhere(re, W, skip) {
+    const f = d => (isDate(d) ? d.slice(0, 4) + "/" + Number(d.slice(5, 7)) + "/" + Number(d.slice(8)) : "沒有日期");
+    const out = [];
+    W.items.forEach(it => { if (!skip.has(it.link || "") && re.test(String(it.title || ""))) out.push("工作台 " + f(it.date) + "「" + it.title + "」"); });
+    arr("tasks").forEach(t => {
+      if (skip.has("t:" + t.id) || !re.test(t.t || "")) return;
+      const where = t.proj && S.projects[t.proj] ? "專案「" + S.projects[t.proj].name + "」" : t.goal && S.goals[t.goal] ? "學習目標「" + S.goals[t.goal].name + "」" : "任務清單";
+      out.push(where + "「" + t.t + "」" + (isDate(t.due) ? "（期限 " + f(t.due) + "）" : ""));
+    });
+    arr("projects").forEach(p => (p.ms || []).forEach(m => { if (!skip.has("m:" + p.id + ":" + m.id) && re.test(m.t || "")) out.push("專案「" + p.name + "」里程碑 " + f(m.date) + "「" + m.t + "」"); }));
+    arr("exams").forEach(e => { if (re.test(e.name || e.t || "")) out.push("考試 " + f(e.date) + "「" + (e.name || e.t) + "」"); });
+    return out;
+  }
+  function addIllusAwards() {
+    if (!live || !canWrite || !db || firstSeen.size < COLS.length + 1 || !wbDb || !wbFresh) return;
+    const p = arr("projects").find(x => String(x.name || "").trim() === "插畫與繪本比賽" && !x.illus2027);
+    const W = p && wbData();
+    if (!p || !W) return;
+    const t0 = today(), mine = arr("tasks").filter(t => t.proj === p.id), board = modOfType(p.area, "projectBoard") || "";
+    const skip = new Set(mine.map(t => "t:" + t.id)), ms = clone(p.ms || []);
+    // 跟任務同名同一天的里程碑＝同一件事（sameTM）：任務改日期時里程碑一起移，不然會變成兩筆
+    const twinMs = t => ms.filter(m => sameTM(t, p.id, m));
+    mine.forEach(t => twinMs(t).forEach(m => skip.add("m:" + p.id + ":" + m.id)));
+    let msCh = false;
+    let nNew = 0, nFix = 0, nDup = 0;
+    patch("projects", p.id, { illus2027: t0 }, true);
+    ILLUS.forEach(([re, name, start, due, note]) => {
+      const s = start === "TODAY" ? t0 : start, t = mine.find(x => re.test(x.t || ""));
+      const dup = illusElsewhere(re, W, skip);
+      const full = note + (dup.length ? "\n⚠ 其他地方也有（看是不是重複，重複的話刪掉那一邊）：" + dup.join("；") : "");
+      if (dup.length) nDup++;
+      if (t) {
+        const p2 = { due };
+        if (s && !isDate(t.start)) p2.start = s;
+        if (!String(t.note || "").includes(note)) p2.note = t.note ? t.note + "\n" + full : full;
+        twinMs(t).forEach(m => { if (m.date !== due) { m.date = due; msCh = true; syncLinkedDate("m:" + p.id + ":" + m.id, due); } });
+        patch("tasks", t.id, p2, true); syncLinkedDate("t:" + t.id, due); nFix++;
+      } else {
+        put("tasks", uid("t"), { t: name, st: "todo", start: s, due, pri: 0, proj: p.id, mod: board, at: t0, note: full }); nNew++;
+      }
+    });
+    if (msCh) patch("projects", p.id, { ms }, true);
+    toast("「插畫與繪本比賽」排好了：更新 " + nFix + " 項、新增 " + nNew + " 項" + (nDup ? "；" + nDup + " 場在其他地方也有，寫在那一項的備註（⚠）" : "；其他地方沒有重複"));
+  }
+  function afterLive() { upgradeCfg(); addIpas(); addIpas2(); addIelts(); addStudyProg(); mergeExamPrep(); fillProjCats(); makeIgProjects(); linkTwins(); addIllusAwards(); }
   function mergeExamPrep() {
     if (!live || !canWrite || !db) return;
     arr("exams").filter(e => !prepSeen.has(e.id) && e.prepMerged === undefined && (e.goal === undefined || (e.prep || []).length)).forEach(e => {
@@ -2708,7 +2769,7 @@ table.pm td.c-key { text-align: center }
     if (!wbDb || wbUnsub) return;
     wbUnsub = wbDb.collection("plan").onSnapshot(qs => {
       const m = {}; qs.docs.forEach(x => { m[x.id] = x.data(); });
-      S.wbDocs = m; wbFresh = !qs.metadata || !qs.metadata.fromCache; fillProjCats(); makeIgProjects(); linkTwins(); schedule();
+      S.wbDocs = m; wbFresh = !qs.metadata || !qs.metadata.fromCache; fillProjCats(); makeIgProjects(); linkTwins(); addIllusAwards(); schedule();
       if (!qs.metadata || !qs.metadata.fromCache) examPlan();
     }, () => schedule());
   }
