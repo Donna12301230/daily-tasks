@@ -573,7 +573,7 @@ table.pm td.c-key { text-align: center }
      互動用 data-act 交給下面的 CLICK / CHANGE 處理。
      類型自己的設定與小清單放在 mods/{模組id}，大量資料各自一個集合。 */
   // 內建網站的版本：改了 apps/ 底下的網站就把這個值換掉，瀏覽器才不會繼續用快取裡的舊版
-  const BUILD = "20261208d";
+  const BUILD = "20261209a";
   const TYPES = {
     today: { label: "今天", desc: "一份清單看完今天：任務、里程碑、考試、工作台的課程與讀書、固定時段。", view: vToday },
     // 總覽的月曆、甘特圖、重要日期共用同一個工作台頁面（frame），只是打開不同的畫面（hash）
@@ -594,10 +594,11 @@ table.pm td.c-key { text-align: center }
     workbenchApp: { label: "工作台", desc: "月曆、甘特圖、IG 發文、讀書進度與清單（原本的赫滋與羊工作台）。", src: "apps/workbench/index.html" },
     vocabApp: { label: "單字練習", desc: "先選單字庫，再做閃卡、不熟清單、每天 10 個今日複習、考試和發音；中山資管英文術語的題號點了會跳到考古題。", src: "apps/vocab/index.html", hash: "/banks" },
     // 考古題：平台的「選擇考古題」頁列出每一套（group: "examBanks" 的模組會收在它底下）
-    examBanks: { label: "考古題", desc: "選一套考古題進去練習：目前有中山資管、iPAS 資安初級、iPAS 資安中級，之後可以再加其他套。", view: vExamBanks },
+    examBanks: { label: "考古題", desc: "選一套考古題進去練習：目前有中山資管、iPAS 資安初級、iPAS 資安中級、雅思練習題庫，之後可以再加其他套。", view: vExamBanks },
     nsysuApp: { label: "中山資管考古題", desc: "資管碩士班甲組・計算機概論＋管理資訊系統・94–115 學年度：依年度、依章節、錯題本。", src: "apps/nsysu/index.html", group: "examBanks" },
     ipasApp: { label: "iPAS 資安初級考古題", desc: "資訊安全工程師・初級 I11 管理＋I12 技術：官方 109–113-1、115-1 年＋樣題 1100 題單選，加上 107、108、108 樣題、113-2～114-2 參考題 600 題（答案多數為 Claude 解答）：依年度、模擬考、隨機練習、錯題本、解析本、搜尋、參考資源。", src: "apps/ipas/index.html", group: "examBanks" },
     ipas2App: { label: "iPAS 資安中級考古題", desc: "資訊安全工程師・中級 I21 規劃實務＋I22 防護實務：官方 115 年 80 題（含複選、題組），加上 108～115-1 年參考題 874 題（從網路整理一題一題收進來，答案標示來源）：依年度、模擬考、隨機練習、錯題本、解析本、搜尋、參考資源。", src: "apps/ipas/index.html?lv=2", group: "examBanks" },
+    ieltsApp: { label: "雅思練習題庫", desc: "雅思學術組・原創仿真題（官方不公開考題、劍橋真題有版權）：寫作 Task 1 圖表 8 題、Task 2 議論文 36 題（可計時、算字數、存作文、複製給 AI 批改）、口說 Part 1 主題 12 組＋Part 2/3 題卡 16 張、閱讀 3 篇 39 題附解析；聽力連到官方免費練習。", src: "apps/ielts/index.html", group: "examBanks" },
     // group：預設收進同一區的這種模組頁裡（不佔分頁），可在「擴充」改成獨立分頁
     osNotesApp: { label: "作業系統筆記", desc: "空大作業系統的白話筆記、考試重點、小測驗和互動示範。", src: "apps/os-notes/index.html", group: "notes" },
     genaiApp: { label: "生成式 AI 講義", desc: "一講一頁的課程講義、名詞對照和自我檢核。", src: "apps/genai/index.html", group: "notes" },
@@ -623,6 +624,7 @@ table.pm td.c-key { text-align: center }
       { id: "nsysu", area: "learn", type: "nsysuApp", name: "中山資管考古題" },
       { id: "ipas", area: "learn", type: "ipasApp", name: "iPAS 資安初級考古題" },
       { id: "ipas2", area: "learn", type: "ipas2App", name: "iPAS 資安中級考古題" },
+      { id: "ielts", area: "learn", type: "ieltsApp", name: "雅思練習題庫" },
       // 已經併進別頁的舊模組：資料還在，只是不放在選單（可在「擴充」打開）
       { id: "proj-board", area: "work", type: "projectBoard", name: "專案管理", hidden: true },
       { id: "exams", area: "learn", type: "exams", name: "考試", hidden: true },
@@ -881,6 +883,17 @@ table.pm td.c-key { text-align: center }
     next.ipas2Added = 1;
     setCfg(next);
   }
+  // 雅思練習題庫：放在考古題最後一套後面；加過一次就不再加（刪掉了不會跑回來）
+  function addIelts() {
+    if (cfgUpgrading || !live || !canWrite || !db || !S.cfg || !Array.isArray(S.cfg.mods) || S.cfg.ieltsAdded || S.cfg.mods.some(m => m.type === "ieltsApp")) return;
+    const next = clone(S.cfg), banks = ["ipas2App", "ipasApp", "nsysuApp"];
+    let j = -1; for (const t of banks) { j = next.mods.findIndex(m => m.type === t); if (j >= 0) break; }
+    const prev = next.mods[j], mod = { id: "ielts", area: prev ? prev.area : "learn", type: "ieltsApp", name: "雅思練習題庫" };
+    if (next.mods.some(m => m.id === mod.id)) mod.id = "ielts-" + Date.now().toString(36);
+    next.mods.splice(j < 0 ? next.mods.length : j + 1, 0, mod);
+    next.ieltsAdded = 1;
+    setCfg(next);
+  }
   // 新增的「讀書進度」（學習區，放在目標後面）：加過一次就不再加
   function addStudyProg() {
     if (cfgUpgrading || !live || !canWrite || !db || !S.cfg || !Array.isArray(S.cfg.mods) || S.cfg.studyProgAdded || S.cfg.mods.some(m => m.type === "wbStudy")) return;
@@ -987,7 +1000,7 @@ table.pm td.c-key { text-align: center }
     if (msCh) patch("projects", p.id, { ms }, true);
     toast("「插畫與繪本比賽」排好了：更新 " + nFix + " 項、新增 " + nNew + " 項" + (nDup ? "；" + nDup + " 場在其他地方也有，寫在那一項的備註（⚠）" : "；其他地方沒有重複"));
   }
-  function afterLive() { upgradeCfg(); addIpas(); addIpas2(); addStudyProg(); mergeExamPrep(); fillProjCats(); makeIgProjects(); linkTwins(); addIllusAwards(); }
+  function afterLive() { upgradeCfg(); addIpas(); addIpas2(); addIelts(); addStudyProg(); mergeExamPrep(); fillProjCats(); makeIgProjects(); linkTwins(); addIllusAwards(); }
   function mergeExamPrep() {
     if (!live || !canWrite || !db) return;
     arr("exams").filter(e => !prepSeen.has(e.id) && e.prepMerged === undefined && (e.goal === undefined || (e.prep || []).length)).forEach(e => {
@@ -1894,6 +1907,11 @@ table.pm td.c-key { text-align: center }
         const q = ipasProgress(x.type);
         if (!q || !(q.done || q.imp || q.bad)) return "還沒有作答紀錄";
         return "已做 " + q.done + " 題（答對 " + q.ok + "）・錯題本 " + q.bad + " 題" + (q.imp ? "・重要 " + q.imp + " 題" : "");
+      }
+      if (x.type === "ieltsApp") {
+        let st = {}; try { st = JSON.parse(localStorage.getItem("ielts-pq-v1") || "{}") || {}; } catch (e) { st = {}; }
+        const n = re => Object.keys(st).filter(k => re.test(k) && st[k].done).length, w = n(/^t[12]-/), sp = n(/^p[12]-/), rd = n(/^rd-/);
+        return w + sp + rd ? "寫作 " + w + " 篇・口說 " + sp + " 組・閱讀 " + rd + " 篇" : "還沒有作答紀錄";
       }
       if (x.type !== "nsysuApp") return "";
       const q = nsysuProgress();

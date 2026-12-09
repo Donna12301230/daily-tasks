@@ -1,0 +1,405 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>雅思練習題庫</title>
+<script>document.documentElement.dataset.dtApp="ielts";if(window.parent!==window)document.documentElement.classList.add("in-dt")</script>
+<style id="dt-theme">html.in-dt:root{--bg:#f3f5f9;--paper:#ffffff;--ink:#1c2333;--muted:#5b6678;--line:#d8dee8;--accent:#2b3f7a;--accent-soft:#e2e7f5}@media (prefers-color-scheme: dark){html.in-dt:root:not([data-theme="light"]){--bg:#12151c;--paper:#1a1f29;--ink:#e3e7ef;--muted:#98a2b4;--line:#2e3544;--accent:#9fb4f0;--accent-soft:#263055;color-scheme:dark}}html.in-dt:root[data-theme="dark"]{--bg:#12151c;--paper:#1a1f29;--ink:#e3e7ef;--muted:#98a2b4;--line:#2e3544;--accent:#9fb4f0;--accent-soft:#263055;color-scheme:dark}</style>
+<script>window.DT_APP="ielts"</script><script src="../../fb.js"></script>
+<link rel="stylesheet" href="../../apps/embed.css?v=84fc0e08">
+<style>
+:root {
+  --bg: #eef2f3; --paper: #ffffff; --ink: #18232b; --muted: #5d6b73; --line: #d5dde0;
+  --accent: #0d6d77; --accent-soft: #dcefef;
+  --ok: #2e7d4f; --ok-soft: #e1f2e7; --bad: #b3263e; --bad-soft: #f8e1e5;
+  --c1: #2a6fdb; --c2: #e07b39; --c3: #3a9d5d; --c4: #9b59b6; --c5: #c0392b; --c6: #7f8c8d;
+  --font-body: "Noto Sans TC", "Microsoft JhengHei", "PingFang TC", system-ui, sans-serif;
+  --font-en: Georgia, "Times New Roman", serif;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #11181c; --paper: #182227; --ink: #e3eaec; --muted: #9aa9b0; --line: #2c3a41; --accent: #5cc0c8; --accent-soft: #163a3e;
+  --ok: #6fcf97; --ok-soft: #173426; --bad: #f08a9b; --bad-soft: #3a1c23; color-scheme: dark } }
+:root[data-theme="dark"] { --bg: #11181c; --paper: #182227; --ink: #e3eaec; --muted: #9aa9b0; --line: #2c3a41; --accent: #5cc0c8; --accent-soft: #163a3e;
+  --ok: #6fcf97; --ok-soft: #173426; --bad: #f08a9b; --bad-soft: #3a1c23; color-scheme: dark }
+* { box-sizing: border-box }
+[hidden] { display: none !important }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.6 var(--font-body) }
+.wrap { max-width: 1000px; margin: 0 auto; padding: 0 max(16px, env(safe-area-inset-left, 0px)) 48px }
+header.top { padding-block: 20px 10px; display: grid; gap: 4px }
+h1 { font-size: 1.5rem; margin: 0 }
+.sub { color: var(--muted); font-size: .88rem; margin: 0 }
+html.in-dt header.top { display: none }
+.sync { font-size: .8rem; color: var(--muted); display: inline-flex; gap: 6px; align-items: center }
+.sync i { width: 8px; height: 8px; border-radius: 50%; background: var(--muted) }
+.sync.on i { background: var(--ok) }
+nav.tabs { position: sticky; top: 0; z-index: 5; background: var(--bg); display: flex; gap: 6px; padding-block: 8px; border-bottom: 1px solid var(--line); overflow-x: auto; align-items: center }
+nav.tabs a { text-decoration: none; color: var(--muted); padding: 6px 14px; border-radius: 999px; font-weight: 500; white-space: nowrap }
+nav.tabs a[aria-current="page"] { background: var(--accent); color: var(--paper) }
+html.in-dt nav.tabs a.dt-back { color: var(--accent) }
+html:not(.in-dt) nav.tabs a.dt-back { display: none }
+a:focus-visible, button:focus-visible, select:focus-visible, input:focus-visible, textarea:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px }
+button, input, select, textarea { font-family: inherit; font-size: inherit; color: inherit }
+.note { background: var(--accent-soft); border-radius: 10px; padding: 10px 14px; font-size: .86rem; margin: 14px 0 }
+.muted { color: var(--muted) } .small { font-size: .82rem }
+.btn { border: 1px solid var(--line); background: var(--paper); color: var(--ink); border-radius: 8px; padding: 5px 12px; font-size: .85rem; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 4px }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: var(--paper); font-weight: 600 }
+.toolbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 12px 0 }
+.toolbar .grow { flex: 1 }
+select { border: 1px solid var(--line); background: var(--paper); border-radius: 8px; padding: 4px 8px }
+.list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px }
+.list li a { display: grid; grid-template-columns: 1fr auto; gap: 2px 12px; background: var(--paper); border: 1px solid var(--line); border-radius: 10px; padding: 10px 14px; text-decoration: none; color: inherit }
+.list li a:hover { border-color: var(--accent) }
+.list .t { font-weight: 600 }
+.list .m { color: var(--muted); font-size: .8rem; grid-column: 1 }
+.list .s { grid-row: 1 / span 2; grid-column: 2; align-self: center; font-size: .8rem; white-space: nowrap }
+.tag { display: inline-block; background: var(--accent-soft); color: var(--accent); border-radius: 999px; padding: 0 8px; font-size: .74rem; margin-right: 6px; font-weight: 500 }
+.done { color: var(--ok) }
+.card { background: var(--paper); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; margin-top: 12px }
+.crumb { margin-top: 12px }
+.crumb a { color: var(--accent); text-decoration: none; font-size: .88rem }
+h2 { font-size: 1.2rem; margin: 6px 0 }
+h3 { font-size: 1rem; margin: 14px 0 6px }
+.en { font-family: var(--font-en); font-size: 1.02rem; line-height: 1.7; white-space: pre-wrap }
+.hint { font-size: .86rem; color: var(--muted); border-left: 3px solid var(--accent); padding-left: 10px; margin-top: 10px }
+textarea { width: 100%; min-height: 320px; border: 1px solid var(--line); border-radius: 10px; padding: 12px; background: var(--paper); font-family: var(--font-en); font-size: 1rem; line-height: 1.7; resize: vertical }
+textarea.sm { min-height: 140px; font-family: var(--font-body); font-size: .92rem }
+.meter { font-variant-numeric: tabular-nums; font-size: .86rem }
+.meter.ok { color: var(--ok) }
+.timer { font: 600 1.05rem ui-monospace, Consolas, monospace; font-variant-numeric: tabular-nums; min-width: 4.5em; text-align: center }
+.timer.over { color: var(--bad) }
+svg text { fill: var(--ink); font-size: 12px; font-family: var(--font-body) }
+svg .grid { stroke: var(--line) }
+.legend { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: .82rem; margin-top: 4px }
+.legend i { display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-right: 5px; vertical-align: -1px }
+table.data { border-collapse: collapse; margin-top: 8px; font-size: .9rem; min-width: 60% }
+table.data th, table.data td { border: 1px solid var(--line); padding: 6px 10px; text-align: left }
+table.data th { background: var(--accent-soft) }
+.scroll { overflow-x: auto }
+.process { list-style: none; padding: 0; margin: 8px 0 0; display: flex; flex-wrap: wrap; gap: 6px; align-items: center }
+.process li { background: var(--accent-soft); border-radius: 8px; padding: 6px 10px; font-size: .88rem; max-width: 200px }
+.process li b { color: var(--accent); margin-right: 4px }
+.process .arr { background: none; padding: 0; color: var(--muted) }
+.pies { display: flex; flex-wrap: wrap; gap: 18px }
+.pies figure { margin: 0; text-align: center }
+.cue { border: 2px solid var(--line); border-radius: 10px; padding: 12px 16px; font-family: var(--font-en) }
+.cue ul { margin: 6px 0 0 }
+ol.qs { padding-left: 1.6em; margin: 6px 0 }
+ol.qs li { margin: 4px 0; font-family: var(--font-en) }
+/* 閱讀 */
+.reading { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 16px; align-items: start; margin-top: 12px }
+.reading .pass { position: sticky; top: 60px; max-height: calc(100vh - 76px); overflow-y: auto }
+.reading .pass p { font-family: var(--font-en); line-height: 1.75; margin: 0 0 12px }
+.reading .pass b.pl { color: var(--accent); margin-right: 6px }
+@media (max-width: 760px) { .reading { grid-template-columns: 1fr } .reading .pass { position: static; max-height: none } }
+.grp { margin-bottom: 14px }
+.grp .ins { font-size: .86rem; font-weight: 600; margin-bottom: 6px }
+.opts { font-family: var(--font-en); font-size: .9rem; background: var(--bg); border-radius: 8px; padding: 6px 10px; margin-bottom: 8px }
+.opts div { margin: 2px 0 }
+.rq { padding: 8px 0; border-top: 1px dashed var(--line) }
+.rq .qt { font-family: var(--font-en) }
+.rq .qt b { margin-right: 6px }
+.rq .ctl { margin-top: 4px; display: flex; flex-wrap: wrap; gap: 6px; align-items: center }
+.rq input[type=text] { border: 1px solid var(--line); border-radius: 6px; padding: 3px 8px; background: var(--paper); min-width: 180px }
+.rq label.ch { display: inline-flex; gap: 4px; align-items: center; border: 1px solid var(--line); border-radius: 6px; padding: 2px 8px; cursor: pointer; font-size: .86rem }
+.rq label.ch:has(input:checked) { background: var(--accent-soft); border-color: var(--accent) }
+.rq.ok { background: var(--ok-soft) } .rq.bad { background: var(--bad-soft) }
+.rq.ok, .rq.bad { border-radius: 6px; padding-inline: 8px }
+.rq .ex { font-size: .84rem; margin-top: 4px }
+.score { font-size: 1.1rem; font-weight: 700 }
+.links li { margin: 8px 0 }
+.links a { color: var(--accent); font-weight: 600 }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <h1>雅思學術組練習題庫</h1>
+    <p class="sub">寫作 Task 1、Task 2、口說 Part 1–3、閱讀（附答案解析）都是照雅思題型出的原創練習題；聽力和整回模考請用官方免費練習。</p>
+    <span class="sync" id="sync"><i></i><span id="synctext">作答紀錄先存在這個瀏覽器</span></span>
+  </header>
+  <nav class="tabs" aria-label="檢視" id="tabs">
+    <a href="#" class="dt-back" onclick="parent.postMessage({dt:'nav',type:'examBanks'},location.origin);return false;">← 選擇考古題</a>
+    <a href="#w1" data-tab="w1">寫作 Task 1</a>
+    <a href="#w2" data-tab="w2">寫作 Task 2</a>
+    <a href="#sp" data-tab="sp">口說</a>
+    <a href="#rd" data-tab="rd">閱讀</a>
+    <a href="#off" data-tab="off">官方免費練習（含聽力）</a>
+  </nav>
+  <main id="main"></main>
+</div>
+<script src="data.js"></script>
+<script>
+(function () {
+  "use strict";
+  const D = window.IELTS, main = document.getElementById("main");
+  const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+  // ---------- 作答紀錄：{ "<題目 id>": { text, notes, ans: {題號: 答案}, score, done, at } }，一份文件 data/users/{uid}/state
+  const LS = "ielts-pq-v1";
+  let state = {};
+  try { state = JSON.parse(localStorage.getItem(LS) || "{}") || {}; } catch (e) { state = {}; }
+  let dbDoc = null, dirty = 0, saveT = null;
+  const rec = id => state[id] || {};
+  function setRec(id, patch) {
+    const cur = Object.assign({}, state[id] || {}, patch, { at: new Date().toISOString().slice(0, 10) });
+    Object.keys(cur).forEach(k => { if (cur[k] === null || cur[k] === undefined || cur[k] === "") delete cur[k]; });
+    state[id] = cur;
+    try { localStorage.setItem(LS, JSON.stringify(state)); } catch (e) {}
+    if (!dbDoc) return;
+    dirty++; const mark = dirty;
+    clearTimeout(saveT);
+    saveT = setTimeout(() => {
+      dbDoc.set(JSON.parse(JSON.stringify(state))).then(() => { if (dirty === mark) dirty = 0; })
+        .catch(() => { dirty = 0; dbDoc = null; setSync(false, "無法存到帳號，先存在這個瀏覽器"); });
+    }, 800);
+  }
+  function setSync(on, text) { document.getElementById("sync").classList.toggle("on", on); document.getElementById("synctext").textContent = text; }
+  (async function connect() {
+    try {
+      const [db, user] = await Promise.all([window.claude.use("db"), window.claude.use("user")]);
+      if (!db || !user) return;
+      const uid = await user.id(); if (!uid) return;
+      dbDoc = db.collection("data/users/" + uid).doc("state");
+      dbDoc.onSnapshot(s => {
+        if (dirty || !s.exists) { setSync(true, "作答紀錄存在你的帳號"); return; }
+        const body = s.data() || {};
+        // 合併：雲端有的照雲端；只在這個瀏覽器有的留著並補上去
+        const local = state; let extra = false;
+        state = Object.assign({}, body);
+        Object.keys(local).forEach(k => { if (!body[k]) { state[k] = local[k]; extra = true; } else if ((local[k].at || "") > (body[k].at || "")) { state[k] = local[k]; extra = true; } });
+        try { localStorage.setItem(LS, JSON.stringify(state)); } catch (e) {}
+        if (extra) dbDoc.set(JSON.parse(JSON.stringify(state))).catch(() => {});
+        setSync(true, "作答紀錄存在你的帳號");
+        if (!document.activeElement || !/TEXTAREA|INPUT/.test(document.activeElement.tagName)) render();
+      }, () => setSync(false, "暫時連不到帳號，先存在這個瀏覽器"));
+    } catch (e) {}
+  })();
+
+  // ---------- 計時器（一個頁面一個）
+  let tick = null;
+  function stopTimer() { clearInterval(tick); tick = null; }
+  function timer(elId, minutes) {
+    stopTimer();
+    const el = document.getElementById(elId); if (!el) return;
+    let left = minutes * 60;
+    const show = () => { const a = Math.abs(left); el.textContent = (left < 0 ? "-" : "") + Math.floor(a / 60) + ":" + String(a % 60).padStart(2, "0"); el.classList.toggle("over", left < 0); };
+    show(); tick = setInterval(() => { left--; show(); if (!document.body.contains(el)) stopTimer(); }, 1000);
+  }
+  const words = t => (String(t || "").trim().match(/[A-Za-z0-9'’-]+/g) || []).length;
+
+  // ---------- 圖表（SVG）
+  const COLORS = ["var(--c1)", "var(--c2)", "var(--c3)", "var(--c4)", "var(--c5)", "var(--c6)"];
+  const legend = names => '<div class="legend">' + names.map((n, i) => '<span><i style="background:' + COLORS[i] + '"></i>' + esc(n) + "</span>").join("") + "</div>";
+  function axes(W, H, P, max, unit) {
+    let s = "";
+    for (let i = 0; i <= 5; i++) {
+      const v = max * i / 5, y = H - P.b - (H - P.t - P.b) * i / 5;
+      s += '<line class="grid" x1="' + P.l + '" x2="' + (W - P.r) + '" y1="' + y + '" y2="' + y + '"/><text x="' + (P.l - 6) + '" y="' + (y + 4) + '" text-anchor="end">' + (+v.toFixed(1)) + "</text>";
+    }
+    return s + '<text x="' + P.l + '" y="' + (P.t - 8) + '" text-anchor="start">' + esc(unit || "") + "</text>";
+  }
+  function chart(t) {
+    const c = t.chart, W = 640, H = 320, P = { l: 48, r: 16, t: 28, b: 36 };
+    const yOf = v => H - P.b - (H - P.t - P.b) * v / c.max;
+    if (t.kind === "line") {
+      const xOf = i => P.l + (W - P.l - P.r) * (i + .5) / c.x.length;
+      let s = axes(W, H, P, c.max, c.unit);
+      c.x.forEach((x, i) => s += '<text x="' + xOf(i) + '" y="' + (H - P.b + 18) + '" text-anchor="middle">' + esc(x) + "</text>");
+      c.series.forEach((se, k) => {
+        s += '<polyline fill="none" stroke="' + COLORS[k] + '" stroke-width="2.5" points="' + se.v.map((v, i) => xOf(i) + "," + yOf(v)).join(" ") + '"/>';
+        se.v.forEach((v, i) => s += '<circle cx="' + xOf(i) + '" cy="' + yOf(v) + '" r="3.5" fill="' + COLORS[k] + '"><title>' + esc(se.name + " " + c.x[i] + "：" + v) + "</title></circle>");
+      });
+      return '<div class="scroll"><svg viewBox="0 0 ' + W + " " + H + '" width="100%" style="max-width:' + W + 'px" role="img" aria-label="' + esc(t.title) + '">' + s + "</svg></div>" + legend(c.series.map(x => x.name));
+    }
+    if (t.kind === "bar") {
+      const n = c.series.length, gw = (W - P.l - P.r) / c.x.length, bw = gw * .7 / n;
+      let s = axes(W, H, P, c.max, c.unit);
+      c.x.forEach((x, i) => {
+        s += '<text x="' + (P.l + gw * (i + .5)) + '" y="' + (H - P.b + 18) + '" text-anchor="middle">' + esc(x) + "</text>";
+        c.series.forEach((se, k) => { const v = se.v[i], x0 = P.l + gw * i + gw * .15 + bw * k; s += '<rect x="' + x0 + '" y="' + yOf(v) + '" width="' + (bw - 2) + '" height="' + (yOf(0) - yOf(v)) + '" fill="' + COLORS[k] + '" rx="2"><title>' + esc(se.name + " " + x + "：" + v) + "</title></rect>"; });
+      });
+      return '<div class="scroll"><svg viewBox="0 0 ' + W + " " + H + '" width="100%" style="max-width:' + W + 'px" role="img" aria-label="' + esc(t.title) + '">' + s + "</svg></div>" + legend(c.series.map(x => x.name));
+    }
+    if (t.kind === "pie") {
+      const pie = p => {
+        const R = 90, C = 100; let a0 = -Math.PI / 2, s = "";
+        const tot = p.v.reduce((a, x) => a + x[1], 0);
+        p.v.forEach(([name, v], k) => {
+          const a1 = a0 + 2 * Math.PI * v / tot, big = a1 - a0 > Math.PI ? 1 : 0, am = (a0 + a1) / 2;
+          s += '<path d="M' + C + "," + C + " L" + (C + R * Math.cos(a0)) + "," + (C + R * Math.sin(a0)) + " A" + R + "," + R + " 0 " + big + " 1 " + (C + R * Math.cos(a1)) + "," + (C + R * Math.sin(a1)) + ' Z" fill="' + COLORS[k] + '" stroke="var(--paper)" stroke-width="1.5"><title>' + esc(name + "：" + v + "%") + "</title></path>";
+          s += '<text x="' + (C + R * .65 * Math.cos(am)) + '" y="' + (C + R * .65 * Math.sin(am) + 4) + '" text-anchor="middle" style="fill:#fff;font-weight:600">' + v + "%</text>";
+          a0 = a1;
+        });
+        return '<figure><svg viewBox="0 0 200 200" width="220" role="img" aria-label="' + esc(p.name) + '">' + s + "</svg><figcaption><b>" + esc(p.name) + "</b></figcaption></figure>";
+      };
+      return '<div class="pies">' + c.pies.map(pie).join("") + "</div>" + legend(c.pies[0].v.map(x => x[0]));
+    }
+    if (t.kind === "table") return '<div class="scroll"><table class="data"><thead><tr>' + c.head.map(h => "<th>" + esc(h) + "</th>").join("") + "</tr></thead><tbody>" + c.rows.map(r => "<tr>" + r.map(x => "<td>" + esc(x) + "</td>").join("") + "</tr>").join("") + "</tbody></table></div>";
+    if (t.kind === "process") return '<ol class="process">' + c.steps.map((x, i) => (i ? '<li class="arr" aria-hidden="true">→</li>' : "") + "<li><b>" + (i + 1) + "</b>" + esc(x) + "</li>").join("") + "</ol>";
+    return "";
+  }
+
+  // ---------- 寫作
+  const KIND = { line: "折線圖", bar: "長條圖", pie: "圓餅圖", table: "表格", process: "流程圖" };
+  function status(id) {
+    const r = rec(id);
+    if (r.score != null) return '<span class="done">✓ ' + esc(r.score) + "</span>";
+    if (r.done) return '<span class="done">✓ 寫過' + (r.words ? "（" + r.words + " 字）" : "") + "</span>";
+    if (r.text || r.notes) return '<span class="muted">草稿</span>';
+    return '<span class="muted">未做</span>';
+  }
+  let fTopic = "", fType = "";
+  function listW1() {
+    return '<div class="note">Task 1：20 分鐘、至少 150 字。先寫一句改寫題目＋一段總覽（overview），再分兩段寫細節；不要寫原因或個人意見。</div>'
+      + '<ul class="list">' + D.t1.map(t => '<li><a href="#' + t.id + '"><span class="t"><span class="tag">' + KIND[t.kind] + "</span>" + esc(t.title) + '</span><span class="m">' + esc(t.prompt.split("\n")[0]) + '</span><span class="s">' + status(t.id) + "</span></a></li>").join("") + "</ul>";
+  }
+  function listW2() {
+    const topics = [...new Set(D.t2.map(t => t.topic))], types = [...new Set(D.t2.map(t => t.type))];
+    const xs = D.t2.filter(t => (!fTopic || t.topic === fTopic) && (!fType || t.type === fType));
+    const n = D.t2.filter(t => rec(t.id).done).length;
+    return '<div class="note">Task 2：40 分鐘、至少 250 字。四段式：引言（改寫題目＋立場）→ 主體段 ×2（論點＋解釋＋例子）→ 結論。題目一定要全部回答（兩問題型要兩題都答）。</div>'
+      + '<div class="toolbar"><select id="f-topic" aria-label="主題"><option value="">全部主題</option>' + topics.map(x => '<option' + (x === fTopic ? " selected" : "") + ">" + esc(x) + "</option>").join("") + '</select>'
+      + '<select id="f-type" aria-label="題型"><option value="">全部題型</option>' + types.map(x => '<option' + (x === fType ? " selected" : "") + ">" + esc(x) + "</option>").join("") + '</select>'
+      + '<span class="grow"></span><span class="muted small">已寫 ' + n + " / " + D.t2.length + ' 題</span><button class="btn" id="rand">隨機一題</button></div>'
+      + '<ul class="list">' + xs.map(t => '<li><a href="#' + t.id + '"><span class="t"><span class="tag">' + esc(t.topic) + '</span><span class="tag">' + esc(t.type) + '</span></span><span class="m en" style="font-size:.9rem">' + esc(t.q) + '</span><span class="s">' + status(t.id) + "</span></a></li>").join("") + "</ul>";
+  }
+  function writeView(t, task) {
+    const r = rec(t.id), min = task === 1 ? 20 : 40, need = task === 1 ? 150 : 250;
+    const list = task === 1 ? D.t1 : D.t2, i = list.indexOf(t), prev = list[i - 1], next = list[i + 1];
+    let h = '<div class="crumb"><a href="#w' + task + '">← Task ' + task + ' 題目列表</a></div><div class="card">';
+    h += "<h2>Writing Task " + task + (task === 1 ? "・" + esc(t.title) : "・" + esc(t.topic) + "／" + esc(t.type)) + "</h2>";
+    h += '<p class="muted small">You should spend about ' + min + " minutes on this task. Write at least " + need + " words.</p>";
+    h += '<div class="en">' + esc(task === 1 ? t.prompt : t.q + "\n\nGive reasons for your answer and include any relevant examples from your own knowledge or experience.") + "</div>";
+    if (task === 1) h += '<div style="margin-top:12px">' + chart(t) + "</div>";
+    h += '<details class="hint"><summary>寫作提示（先自己想再看）</summary>' + esc(t.hint) + "</details></div>";
+    h += '<div class="card"><div class="toolbar" style="margin-top:0"><button class="btn primary" id="go">開始計時 ' + min + ' 分鐘</button><span class="timer" id="tm">' + min + ':00</span><span class="grow"></span><span class="meter" id="wc"></span></div>'
+      + '<textarea id="essay" spellcheck="false" placeholder="在這裡寫作文（自動存檔）">' + esc(r.text || "") + "</textarea>"
+      + '<div class="toolbar"><label class="small"><input type="checkbox" id="dn"' + (r.done ? " checked" : "") + "> 寫完了</label>"
+      + '<label class="small">自評分數 <select id="sc"><option value="">—</option>' + ["4", "4.5", "5", "5.5", "6", "6.5", "7", "7.5", "8", "8.5", "9"].map(x => "<option" + (r.score === x ? " selected" : "") + ">" + x + "</option>").join("") + "</select></label>"
+      + '<span class="grow"></span><button class="btn" id="copy">複製題目＋作文（貼給 AI 批改）</button></div>'
+      + '<h3>批改筆記</h3><textarea class="sm" id="notes" placeholder="AI 或老師的批改重點、要改的句子、好用的句型">' + esc(r.notes || "") + "</textarea></div>";
+    h += '<div class="toolbar">' + (prev ? '<a class="btn" href="#' + prev.id + '">← 上一題</a>' : "") + '<span class="grow"></span>' + (next ? '<a class="btn" href="#' + next.id + '">下一題 →</a>' : "") + "</div>";
+    main.innerHTML = h;
+    const ta = document.getElementById("essay"), wc = document.getElementById("wc");
+    const upd = () => { const n = words(ta.value); wc.textContent = n + " / " + need + " words"; wc.classList.toggle("ok", n >= need); return n; };
+    upd();
+    ta.addEventListener("input", () => { const n = upd(); setRec(t.id, { text: ta.value, words: n || null }); });
+    document.getElementById("notes").addEventListener("input", e => setRec(t.id, { notes: e.target.value }));
+    document.getElementById("dn").addEventListener("change", e => setRec(t.id, { done: e.target.checked ? 1 : null }));
+    document.getElementById("sc").addEventListener("change", e => setRec(t.id, { score: e.target.value || null, done: e.target.value ? 1 : rec(t.id).done }));
+    document.getElementById("go").addEventListener("click", () => { timer("tm", min); ta.focus(); });
+    document.getElementById("copy").addEventListener("click", e => {
+      const c = task === 1 ? t.chart : null;
+      const data = !c ? "" : t.kind === "table" ? "\n\n" + [c.head].concat(c.rows).map(r => r.join(" | ")).join("\n") : t.kind === "process" ? "\n\n" + c.steps.map((s, i) => (i + 1) + ". " + s).join("\n") : t.kind === "pie" ? "\n\n" + c.pies.map(p => p.name + ": " + p.v.map(x => x[0] + " " + x[1] + "%").join(", ")).join("\n") : "\n\n(" + c.unit + ") " + c.x.join(" / ") + "\n" + c.series.map(s => s.name + ": " + s.v.join(" / ")).join("\n");
+      const txt = "請用雅思 Writing Task " + task + " 的四項評分標準（Task Achievement/Response、Coherence and Cohesion、Lexical Resource、Grammatical Range and Accuracy）批改這篇作文，各給分數、指出錯誤並示範改寫，最後給一篇 7 分以上的範文。\n\n【題目】\n" + (task === 1 ? t.prompt + data : t.q) + "\n\n【我的作文】（" + words(ta.value) + " words）\n" + ta.value;
+      navigator.clipboard.writeText(txt).then(() => { e.target.textContent = "已複製 ✓"; setTimeout(() => e.target.textContent = "複製題目＋作文（貼給 AI 批改）", 1500); });
+    });
+  }
+
+  // ---------- 口說
+  function listSp() {
+    let h = '<div class="note">考試流程：Part 1 日常問答 4–5 分鐘 → Part 2 拿到題卡，準備 1 分鐘、說 1–2 分鐘 → Part 3 依 Part 2 主題深入討論 4–5 分鐘。建議用手機錄音，聽回放找停頓和文法錯誤。</div>';
+    h += "<h3>Part 1（日常問答）</h3>" + '<ul class="list">' + D.p1.map((p, i) => '<li><a href="#p1-' + i + '"><span class="t">' + esc(p.topic) + '</span><span class="m">' + p.qs.length + ' 題</span><span class="s">' + status("p1-" + i) + "</span></a></li>").join("") + "</ul>";
+    h += "<h3>Part 2 題卡＋Part 3 延伸</h3>" + '<ul class="list">' + D.p2.map(p => '<li><a href="#' + p.id + '"><span class="t en" style="font-size:.95rem">' + esc(p.title) + '</span><span class="m">Part 3：' + p.p3.length + ' 題</span><span class="s">' + status(p.id) + "</span></a></li>").join("") + "</ul>";
+    return h;
+  }
+  function spView(id) {
+    const r = rec(id);
+    let h = '<div class="crumb"><a href="#sp">← 口說題目列表</a></div><div class="card">';
+    if (id.startsWith("p1-")) {
+      const p = D.p1[+id.slice(3)];
+      h += "<h2>Part 1・" + esc(p.topic) + '</h2><ol class="qs">' + p.qs.map(q => "<li>" + esc(q) + "</li>").join("") + "</ol>"
+        + '<p class="hint">每題回答 2–3 句：直接回答 → 原因或細節 → 例子。不要只答 Yes / No。</p>';
+    } else {
+      const p = D.p2.find(x => x.id === id);
+      h += '<h2>Part 2</h2><div class="cue"><b>' + esc(p.title) + "</b><br>You should say:<ul>" + p.bullets.map(b => "<li>" + esc(b) + "</li>").join("") + "</ul></div>"
+        + '<div class="toolbar"><button class="btn primary" id="prep">準備 1 分鐘</button><button class="btn" id="talk">開始說 2 分鐘</button><span class="timer" id="tm">1:00</span></div>'
+        + '<h3>Part 3 延伸討論</h3><ol class="qs">' + p.p3.map(q => "<li>" + esc(q) + "</li>").join("") + "</ol>"
+        + '<p class="hint">Part 3 要講「一般人／社會」而不是自己：給觀點 → 解釋原因 → 舉例或比較（過去 vs 現在、年輕人 vs 長輩）。</p>';
+    }
+    h += '</div><div class="card"><h3 style="margin-top:0">我的筆記（關鍵字、好用句型、錄音後要改的地方）</h3><textarea class="sm" id="notes">' + esc(r.notes || "") + '</textarea><div class="toolbar"><label class="small"><input type="checkbox" id="dn"' + (r.done ? " checked" : "") + "> 練過了</label></div></div>";
+    main.innerHTML = h;
+    document.getElementById("notes").addEventListener("input", e => setRec(id, { notes: e.target.value }));
+    document.getElementById("dn").addEventListener("change", e => setRec(id, { done: e.target.checked ? 1 : null }));
+    const pr = document.getElementById("prep"); if (pr) { pr.onclick = () => timer("tm", 1); document.getElementById("talk").onclick = () => timer("tm", 2); }
+  }
+
+  // ---------- 閱讀
+  const norm = s => String(s || "").trim().toLowerCase().replace(/\s+/g, " ").replace(/^(the|a|an) /, "");
+  const isRight = (q, v) => Array.isArray(q.a) ? q.a.some(a => norm(a) === norm(v)) : norm(q.a) === norm(v);
+  function listRd() {
+    return '<div class="note">每篇限時 20 分鐘、13 題（正式考試 3 篇共 60 分鐘、40 題，沒有額外時間抄答案）。對完答案後把題目和原文的同義替換找出來。</div>'
+      + '<ul class="list">' + D.rd.map(r => '<li><a href="#' + r.id + '"><span class="t en">' + esc(r.title) + '</span><span class="m">' + r.groups.map(g => ({ tfng: "是非（T/F/NG）", ynng: "觀點（Y/N/NG）", mc: "選擇", gap: "填空", match: "配對" }[g.type])).join("・") + '</span><span class="s">' + (rec(r.id).score != null ? '<span class="done">✓ ' + rec(r.id).score + "</span>" : status(r.id)) + "</span></a></li>").join("") + "</ul>";
+  }
+  function rdView(R) {
+    const r = rec(R.id), ans = r.ans || {}, checked = !!r.checked, total = R.groups.reduce((a, g) => a + g.qs.length, 0);
+    let h = '<div class="crumb"><a href="#rd">← 閱讀文章列表</a></div>';
+    h += '<div class="toolbar"><h2 style="margin:0">' + esc(R.title) + '</h2><span class="grow"></span><button class="btn primary" id="go">開始計時 ' + R.min + ' 分鐘</button><span class="timer" id="tm">' + R.min + ":00</span></div>";
+    h += '<div class="reading"><div class="card pass" style="margin-top:0">' + R.paras.map(p => "<p>" + (p.l ? '<b class="pl">' + p.l + "</b>" : "") + esc(p.t) + "</p>").join("") + "</div><div>";
+    R.groups.forEach(g => {
+      h += '<div class="card grp" style="margin-top:0"><div class="ins">' + esc(g.ins) + "</div>";
+      if (g.type === "match" && g.opts && g.opts[0].length > 2) h += '<div class="opts">' + g.opts.map(o => "<div>" + esc(o) + "</div>").join("") + "</div>";
+      g.qs.forEach(q => {
+        const v = ans[q.n] || "", st = checked ? (isRight(q, v) ? " ok" : " bad") : "";
+        h += '<div class="rq' + st + '"><div class="qt"><b>' + q.n + "</b>" + esc(q.q) + '</div><div class="ctl">';
+        const choices = g.type === "tfng" ? ["TRUE", "FALSE", "NOT GIVEN"] : g.type === "ynng" ? ["YES", "NO", "NOT GIVEN"] : g.type === "mc" ? q.opts.map(o => o[0]) : g.type === "match" ? g.opts.map(o => o.split(/\s+/)[0]) : null;
+        if (g.type === "mc") h += '<div class="opts" style="width:100%">' + q.opts.map(o => "<div>" + esc(o) + "</div>").join("") + "</div>";
+        if (choices) choices.forEach(c => h += '<label class="ch"><input type="radio" name="q' + q.n + '" value="' + esc(c) + '"' + (v === c ? " checked" : "") + (checked ? " disabled" : "") + ">" + esc(c) + "</label>");
+        else h += '<input type="text" data-n="' + q.n + '" value="' + esc(v) + '"' + (checked ? " disabled" : "") + ' autocomplete="off" spellcheck="false">';
+        h += "</div>";
+        if (checked) h += '<div class="ex">' + (isRight(q, v) ? "✓" : "✗ 正確答案：<b>" + esc(Array.isArray(q.a) ? q.a.join(" / ") : q.a) + "</b>") + "　" + esc(q.ex) + "</div>";
+        h += "</div>";
+      });
+      h += "</div>";
+    });
+    h += '<div class="card" style="margin-top:0"><div class="toolbar" style="margin:0">' + (checked ? '<span class="score">' + r.score + '</span><span class="grow"></span><button class="btn" id="reset">清除重做</button>' : '<span class="muted small">已作答 ' + Object.keys(ans).filter(k => ans[k]).length + " / " + total + '</span><span class="grow"></span><button class="btn primary" id="check">交卷對答案</button>') + "</div></div>";
+    h += "</div></div>";
+    main.innerHTML = h;
+    document.getElementById("go").onclick = () => timer("tm", R.min);
+    const put = (n, v) => { const a = Object.assign({}, rec(R.id).ans || {}); a[n] = v; setRec(R.id, { ans: a }); };
+    main.querySelectorAll('.rq input[type=radio]').forEach(x => x.addEventListener("change", () => put(x.name.slice(1), x.value)));
+    main.querySelectorAll('.rq input[type=text]').forEach(x => x.addEventListener("input", () => put(x.dataset.n, x.value)));
+    const ck = document.getElementById("check");
+    if (ck) ck.onclick = () => {
+      const a = rec(R.id).ans || {}; let ok = 0;
+      R.groups.forEach(g => g.qs.forEach(q => { if (isRight(q, a[q.n])) ok++; }));
+      stopTimer(); setRec(R.id, { checked: 1, done: 1, score: ok + " / " + total }); render();
+    };
+    const rs = document.getElementById("reset");
+    if (rs) rs.onclick = () => { if (confirm("清除這篇的作答，重新做一次？")) { setRec(R.id, { ans: null, checked: null, score: null }); render(); } };
+  }
+
+  // ---------- 官方免費練習
+  function offView() {
+    return '<div class="note">雅思官方不公開考過的題目，所以網路上沒有合法的「歷屆真題」題庫；最接近真題的是劍橋雅思真題書（讀書計畫裡的「劍橋第 N 本」）。以下是官方免費的練習，聽力有音檔，考前至少做一次電腦考體驗。</div>'
+      + '<ul class="links">' + D.links.map(l => '<li><a href="' + esc(l.url) + '" target="_blank" rel="noopener">' + esc(l.name) + ' ↗</a><br><span class="muted small">' + esc(l.note) + "</span></li>").join("") + "</ul>";
+  }
+
+  // ---------- 路由
+  function render() {
+    stopTimer();
+    const h = decodeURIComponent(location.hash.slice(1)) || "w2";
+    let tab = h;
+    if (h.startsWith("t1-")) tab = "w1"; else if (h.startsWith("t2-")) tab = "w2"; else if (/^p[12]-/.test(h)) tab = "sp"; else if (h.startsWith("rd-")) tab = "rd";
+    document.querySelectorAll("#tabs a[data-tab]").forEach(a => { if (a.dataset.tab === tab) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); });
+    const t1 = D.t1.find(x => x.id === h), t2 = D.t2.find(x => x.id === h), rd = D.rd.find(x => x.id === h);
+    if (t1) return writeView(t1, 1);
+    if (t2) return writeView(t2, 2);
+    if (rd) return rdView(rd);
+    if (/^p1-\d+$/.test(h) && D.p1[+h.slice(3)]) return spView(h);
+    if (D.p2.some(x => x.id === h)) return spView(h);
+    main.innerHTML = tab === "w1" ? listW1() : tab === "sp" ? listSp() : tab === "rd" ? listRd() : tab === "off" ? offView() : listW2();
+    if (tab === "w2") {
+      document.getElementById("f-topic").onchange = e => { fTopic = e.target.value; render(); };
+      document.getElementById("f-type").onchange = e => { fType = e.target.value; render(); };
+      document.getElementById("rand").onclick = () => { const xs = D.t2.filter(t => (!fTopic || t.topic === fTopic) && (!fType || t.type === fType)); const pool = xs.filter(t => !rec(t.id).done); const p = (pool.length ? pool : xs)[Math.floor(Math.random() * (pool.length ? pool : xs).length)]; if (p) location.hash = p.id; };
+    }
+  }
+  window.addEventListener("hashchange", () => { render(); window.scrollTo(0, 0); });
+  render();
+})();
+</script>
+<script src="../../apps/embed.js?v=84fc0e08"></script>
+</body>
+</html>
