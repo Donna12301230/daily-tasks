@@ -941,25 +941,51 @@ table.pm td.c-key { text-align: center }
     [/波隆那|Bologna/i, "波隆那插畫展（2028）", "2027-07-01", "2027-10-05", "待確認：2027 屆已截止；2025 屆是 2024/10/12 截止。一套剛好 5 張，€25＋稅"],
     [/好繪芽/, "好繪芽獎（第五屆）", "", "2028-10-10", "待確認：每兩年一次，第四屆 2026/9/14～10/11 徵件，高市圖國際繪本中心主辦。不確定收不收出版過的人：(07)536-0238 分機 1161、1162"]
   ];
+  // 同一場比賽在平台其他地方（工作台事項、別的任務、里程碑、考試）也有的話不刪，記在這個任務的備註裡讓妳自己決定；
+  // 已經跟這個任務連動的工作台事項（link）不算重複，改到期日時一起改（syncLinkedDate）
+  function illusElsewhere(re, W, skip) {
+    const f = d => (isDate(d) ? d.slice(0, 4) + "/" + Number(d.slice(5, 7)) + "/" + Number(d.slice(8)) : "沒有日期");
+    const out = [];
+    W.items.forEach(it => { if (!skip.has(it.link || "") && re.test(String(it.title || ""))) out.push("工作台 " + f(it.date) + "「" + it.title + "」"); });
+    arr("tasks").forEach(t => {
+      if (skip.has("t:" + t.id) || !re.test(t.t || "")) return;
+      const where = t.proj && S.projects[t.proj] ? "專案「" + S.projects[t.proj].name + "」" : t.goal && S.goals[t.goal] ? "學習目標「" + S.goals[t.goal].name + "」" : "任務清單";
+      out.push(where + "「" + t.t + "」" + (isDate(t.due) ? "（期限 " + f(t.due) + "）" : ""));
+    });
+    arr("projects").forEach(p => (p.ms || []).forEach(m => { if (!skip.has("m:" + p.id + ":" + m.id) && re.test(m.t || "")) out.push("專案「" + p.name + "」里程碑 " + f(m.date) + "「" + m.t + "」"); }));
+    arr("exams").forEach(e => { if (re.test(e.name || e.t || "")) out.push("考試 " + f(e.date) + "「" + (e.name || e.t) + "」"); });
+    return out;
+  }
   function addIllusAwards() {
-    if (!live || !canWrite || !db || firstSeen.size < COLS.length + 1) return;
+    if (!live || !canWrite || !db || firstSeen.size < COLS.length + 1 || !wbDb || !wbFresh) return;
     const p = arr("projects").find(x => String(x.name || "").trim() === "插畫與繪本比賽" && !x.illus2027);
-    if (!p) return;
+    const W = p && wbData();
+    if (!p || !W) return;
     const t0 = today(), mine = arr("tasks").filter(t => t.proj === p.id), board = modOfType(p.area, "projectBoard") || "";
-    let nNew = 0, nFix = 0;
+    const skip = new Set(mine.map(t => "t:" + t.id)), ms = clone(p.ms || []);
+    // 跟任務同名同一天的里程碑＝同一件事（sameTM）：任務改日期時里程碑一起移，不然會變成兩筆
+    const twinMs = t => ms.filter(m => sameTM(t, p.id, m));
+    mine.forEach(t => twinMs(t).forEach(m => skip.add("m:" + p.id + ":" + m.id)));
+    let msCh = false;
+    let nNew = 0, nFix = 0, nDup = 0;
     patch("projects", p.id, { illus2027: t0 }, true);
     ILLUS.forEach(([re, name, start, due, note]) => {
       const s = start === "TODAY" ? t0 : start, t = mine.find(x => re.test(x.t || ""));
+      const dup = illusElsewhere(re, W, skip);
+      const full = note + (dup.length ? "\n⚠ 其他地方也有（看是不是重複，重複的話刪掉那一邊）：" + dup.join("；") : "");
+      if (dup.length) nDup++;
       if (t) {
         const p2 = { due };
         if (s && !isDate(t.start)) p2.start = s;
-        if (!String(t.note || "").includes(note)) p2.note = t.note ? t.note + "\n" + note : note;
-        patch("tasks", t.id, p2, true); nFix++;
+        if (!String(t.note || "").includes(note)) p2.note = t.note ? t.note + "\n" + full : full;
+        twinMs(t).forEach(m => { if (m.date !== due) { m.date = due; msCh = true; syncLinkedDate("m:" + p.id + ":" + m.id, due); } });
+        patch("tasks", t.id, p2, true); syncLinkedDate("t:" + t.id, due); nFix++;
       } else {
-        put("tasks", uid("t"), { t: name, st: "todo", start: s, due, pri: 0, proj: p.id, mod: board, at: t0, note }); nNew++;
+        put("tasks", uid("t"), { t: name, st: "todo", start: s, due, pri: 0, proj: p.id, mod: board, at: t0, note: full }); nNew++;
       }
     });
-    toast("「插畫與繪本比賽」排好了：更新 " + nFix + " 項、新增 " + nNew + " 項（標「待確認」的是照去年推的日期）");
+    if (msCh) patch("projects", p.id, { ms }, true);
+    toast("「插畫與繪本比賽」排好了：更新 " + nFix + " 項、新增 " + nNew + " 項" + (nDup ? "；" + nDup + " 場在其他地方也有，寫在那一項的備註（⚠）" : "；其他地方沒有重複"));
   }
   function afterLive() { upgradeCfg(); addIpas(); addIpas2(); addStudyProg(); mergeExamPrep(); fillProjCats(); makeIgProjects(); linkTwins(); addIllusAwards(); }
   function mergeExamPrep() {
@@ -2725,7 +2751,7 @@ table.pm td.c-key { text-align: center }
     if (!wbDb || wbUnsub) return;
     wbUnsub = wbDb.collection("plan").onSnapshot(qs => {
       const m = {}; qs.docs.forEach(x => { m[x.id] = x.data(); });
-      S.wbDocs = m; wbFresh = !qs.metadata || !qs.metadata.fromCache; fillProjCats(); makeIgProjects(); linkTwins(); schedule();
+      S.wbDocs = m; wbFresh = !qs.metadata || !qs.metadata.fromCache; fillProjCats(); makeIgProjects(); linkTwins(); addIllusAwards(); schedule();
       if (!qs.metadata || !qs.metadata.fromCache) examPlan();
     }, () => schedule());
   }
