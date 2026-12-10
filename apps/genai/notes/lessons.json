@@ -147,6 +147,19 @@
         "VQ-GAN",
         "Skill"
       ]
+    },
+    {
+      "id": "14",
+      "title": "AI 怎麼被教得比較聽話？",
+      "subtitle": "強化學習、RLHF 與對齊",
+      "video": "ot2Ij7X8uW8",
+      "summary": "強化學習沒有標準答案只有分數，讓 AI 自己玩、自己學；LLM 先預訓練，再用 SFT、評分函數和 RLHF 對齊，才變得比較聽話。",
+      "tags": [
+        "強化學習",
+        "Q 函數",
+        "RLHF",
+        "對齊"
+      ]
     }
   ],
   "channel": "https://www.youtube.com/@ive-iveai/streams"
