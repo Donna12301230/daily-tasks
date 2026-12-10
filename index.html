@@ -573,7 +573,7 @@ table.pm td.c-key { text-align: center }
      互動用 data-act 交給下面的 CLICK / CHANGE 處理。
      類型自己的設定與小清單放在 mods/{模組id}，大量資料各自一個集合。 */
   // 內建網站的版本：改了 apps/ 底下的網站就把這個值換掉，瀏覽器才不會繼續用快取裡的舊版
-  const BUILD = "20261210a";
+  const BUILD = "20261210b";
   const TYPES = {
     today: { label: "今天", desc: "一份清單看完今天：任務、里程碑、考試、工作台的課程與讀書、固定時段。", view: vToday },
     // 總覽的月曆、甘特圖、重要日期共用同一個工作台頁面（frame），只是打開不同的畫面（hash）
@@ -2838,12 +2838,15 @@ table.pm td.c-key { text-align: center }
   // iPAS 初級考前一個月專注 iPAS：雅思寫作、閱讀（含口說）暫停，只留 TSL 單字和聽力
   const ipasSprint = () => { const d = examDate(ipasExam, IPAS_DEF); return [[monthBefore(d), d]]; };
   const LISTEN_AFTER = "2026-12-06";
+  // 雅思從 2027/1/1 開始排（聽力、閱讀、寫作第一次；之前的日子不排雅思）
+  const IELTS_FROM = "2027-01-01";
+  const ieltsAfter = () => addDays(IELTS_FROM, -1);
   // 多益只留 TSL 單字（工作台多益線上標題有 TSL 的事項）；之後接雅思單字書（等書的目錄）
   const VOCAB_RE = /TSL/i;
   const isTsl = it => it.track === "多益" && it.src !== "exam" && !it.review && VOCAB_RE.test(String(it.title || ""));
   const tslEnd = () => { const W = wbData(); let d = LISTEN_AFTER; if (W) W.items.forEach(it => { if (isTsl(it) && it.date > d) d = it.date; }); return d; };
   // 寫作的日子帶一組 AWL（兩週一組，第 1–10 組＝子表 1–10，做完改複習不熟清單）；寫作、閱讀的日子都加口說一小題（劍橋第 1–7 本的口說題輪流）
-  const AWL_FROM = "2026-12-07";   // 這週一起算：兩週一組 AWL，口說題每個平日換一題
+  const AWL_FROM = "2027-01-04";   // 雅思開始那週的週一起算：兩週一組 AWL，口說題每個平日換一題
   const awlNote = d => { const k = Math.floor(Math.round((parse(d) - parse(AWL_FROM)) / 864e5) / 14) + 1; return k > 10 ? "AWL：複習不熟清單（單字 → AWL 學術單字 570）" : "AWL 第 " + Math.max(1, k) + " 組：寫作時用上這組的字（單字 → AWL 學術單字 570）"; };
   const speakNote = d => { const n = Math.max(0, Math.floor(Math.round((parse(d) - parse(AWL_FROM)) / 864e5) / 7) * 5 + (dow(d) + 6) % 7), i = n % 84;
     return "口說一小題：劍橋第" + (1 + Math.floor(i / 12)) + "本 Test " + (1 + Math.floor(i % 12 / 3)) + " Part " + (1 + i % 3) + "（錄音 2 分鐘，聽一次再錄一次）"; };
@@ -2854,11 +2857,11 @@ table.pm td.c-key { text-align: center }
     ipr: { name: "iPAS 中級規劃", line: "iPAS 中級規劃", title: "iPAS 中級規劃 ", track: "iPAS", app: "ipas2App", pack: "even", date: () => examDate(ipas2Exam, IPAS2_DEF), after: () => { const a = addDays(IPAS2_FROM, -1), b = examDate(ipasExam, IPAS_DEF); return a > b ? a : b; } },
     ipd: { name: "iPAS 中級防護", line: "iPAS 中級防護", title: "iPAS 中級防護 ", track: "iPAS", app: "ipas2App", pack: "even", date: () => examDate(ipas2Exam, IPAS2_DEF), after: () => { const a = addDays(IPAS2_FROM, -1), b = examDate(ipasExam, IPAS_DEF); return a > b ? a : b; } },
     // 雅思（劍橋真題，tools/exam_plan.py）：期限考前三週，之後到考前 3 天是整回模考＋隔天檢討（接在聽力那條線）
-    iel1: { name: "雅思聽力", line: "雅思聽力", title: "雅思聽力 ", track: "雅思", app: "", pack: "one", endDays: 21, date: ielts1 },
+    iel1: { name: "雅思聽力", line: "雅思聽力", title: "雅思聽力 ", track: "雅思", app: "", pack: "one", endDays: 21, date: ielts1, after: ieltsAfter },
     iel2: { name: "雅思聽力（第二次）", line: "雅思聽力", title: "雅思聽力 ", track: "雅思", app: "", pack: "one", endDays: 21, date: ielts2, after: ielts1 },
-    ier1: { name: "雅思閱讀", line: "雅思閱讀", title: "雅思閱讀 ", track: "雅思", app: "", pack: "one", endDays: 21, date: ielts1, wd: [2, 4], pause: ipasSprint, extra: d => speakNote(d) },
+    ier1: { name: "雅思閱讀", line: "雅思閱讀", title: "雅思閱讀 ", track: "雅思", app: "", pack: "one", endDays: 21, date: ielts1, after: ieltsAfter, wd: [2, 4], pause: ipasSprint, extra: d => speakNote(d) },
     ier2: { name: "雅思閱讀（第二次）", line: "雅思閱讀", title: "雅思閱讀 ", track: "雅思", app: "", pack: "one", endDays: 21, date: ielts2, after: ielts1, wd: [2, 4], extra: d => speakNote(d) },
-    iew1: { name: "雅思寫作", line: "雅思寫作", title: "雅思寫作 ", track: "雅思", app: "", pack: "one", endDays: 21, date: ielts1, wd: [1, 3, 5], pause: ipasSprint, extra: d => awlNote(d) + "\n" + speakNote(d) },
+    iew1: { name: "雅思寫作", line: "雅思寫作", title: "雅思寫作 ", track: "雅思", app: "", pack: "one", endDays: 21, date: ielts1, after: ieltsAfter, wd: [1, 3, 5], pause: ipasSprint, extra: d => awlNote(d) + "\n" + speakNote(d) },
     iew2: { name: "雅思寫作（第二次）", line: "雅思寫作", title: "雅思寫作 ", track: "雅思", app: "", pack: "one", endDays: 21, date: ielts2, after: ielts1, wd: [1, 3, 5], extra: d => awlNote(d) + "\n" + speakNote(d) },
   };
   const EXAM_SUBJ = SUBJ;
@@ -3206,7 +3209,9 @@ table.pm td.c-key { text-align: center }
       const leftOf = {};
       subs.forEach(s => {
         const mine = W.items.filter(it => it.src === "exam" && subOf(it) === s);
-        const keep0 = mine.filter(it => it.done || it.date <= t0), redo = mine.filter(it => !(it.done || it.date <= t0));
+        // 開始日往後挪了（例如雅思改從 1/1 開始）：開始日以前還沒做的也拿掉，題目放回去重排
+        const st0 = examStartOf(s), kept = it => it.done || (it.date <= t0 && !(SUBJ[s].after && it.date < st0));
+        const keep0 = mine.filter(kept), redo = mine.filter(it => !kept(it));
         // 重複的（以前重排疊出來的）只留一筆，有打勾的優先：同一筆編號出現在兩個月份、同一天標題一樣、或同一天題目一樣都算
         const byKey = {}, keep = [];
         const keysOf = it => [it.id, it.date + "|" + it.title].concat(it.qs && it.qs.length ? [it.date + "|q|" + it.qs.map(q => q[1]).sort().join(",")] : []);
@@ -3467,7 +3472,7 @@ table.pm td.c-key { text-align: center }
       const gid = uid("g");
       put("goals", gid, { mod: studyMod, name: "雅思 7 分", kind: "exam", cat: "檢定", target: IELTS2_DEF, url: "", note: "學術組，目前 5 分；聽力、寫作比較弱。為了碩班雙聯學位，進碩班前先考到。", at: t0 });
       goal = { id: gid, mod: studyMod };
-      [["用一回劍橋真題做完整模考，記下四項分數（起點）", "2026-12-31"], ["AWL 子表 1–10 背完", "2027-05-07"], ["報名雅思第一次", "2027-07-15"],
+      [["用一回劍橋真題做完整模考，記下四項分數（起點）", "2026-12-31"], ["AWL 子表 1–10 背完", "2027-05-23"], ["報名雅思第一次", "2027-07-15"],
        ["雅思第一次 6–6.5 分（放進甄試書審）", IELTS1_DEF], ["報名雅思第二次", "2027-11-15"], ["雅思第二次 7 分", IELTS2_DEF]]
         .forEach(([t, due]) => put("tasks", uid("t"), { t, st: "todo", due, pri: 0, at: t0, goal: gid, mod: studyMod }));
     }
