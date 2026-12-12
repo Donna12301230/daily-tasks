@@ -435,8 +435,8 @@ table.g tr.grp td.nm { box-shadow: inset 4px 0 0 var(--gc, transparent) }
   function addWorkdays(s, n) { let x = s, k = 0; while (k < n) { x = addDays(x, 1); if (!isRest(x)) k++; } return x; }
   // 讀書線：平台排的每日進度（src: "exam"）照科目分線（SUB_LINE），其餘照 track
   // 2026/12 改計畫：雅思是主線、iPAS 初級同步、中山只準備甄試（多益只留 TSL 單字；以前的多益測驗、中山筆試進度不再列）
-  const LINES = ["單字", "雅思聽力", "雅思寫作閱讀", "iPAS", "甄試"];   // 一條線一天一項（同一條線的科目輪流）
-  const LINE_NAME = { "單字": "A 單字（TSL 兩輪→雅思單字書）", "雅思聽力": "B 雅思聽力（劍橋真題＋整回模考）", "雅思寫作閱讀": "C 雅思寫作（一三五）／閱讀（二四）＋口說", "iPAS": "D iPAS（初級管理、技術→中級）", "甄試": "中山甄試（書審資料、面試準備）" };
+  const LINES = ["讀經", "單字", "雅思聽力", "雅思寫作閱讀", "iPAS", "甄試"];   // 一條線一天一項（同一條線的科目輪流）
+  const LINE_NAME = { "讀經": "舊約讀經（一天一份，週末也讀）", "單字": "A 單字（TSL 兩輪→雅思單字書）", "雅思聽力": "B 雅思聽力（劍橋真題＋整回模考）", "雅思寫作閱讀": "C 雅思寫作（一三五）／閱讀（二四）＋口說", "iPAS": "D iPAS（初級管理、技術→中級）", "甄試": "中山甄試（書審資料、面試準備）" };
   const SUB_LINE = { iel1: "雅思聽力", iel2: "雅思聽力", ier1: "雅思寫作閱讀", ier2: "雅思寫作閱讀", iew1: "雅思寫作閱讀", iew2: "雅思寫作閱讀", ipm: "iPAS", ipt: "iPAS", ipr: "iPAS", ipd: "iPAS", cs: "中山筆試（已停）", mis: "中山筆試（已停）", toeic7: "多益（已停）", toeic8: "多益（已停）", toel: "多益（已停）", tovb: "多益（已停）" };
   const subOf = it => it.sub || (/^MIS/.test(it.title || "") ? "mis" : "cs");
   const qApp = it => { const s = subOf(it); return s === "ipr" || s === "ipd" ? "ipas2App" : /^ip/.test(s) ? "ipasApp" : "nsysuApp"; };   // iPAS 中級是另一套
@@ -457,11 +457,11 @@ table.g tr.grp td.nm { box-shadow: inset 4px 0 0 var(--gc, transparent) }
     if (!list.length) { toast("從 " + md(from) + " 起沒有未完成的" + track + "進度"); return; }
     const byDoc = {};
     // 平台排的那幾條線也跳過空大考試週、iPAS 衝刺期（跟平台排的時候同一套），其他線照原本跳過週末與假日
-    const fwd = it => { const r = it.src === "exam" ? examRestOf(subOf(it)) : isRest; let x = it.date, k = 0; while (k < n) { x = addDays(x, 1); if (!r(x)) k++; } return x; };
+    const fwd = it => { const r = it.src === "exam" ? examRestOf(subOf(it)) : track === "讀經" ? () => false : isRest; let x = it.date, k = 0; while (k < n) { x = addDays(x, 1); if (!r(x)) k++; } return x; };   // 讀經每天都讀，往後挪就是照天數挪
     list.forEach(it => { (byDoc[it.bucket] = byDoc[it.bucket] || {})[it.id] = { date: fwd(it), moved: (it.moved || 0) + 1, orig: it.orig || it.date }; });
     Object.keys(byDoc).forEach(doc => write(doc, { items: byDoc[doc] }));
     const pausedS = list.some(it => it.src === "exam" && ["ier1", "iew1"].includes(subOf(it)));   // 雅思寫作、閱讀也跳過 iPAS 衝刺期（考前一個月）
-    toast((LINE_NAME[track] || track) + "：" + list.length + " 項進度往後挪 " + n + " 天（跳過週末與假日" + (list[0].src === "exam" ? "、空大考試週" + (pausedS ? "、iPAS 衝刺期" : "") : "") + "）");
+    toast((LINE_NAME[track] || track) + "：" + list.length + " 項進度往後挪 " + n + " 天" + (track === "讀經" ? "（每天都算）" : "（跳過週末與假日" + (list[0].src === "exam" ? "、空大考試週" + (pausedS ? "、iPAS 衝刺期" : "") : "") + "）"));
   }
   function addItem(date, tag, title, track) {
     title = (title || "").trim(); if (!title) return;
