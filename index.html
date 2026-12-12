@@ -573,7 +573,10 @@ table.pm td.c-key { text-align: center }
      互動用 data-act 交給下面的 CLICK / CHANGE 處理。
      類型自己的設定與小清單放在 mods/{模組id}，大量資料各自一個集合。 */
   // 內建網站的版本：改了 apps/ 底下的網站就把這個值換掉，瀏覽器才不會繼續用快取裡的舊版
-  const BUILD = "20261210b";
+  const BUILD = "20261212a";
+  // 舊約讀經那條線（工作台 track，見下面的 addBibleOT）
+  const BIBLE_TRACK = "讀經", BIBLE_FROM = "2026-12-12", BIBLE_DAY0 = 53;
+  const isBible = it => it.tag === "讀" && it.track === BIBLE_TRACK;
   const TYPES = {
     today: { label: "今天", desc: "一份清單看完今天：任務、里程碑、考試、工作台的課程與讀書、固定時段。", view: vToday },
     // 總覽的月曆、甘特圖、重要日期共用同一個工作台頁面（frame），只是打開不同的畫面（hash）
@@ -1375,7 +1378,8 @@ table.pm td.c-key { text-align: center }
         + P.ms.map(m => { const k = "m:" + m.pid + ":" + m.id; return msRow(m, { acts: (m.done ? "" : ppBtn(k)) + delBtn("msdel:" + m.pid + ":" + m.id, "里程碑") }) + (m.done ? "" : ppBar(k, m.date)); }).join("")
         + P.tasks.slice().sort((a, b) => (a.st === "done") - (b.st === "done") || (b.pri || 0) - (a.pri || 0)).map(t => taskRow(t, { noDue: true, acts: t.st === "done" ? "" : ppBtn("t:" + t.id) }) + (t.st === "done" ? "" : ppBar("t:" + t.id, t.due))).join("")
         + P.posts.map(p => postRow(p, wbMod, false, (p.status === "已發布" ? "" : ppBtn("p:" + p.id)) + delBtn("postdel:" + p.id, "發文")) + ppBar("p:" + p.id, p.date)).join(""))
-      + grp("讀書", P.wb.filter(it => it.tag === "讀").sort((a, b) => (trackOrder(a) < trackOrder(b) ? -1 : trackOrder(a) > trackOrder(b) ? 1 : 0)).map(wbPP).join("") + P.routines.filter(r => !r.time).map(r => routineRow(r, t0)).join(""))
+      + grp("讀經", P.wb.filter(isBible).map(wbPP).join(""))
+      + grp("讀書", P.wb.filter(it => it.tag === "讀" && !isBible(it)).sort((a, b) => (trackOrder(a) < trackOrder(b) ? -1 : trackOrder(a) > trackOrder(b) ? 1 : 0)).map(wbPP).join("") + P.routines.filter(r => !r.time).map(r => routineRow(r, t0)).join(""))
       + grp("每天固定", P.habits.map(x => habitRow(x, t0)).join(""));
     h += '<section class="panel"><div class="ph"><h3>今天</h3><span class="sum">完成 ' + P.done + " / " + P.total + "</span></div>"
       + '<div class="rows">' + (body || '<div class="empty"><b>今天沒有排事情</b>在下面新增一件，或到各模組排日期。</div>') + "</div>" + quickAdd() + "</section>";
@@ -2915,7 +2919,7 @@ table.pm td.c-key { text-align: center }
   function examMasks(W, left) {
     EXAM_MASK = {};
     const t0 = today(), load = {}, busy = {};
-    W.items.forEach(it => { if (it.src === "exam" || it.review || it.tag !== "讀" || !(it.date > t0)) return; load[it.date] = (load[it.date] || 0) + 1; const ln = lineKey(it); if (ln) (busy[ln] = busy[ln] || new Set()).add(it.date); });
+    W.items.forEach(it => { if (it.src === "exam" || it.review || it.tag !== "讀" || it.track === BIBLE_TRACK || !(it.date > t0)) return; load[it.date] = (load[it.date] || 0) + 1; const ln = lineKey(it); if (ln) (busy[ln] = busy[ln] || new Set()).add(it.date); });
     const byLine = {};
     Object.keys(left).forEach(s => { if (left[s].length && LINE_OF[s]) (byLine[LINE_OF[s]] = byLine[LINE_OF[s]] || []).push(s); });
     const prio = ln => byLine[ln].map(s => SUBJ[s].date()).sort()[0];
@@ -3268,6 +3272,21 @@ table.pm td.c-key { text-align: center }
     wbWrite("meta", { vocabAppOff: today() });
     if (n) toast("多益單字拿掉「App」：改了 " + n + " 天");
   }
+  // 一次性：舊約讀經（舊約讀經進度表.xlsx，一天一份），從 Day 053 申命記 1～3 章接著排，2026/12/12 起每天一份（週末也讀）到 2027/9/5 瑪拉基書 3～4 章。
+  // 放進工作台當「讀經」這條線（tag 讀、track 讀經）：今天頁有自己的一組，工作台讀書進度有自己的卡片；不佔每日進度一天 4 項的名額（BIBLE_TRACK、isBible 在上面 BUILD 旁邊）
+  const BIBLE_OT = ["申命記 1～3 章","申命記 4～6 章","申命記 7～9 章","申命記 10～12 章","申命記 13～15 章","申命記 16～18 章","申命記 19～21 章","申命記 22～24 章","申命記 25～27 章","申命記 28～30 章","申命記 31～32 章","申命記 33～34 章","約書亞記 1～3 章","約書亞記 4～6 章","約書亞記 7～9 章","約書亞記 10～12 章","約書亞記 13～15 章","約書亞記 16～18 章","約書亞記 19～21 章","約書亞記 22～24 章","士師記 1～3 章","士師記 4～6 章","士師記 7～9 章","士師記 10～12 章","士師記 13～15 章","士師記 16～18 章","士師記 19～21 章","路得記 1～4 章","撒母耳記上 1～3 章","撒母耳記上 4～6 章","撒母耳記上 7～9 章","撒母耳記上 10～12 章","撒母耳記上 13～15 章","撒母耳記上 16～18 章","撒母耳記上 19～21 章","撒母耳記上 22～24 章","撒母耳記上 25～27 章","撒母耳記上 28～31 章","撒母耳記下 1～3 章","撒母耳記下 4～6 章","撒母耳記下 7～9 章","撒母耳記下 10～12 章","撒母耳記下 13～15 章","撒母耳記下 16～18 章","撒母耳記下 19～21 章","撒母耳記下 22～24 章","列王紀上 1～3 章","列王紀上 4～6 章","列王紀上 7～8 章","列王紀上 9～11 章","列王紀上 12～14 章","列王紀上 15～17 章","列王紀上 18～19 章","列王紀上 20～22 章","列王紀下 1～3 章","列王紀下 4～6 章","列王紀下 7～9 章","列王紀下 10～12 章","列王紀下 13～15 章","列王紀下 16～18 章","列王紀下 19～21 章","列王紀下 22～23 章","列王紀下 24～25 章","歷代志上 1～3 章","歷代志上 4～6 章","歷代志上 7～9 章","歷代志上 10～12 章","歷代志上 13～15 章","歷代志上 16～18 章","歷代志上 19～21 章","歷代志上 22～24 章","歷代志上 25～27 章","歷代志上 28～29 章","歷代志下 1～3 章","歷代志下 4～6 章","歷代志下 7～9 章","歷代志下 10～12 章","歷代志下 13～15 章","歷代志下 16～18 章","歷代志下 19～21 章","歷代志下 22～24 章","歷代志下 25～27 章","歷代志下 28～30 章","歷代志下 31～33 章","歷代志下 34～36 章","以斯拉記 1～3 章","以斯拉記 4～6 章","以斯拉記 7～8 章","以斯拉記 9～10 章","尼希米記 1～3 章","尼希米記 4～6 章","尼希米記 7～9 章","尼希米記 10～11 章","尼希米記 12～13 章","以斯帖記 1～3 章","以斯帖記 4～7 章","以斯帖記 8～10 章","約伯記 1～3 章","約伯記 4～6 章","約伯記 7～9 章","約伯記 10～12 章","約伯記 13～15 章","約伯記 16～18 章","約伯記 19～21 章","約伯記 22～24 章","約伯記 25～28 章","約伯記 29～31 章","約伯記 32～34 章","約伯記 35～37 章","約伯記 38～39 章","約伯記 40～42 章","詩篇 1～3 篇","詩篇 4～6 篇","詩篇 7～9 篇","詩篇 10～12 篇","詩篇 13～15 篇","詩篇 16～18 篇","詩篇 19～21 篇","詩篇 22～24 篇","詩篇 25～27 篇","詩篇 28～30 篇","詩篇 31～33 篇","詩篇 34～36 篇","詩篇 37～39 篇","詩篇 40～42 篇","詩篇 43～45 篇","詩篇 46～48 篇","詩篇 49～51 篇","詩篇 52～54 篇","詩篇 55～57 篇","詩篇 58～60 篇","詩篇 61～63 篇","詩篇 64～66 篇","詩篇 67～69 篇","詩篇 70～72 篇","詩篇 73～75 篇","詩篇 76～78 篇","詩篇 79～81 篇","詩篇 82～84 篇","詩篇 85～87 篇","詩篇 88～89 篇","詩篇 90～92 篇","詩篇 93～95 篇","詩篇 96～98 篇","詩篇 99～101 篇","詩篇 102～104 篇","詩篇 105～106 篇","詩篇 107～109 篇","詩篇 110～112 篇","詩篇 113～115 篇","詩篇 116～118 篇","詩篇 119:1～88","詩篇 119:89～176","詩篇 120～123 篇","詩篇 124～127 篇","詩篇 128～131 篇","詩篇 132～135 篇","詩篇 136～138 篇","詩篇 139～141 篇","詩篇 142～144 篇","詩篇 145～147 篇","詩篇 148～150 篇","箴言 1～3 章","箴言 4～6 章","箴言 7～9 章","箴言 10～12 章","箴言 13～15 章","箴言 16～18 章","箴言 19～21 章","箴言 22～24 章","箴言 25～27 章","箴言 28～29 章","箴言 30～31 章","傳道書 1～3 章","傳道書 4～6 章","傳道書 7～9 章","傳道書 10～12 章","雅歌 1～4 章","雅歌 5～8 章","以賽亞書 1～3 章","以賽亞書 4～6 章","以賽亞書 7～9 章","以賽亞書 10～12 章","以賽亞書 13～15 章","以賽亞書 16～18 章","以賽亞書 19～21 章","以賽亞書 22～24 章","以賽亞書 25～27 章","以賽亞書 28～30 章","以賽亞書 31～33 章","以賽亞書 34～36 章","以賽亞書 37～39 章","以賽亞書 40～42 章","以賽亞書 43～45 章","以賽亞書 46～48 章","以賽亞書 49～51 章","以賽亞書 52～54 章","以賽亞書 55～57 章","以賽亞書 58～60 章","以賽亞書 61～63 章","以賽亞書 64～66 章","耶利米書 1～3 章","耶利米書 4～6 章","耶利米書 7～9 章","耶利米書 10～12 章","耶利米書 13～15 章","耶利米書 16～18 章","耶利米書 19～21 章","耶利米書 22～24 章","耶利米書 25～27 章","耶利米書 28～30 章","耶利米書 31～32 章","耶利米書 33～35 章","耶利米書 36～38 章","耶利米書 39～41 章","耶利米書 42～44 章","耶利米書 45～47 章","耶利米書 48～49 章","耶利米書 50～52 章","耶利米哀歌 1～2 章","耶利米哀歌 3～5 章","以西結書 1～3 章","以西結書 4～6 章","以西結書 7～9 章","以西結書 10～12 章","以西結書 13～15 章","以西結書 16～17 章","以西結書 18～20 章","以西結書 21～23 章","以西結書 24～26 章","以西結書 27～29 章","以西結書 30～32 章","以西結書 33～35 章","以西結書 36～37 章","以西結書 38～39 章","以西結書 40～41 章","以西結書 42～44 章","以西結書 45～46 章","以西結書 47～48 章","但以理書 1～3 章","但以理書 4～6 章","但以理書 7～8 章","但以理書 9～10 章","但以理書 11～12 章","何西阿書 1～3 章","何西阿書 4～6 章","何西阿書 7～9 章","何西阿書 10～12 章","何西阿書 13～14 章","約珥書 1～3 章","阿摩司書 1～3 章","阿摩司書 4～6 章","阿摩司書 7～9 章","俄巴底亞書 1 章、約拿書 1～2 章","約拿書 3～4 章、彌迦書 1 章","彌迦書 2～4 章","彌迦書 5～7 章","那鴻書 1～3 章","哈巴谷書 1～3 章","西番雅書 1～3 章","哈該書 1～2 章","撒迦利亞書 1～3 章","撒迦利亞書 4～6 章","撒迦利亞書 7～9 章","撒迦利亞書 10～12 章","撒迦利亞書 13～14 章","瑪拉基書 1～2 章","瑪拉基書 3～4 章"];
+  function addBibleOT() {
+    const meta = (S.wbDocs || {}).meta || {};
+    if (meta.bibleOT || !canWrite || !wbDb || !live || !wbFresh) return;
+    const t0 = today(), docsP = {};
+    BIBLE_OT.forEach((title, i) => {
+      const d = addDays(BIBLE_FROM, i), n = String(BIBLE_DAY0 + i).padStart(3, "0"), b = "m-" + d.slice(0, 7);
+      (docsP[b] = docsP[b] || { items: {} }).items["bible-ot-" + n] = { date: d, orig: d, tag: "讀", track: BIBLE_TRACK, title, detail: "舊約讀經進度表 Day " + n + "／320", done: false, added: t0 };
+    });
+    Object.keys(docsP).forEach(b => { if ((S.wbDocs || {})[b]) wbWrite(b, docsP[b]); else wbSetDoc(b, docsP[b]); });
+    wbWrite("meta", { bibleOT: t0 });
+    toast("舊約讀經排好了：" + md(BIBLE_FROM) + " 申命記 1～3 章起，每天一份，到 " + md(addDays(BIBLE_FROM, BIBLE_OT.length - 1)) + " 瑪拉基書讀完");
+  }
   // 一次性：報名日期提醒（參考 115 年 iPAS 簡章、116 學年度中山招生時程推估），放進工作台當「截止與交件」的重要事項，會出現在「重要日期」和當天
   const REG_REMIND = [
     ["2027-04-10", "iPAS 初級報名截止（預估）", "參考 115 年：1/1–4/10 報名、5/23 考試。官方公告後以官網為準。"],
@@ -3538,7 +3557,7 @@ table.pm td.c-key { text-align: center }
     return true;
   }
   async function examPlan() {
-    tslTwoRounds(); tslMove(); tslMoveFix(); dropVocabApp(); dropAppVocabItems(); addRegReminders(); addNouReminders(); addNou115b();
+    tslTwoRounds(); tslMove(); tslMoveFix(); dropVocabApp(); dropAppVocabItems(); addRegReminders(); addNouReminders(); addNou115b(); addBibleOT();
     planDedupe(); weekendFix();   // planExtend（排多益第二場、中山筆試）改計畫後不再用
     if (ieltsSwitch()) return;   // 剛改完計畫：等工作台存好、下一次讀到再重排（免得重排時整份重寫月份文件蓋掉剛刪的）
     if ((S.wbDocs && S.wbDocs.meta || {}).examPlan) { examPlanFix(); examPlanFit(); return; }
