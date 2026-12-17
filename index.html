@@ -2816,7 +2816,7 @@ table.pm td.c-key { text-align: center }
      週六、週日（補課日）、假日、空大期中／期末考那一週不排；iPAS 衝刺期中山暫停；延後時同一科後面的整組往後挪。 */
   const EXAM_VER = 9;   // 9：改計畫（雅思為主線，拿掉多益、中山筆試，iPAS 中級改 2028/4），全部重排   // 8： 8：TSL 只認標題有 TSL 的（「Part 6＋單字」不算），挪回誤挪的事項後全部重排一次   // 7：週六也變成補課日，明天起重排   // 題目有變（例如計概加進 C 語言）靠 EXAM_REV 觸發重排   // 3：事項編號改成「科目＋日期」並清掉重複；4：同一天題目一樣、或同一筆在兩個月份的也算重複；5：整份重寫月份文件（之前寫入被拒絕但排程紀錄已寫成功的，要重排一次）
   // EXAM_REV:BEGIN
-  const EXAM_REV = {"ipm": "7d24e606", "ipt": "3248b5c5", "ipr": "cd74b096", "ipd": "ab113623", "iel1": "4a19dbcc", "iel2": "e86d02d1", "ier1": "27ff6b83", "ier2": "bc722175", "iew1": "834a65a6", "iew2": "35472fd7"};
+  const EXAM_REV = {"ipm": "7d24e606", "ipt": "3248b5c5", "ipr": "cd74b096", "ipd": "ab113623", "iel1": "d90ac875", "iel2": "17b21fc2", "ier1": "0d49dfbb", "ier2": "2dad4d07", "iew1": "6516bbd2", "iew2": "3ca9ff6b"};
   // EXAM_REV:END
   const firstExam = (re, not) => arr("exams").filter(e => isDate(e.date) && re.test(e.name || "") && !(not && not.test(e.name || ""))).sort(byDate);
   // 中山資管只準備甄試（2026/12 改計畫）：筆試的計概、MIS 考古題不再排。nsysuExam 留著給舊的一次性整理用
@@ -2849,11 +2849,11 @@ table.pm td.c-key { text-align: center }
   const VOCAB_RE = /TSL/i;
   const isTsl = it => it.track === "多益" && it.src !== "exam" && !it.review && VOCAB_RE.test(String(it.title || ""));
   const tslEnd = () => { const W = wbData(); let d = LISTEN_AFTER; if (W) W.items.forEach(it => { if (isTsl(it) && it.date > d) d = it.date; }); return d; };
-  // 寫作的日子帶一組 AWL（兩週一組，第 1–10 組＝子表 1–10，做完改複習不熟清單）；寫作、閱讀的日子都加口說一小題（劍橋第 1–7 本的口說題輪流）
+  // 寫作的日子帶一組 AWL（兩週一組，第 1–10 組＝子表 1–10，做完改複習不熟清單）；寫作、閱讀的日子都加口說一小題（劍橋 C5–C21 的口說題照順序輪流）
   const AWL_FROM = "2027-01-04";   // 雅思開始那週的週一起算：兩週一組 AWL，口說題每個平日換一題
   const awlNote = d => { const k = Math.floor(Math.round((parse(d) - parse(AWL_FROM)) / 864e5) / 14) + 1; return k > 10 ? "AWL：複習不熟清單（單字 → AWL 學術單字 570）" : "AWL 第 " + Math.max(1, k) + " 組：寫作時用上這組的字（單字 → AWL 學術單字 570）"; };
-  const speakNote = d => { const n = Math.max(0, Math.floor(Math.round((parse(d) - parse(AWL_FROM)) / 864e5) / 7) * 5 + (dow(d) + 6) % 7), i = n % 84;
-    return "口說一小題：劍橋第" + (1 + Math.floor(i / 12)) + "本 Test " + (1 + Math.floor(i % 12 / 3)) + " Part " + (1 + i % 3) + "（錄音 2 分鐘，聽一次再錄一次）"; };
+  const speakNote = d => { const n = Math.max(0, Math.floor(Math.round((parse(d) - parse(AWL_FROM)) / 864e5) / 7) * 5 + (dow(d) + 6) % 7), i = n % 204;
+    return "口說一小題：劍橋 C" + (5 + Math.floor(i / 12)) + " Test " + (1 + Math.floor(i % 12 / 3)) + " Part " + (1 + i % 3) + "（錄音 2 分鐘，聽一次再錄一次）"; };
   const ielts1 = () => examDate(() => ieltsExam(1), IELTS1_DEF), ielts2 = () => examDate(() => ieltsExam(2), IELTS2_DEF);
   const SUBJ = {
     ipm: { name: "iPAS 管理", line: "iPAS 管理", title: "iPAS 管理 ", track: "iPAS", app: "ipasApp", pack: "book", date: () => examDate(ipasExam, IPAS_DEF) },
@@ -3043,7 +3043,7 @@ table.pm td.c-key { text-align: center }
       qs: one ? null : g.map(q => ({ 0: q[0], 1: q[1] })) };   // Firestore 不收陣列裡的陣列，所以每題存成 {0: 題號, 1: 考古題的位置}，讀的時候照樣用 q[0]、q[1]
   }
   // 從 start 起把 groups 排進可讀書的日子，回傳 [排了幾天, 幾天 3 題, 最後一天]
-  // 整回模考（雅思第 8–10 本，tools/exam_plan.py 的 ielts_listen()）接在雅思聽力那條線最後：每天的進度排到期限（考前三週），
+  // 整回模考（雅思 C19–C21，tools/exam_plan.py 的 ielts_listen()）接在雅思聽力那條線最後：每天的進度排到期限（考前三週），
   // 模考排在期限之後到考前 3 天，可讀書的日子平均分給每一份，檢討排在下一個可讀書日。
   const examMockG = g => g[0] && (g[0][3] === "mock" || g[0][3] === "rev");
   function examLayMock(rest, groups, start, end) {
