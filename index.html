@@ -115,6 +115,14 @@ h3.sec { margin: 0; font: 700 1.18rem/1.3 var(--font-display) }
 .row-meta { display: flex; flex-wrap: wrap; gap: 4px 6px; margin-top: 3px }
 .row-acts { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 2px; flex: none }
 .row-edit { padding: 0 14px 12px 42px }
+/* 分份數的任務（例如貼圖 16 張）：1–N 小方塊，點過的填色 */
+.row:has(> .parts) { flex-wrap: wrap }
+.row > .parts { order: 9; flex-basis: 100%; padding-left: 26px }
+.parts { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; margin-top: 4px }
+.parts .pt { min-width: 30px; height: 28px; padding: 0 4px; border: 1px solid var(--line); border-radius: 6px; background: var(--paper); color: var(--ink); font: 600 .8rem/1 var(--font-mono, ui-monospace, monospace); cursor: pointer }
+.parts .pt.on { background: var(--ok); border-color: var(--ok); color: var(--paper) }
+.parts .pt-sum { font-size: .78rem; color: var(--muted); margin-left: 4px; font-variant-numeric: tabular-nums }
+td.c-t .parts .pt { min-width: 26px; height: 24px }
 /* 有考古題連結的列：題號換到標題下方自成一行，標題保有整列寬度 */
 .row.has-qs { flex-wrap: wrap }
 .row.has-qs > .row-main { flex: 1 1 0 }
@@ -573,7 +581,7 @@ table.pm td.c-key { text-align: center }
      互動用 data-act 交給下面的 CLICK / CHANGE 處理。
      類型自己的設定與小清單放在 mods/{模組id}，大量資料各自一個集合。 */
   // 內建網站的版本：改了 apps/ 底下的網站就把這個值換掉，瀏覽器才不會繼續用快取裡的舊版
-  const BUILD = "20261218a";
+  const BUILD = "20261218b";
   // 舊約讀經那條線（工作台 track，見下面的 addBibleOT）
   const BIBLE_TRACK = "讀經", BIBLE_FROM = "2026-12-12", BIBLE_DAY0 = 53;
   const isBible = it => it.tag === "讀" && it.track === BIBLE_TRACK;
@@ -764,6 +772,15 @@ table.pm td.c-key { text-align: center }
     if (ui.confirm === key) return '<span class="confirm"><span class="muted">' + esc(q) + '</span><button class="btn danger sm" data-act="confirm" data-k="' + esc(key) + '">確定刪除</button><button class="btn ghost sm" data-act="unconfirm">取消</button></span>';
     return '<button class="btn ghost sm" data-act="askconfirm" data-k="' + esc(key) + '">' + esc(label) + "</button>";
   }
+  // 分份數的任務（例如貼圖 16 張）：1–N 每一份可以點，點過的算完成，全部點完任務就完成
+  const partsN = t => Math.max(0, Math.min(200, Math.floor(Number(t.parts) || 0)));
+  function partsBar(t) {
+    const n = partsN(t); if (!n) return "";
+    const pd = new Set((t.pd || []).map(Number)), id = esc(t.id), k = [...pd].filter(x => x >= 1 && x <= n).length;
+    let h = '<span class="parts" role="group" aria-label="' + esc(t.t) + ' 分 ' + n + ' 份">';
+    for (let i = 1; i <= n; i++) h += '<button class="pt' + (pd.has(i) ? " on" : "") + '" data-act="tpart" data-id="' + id + '" data-n="' + i + '" aria-pressed="' + pd.has(i) + '" title="第 ' + i + ' 份' + (pd.has(i) ? "（完成，再點一次取消）" : "") + '">' + i + "</button>";
+    return h + '<span class="pt-sum">' + k + " / " + n + "</span></span>";
+  }
   function taskRow(t, o) {
     o = o || {};
     const c = taskCtx(t), done = t.st === "done", id = esc(t.id), k = o.k || "";
@@ -774,7 +791,7 @@ table.pm td.c-key { text-align: center }
     const note = t.note ? '<span class="row-note">' + esc(String(t.note).split(/\n/)[0]) + "</span>" : "";
     const open = ui.tedit === t.id;
     let h = '<div class="row' + (done ? " is-done" : "") + '"><input type="checkbox" id="ck-' + id + k + '" data-act="tdone" data-id="' + id + '"' + chk(done) + ' aria-label="完成：' + esc(t.t) + '">'
-      + '<label class="row-main" for="ck-' + id + k + '"><span class="row-title">' + esc(t.t) + "</span>" + note + (meta ? '<span class="row-meta">' + meta + "</span>" : "") + "</label>"
+      + '<label class="row-main" for="ck-' + id + k + '"><span class="row-title">' + esc(t.t) + "</span>" + note + (meta ? '<span class="row-meta">' + meta + "</span>" : "") + "</label>" + partsBar(t)
       + '<span class="row-acts">' + (o.acts || "") + '<button class="btn ghost sm" data-act="tedit" data-id="' + id + '" aria-expanded="' + open + '">' + (open ? "收起" : "編輯") + "</button></span></div>";
     if (open) h += '<div class="row-edit">' + taskEditor(t) + "</div>";
     return h;
@@ -786,14 +803,15 @@ table.pm td.c-key { text-align: center }
     const projs = area ? arr("projects").filter(p => p.area === area) : [];
     const projSel = t.goal || (!projs.length && !t.proj) ? "" : '<select id="te-p-' + id + '" data-act="tfield" data-id="' + id + '" data-k="proj" aria-label="所屬專案"><option value="">不分專案</option>' + projs.map(p => '<option value="' + esc(p.id) + '"' + sel(t.proj === p.id) + ">" + esc(p.name) + "</option>").join("") + "</select>";
     const priSel = '<label class="inline">優先順序 <select id="te-pri-' + id + '" data-act="tfield" data-id="' + id + '" data-k="pri">' + PRI.map(([v, l]) => '<option value="' + v + '"' + sel(priOf(t) === v) + ">" + l + "</option>").join("") + "</select></label>";
-    if (o.compact) return '<div class="cedit pm-cedit">' + (projSel ? '<label class="field"><span>所屬專案</span>' + projSel + "</label>" : "")
+const partsF = '<label class="inline">分幾份 <input type="number" min="0" max="200" id="te-pt-' + id + '" value="' + (partsN(t) || "") + '" placeholder="例如 16" style="width:90px" data-act="tfield" data-id="' + id + '" data-k="parts" title="填了會出現 1–N 可以一份一份點完成；不分就留空"></label>';
+    if (o.compact) return '<div class="cedit pm-cedit">' + (projSel ? '<label class="field"><span>所屬專案</span>' + projSel + "</label>" : "") + partsF
       + '<label class="field"><span>備註（可以寫很多行）</span><textarea id="te-n-' + id + '" rows="3" data-act="tfield" data-id="' + id + '" data-k="note" placeholder="備註">' + esc(t.note || "") + "</textarea></label>"
       + '<div class="btnrow">' + confirmBtn("tdel:" + t.id, "刪除任務", "確定刪除這個任務？") + '<span class="grow"></span><button class="btn sm" data-act="tedit" data-id="' + id + '">收起</button></div></div>';
     return '<div class="cedit"><input type="text" id="te-t-' + id + '" value="' + esc(t.t) + '" data-act="tfield" data-id="' + id + '" data-k="t" aria-label="任務名稱">'
       + '<div class="r2"><label class="inline">開始 <input type="date" id="te-s-' + id + '" value="' + esc(t.start || "") + '" data-act="tfield" data-id="' + id + '" data-k="start"></label>'
       + '<label class="inline">期限 <input type="date" id="te-d-' + id + '" value="' + esc(t.due || "") + '" data-act="tfield" data-id="' + id + '" data-k="due"></label></div>'
       + '<div class="r2"><select id="te-st-' + id + '" data-act="tfield" data-id="' + id + '" data-k="st" aria-label="狀態">' + ST_ORDER.map(s => '<option value="' + s + '"' + sel((t.st || "todo") === s) + ">" + TASK_ST[s] + "</option>").join("") + "</select>" + projSel + "</div>"
-      + priSel
+      + '<div class="r2">' + priSel + partsF + "</div>"
       + '<textarea id="te-n-' + id + '" rows="2" data-act="tfield" data-id="' + id + '" data-k="note" placeholder="備註">' + esc(t.note || "") + "</textarea>"
       + '<div class="btnrow">' + confirmBtn("tdel:" + t.id, "刪除任務", "確定刪除這個任務？") + '<span class="grow"></span><button class="btn sm" data-act="tedit" data-id="' + id + '">收起</button></div></div>';
   }
@@ -1003,7 +1021,12 @@ table.pm td.c-key { text-align: center }
     if (msCh) patch("projects", p.id, { ms }, true);
     toast("「插畫與繪本比賽」排好了：更新 " + nFix + " 項、新增 " + nNew + " 項" + (nDup ? "；" + nDup + " 場在其他地方也有，寫在那一項的備註（⚠）" : "；其他地方沒有重複"));
   }
-  function afterLive() { upgradeCfg(); addIpas(); addIpas2(); addIelts(); addStudyProg(); mergeExamPrep(); fillProjCats(); makeIgProjects(); linkTwins(); addIllusAwards(); }
+  // 一次性：「羊年貼圖」任務分 16 張（parts 沒設過的才補；改成 0 或別的數字不會再被改回來）
+  function sheepParts() {
+    if (!live || !canWrite || !db) return;
+    arr("tasks").forEach(t => { if (/羊年.*貼圖|貼圖.*羊年/.test(t.t || "") && t.parts === undefined) patch("tasks", t.id, { parts: 16, pd: [] }); });
+  }
+  function afterLive() { sheepParts(); upgradeCfg(); addIpas(); addIpas2(); addIelts(); addStudyProg(); mergeExamPrep(); fillProjCats(); makeIgProjects(); linkTwins(); addIllusAwards(); }
   function mergeExamPrep() {
     if (!live || !canWrite || !db) return;
     arr("exams").filter(e => !prepSeen.has(e.id) && e.prepMerged === undefined && (e.goal === undefined || (e.prep || []).length)).forEach(e => {
@@ -1661,7 +1684,7 @@ table.pm td.c-key { text-align: center }
     const id = esc(t.id), done = t.st === "done", late = !done && isDate(t.due) && t.due < today(), note = String(t.note || ""), open = ui.tedit === t.id;
     const inp = (k, type, v, extra) => '<input type="' + type + '" id="pm-' + k + "-" + id + '" value="' + esc(v == null ? "" : v) + '" data-act="tfield" data-id="' + id + '" data-k="' + k + '"' + (extra || "") + ">";
     let h = '<tr class="' + (done ? "is-done" : "") + '"><td class="c-ck"><input type="checkbox" id="pm-ck-' + id + '" data-act="tdone" data-id="' + id + '"' + chk(done) + ' aria-label="完成：' + esc(t.t) + '"></td>'
-      + '<td class="c-t">' + inp("t", "text", t.t, ' aria-label="任務名稱"') + "</td>"
+      + '<td class="c-t">' + inp("t", "text", t.t, ' aria-label="任務名稱"') + partsBar(t) + "</td>"
       + '<td><select id="pm-st-' + id + '" class="stsel ' + ST_CLS[t.st || "todo"] + '" data-act="tfield" data-id="' + id + '" data-k="st" aria-label="狀態">' + ST_ORDER.map(s => '<option value="' + s + '"' + sel((t.st || "todo") === s) + ">" + TASK_ST[s] + "</option>").join("") + "</select></td>"
       + "<td>" + inp("start", "date", t.start, ' aria-label="開始"') + "</td>"
       + '<td class="' + (late ? "late" : "") + '">' + inp("due", "date", t.due, ' aria-label="到期日"') + "</td>"
@@ -2338,6 +2361,15 @@ table.pm td.c-key { text-align: center }
     toast("匯入完成：" + n + " 筆資料" + (bad ? "，" + bad + " 筆失敗" : ""));
   }
   const CLICK = {
+    tpart: el => {
+      const id = el.dataset.id, t = S.tasks[id], i = Number(el.dataset.n); if (!t || !i) return;
+      const n = partsN(t), pd = new Set((t.pd || []).map(Number).filter(x => x >= 1 && x <= n));
+      if (pd.has(i)) pd.delete(i); else pd.add(i);
+      patch("tasks", id, { pd: [...pd].sort((a, b) => a - b) });
+      if (pd.size >= n && t.st !== "done") { setTaskStatus(id, "done"); toast("「" + t.t + "」" + n + " 份都完成了"); }
+      else if (pd.size < n && t.st === "done") setTaskStatus(id, "doing");
+      else if (pd.size && (t.st || "todo") === "todo") setTaskStatus(id, "doing");
+    },
     ledit: el => { ui.ledit = ui.ledit === el.dataset.mod ? null : el.dataset.mod; },
     ladd: el => {
       const t = val("ln-t"), u = safeUrl(val("ln-u"));
@@ -2590,6 +2622,7 @@ table.pm td.c-key { text-align: center }
     else if (k === "note") patch("tasks", id, { note: el.value });
     else if (k === "hours") { const n = el.value === "" ? null : Number(el.value); if (n === null || (n >= 0 && n < 10000)) patch("tasks", id, { hours: n }); }
     else if (k === "owner") patch("tasks", id, { owner: el.value.trim() });
+    else if (k === "parts") { const n = Math.max(0, Math.min(200, Math.floor(Number(el.value) || 0))); patch("tasks", id, { parts: n, pd: (t.pd || []).filter(x => x <= n) }); }
     else if (k === "st") setTaskStatus(id, el.value);
     else if (k === "proj") {
       if (el.value) patch("tasks", id, { proj: el.value });
