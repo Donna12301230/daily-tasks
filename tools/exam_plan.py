@@ -111,17 +111,19 @@ def book(s):
     return out
 
 
-# 雅思（學術組）：劍橋雅思十本（第 1–10 本，先用相對編號；知道實際是第幾本後改 BOOK_NAME，key 不變、做過的不會重排）。
-# 舊的 7 本拆開練，新的 3 本（第 8–10 本）留著整回模考：第一次考前 6 回、第二次考前 6 回（接在聽力那條線的最後，隔天檢討）。
-# 份量照每條線可以排的天數分（聽力每個平日、寫作一三五、閱讀二四）：
-#   第一次：聽力第 1–7 本（一天一個 Section）＋第 1–2 本第二輪（聽寫）、閱讀第 1–4 本＋第 5 本 Test 1–2（一天一篇）、寫作第 1–7 本（一天一題）
-#   第二次：聽力第 3–6 本第二輪（聽寫）、閱讀第 5 本 Test 3–4＋第 6–7 本、寫作第 1–7 本的 Task 2 重寫一輪（寫作題目書的目錄拿到後再加進來）
+# 雅思（學術組）：劍橋雅思 C5–C21（每本 4 回，聽、說、讀、寫都有）。照書號排，key 用真實書號（iel-b12-t1-s1 是 C12 Test 1 Section 1）。
+# 最新的 3 本留著整回模考（最接近現在的考試）：第一次考前 C19 Test 1–4＋C20 Test 1–2，第二次考前 C20 Test 3–4＋C21 Test 1–4
+# （接在聽力那條線的最後，到考前 3 天，隔天檢討）。其餘拆開練，份量照每條線可以排的天數分
+# （聽力明天起每個平日一個 Section、約 30 分鐘；閱讀二四、寫作一三五從 2027/1/1 起；iPAS 初級考前一個月閱讀、寫作暫停）：
+#   第一次（期限 2027/8/14，約可排聽力 160 天、閱讀 50 篇、寫作 75 題）：聽力 C6–C14（144 天）、閱讀從新的開始 C18→C15（48 篇）、寫作 C5–C13（Task 1、2，72 題）
+#   第二次（期限 2027/12/25，約可排聽力 72 天、閱讀 29 篇、寫作 43 題）：聽力 C15–C18（64 天）、閱讀接著往舊的 C14→C13＋C12 Test 1（27 篇）、寫作 C14–C18（40 題）
+#   沒排進去的（時間夠再自己做）：聽力 C5、閱讀 C5–C11、C12 Test 2–4
 # 每一筆 [標籤, "", 說明, 類別, 固定 key]；模考 [標籤, "", 說明, "mock", key]，隔天檢討 [標籤, "", 說明, "rev", key]
-BOOK_NAME = lambda b: "劍橋第%d本" % b
-LISTEN = {1: [(1, b) for b in range(1, 8)] + [(2, 1), (2, 2)], 2: [(2, 3), (2, 4), (2, 5), (2, 6)]}   # (第幾輪, 第幾本)
-READ = {1: [(b, t) for b in range(1, 5) for t in range(1, 5)] + [(5, 1), (5, 2)], 2: [(5, 3), (5, 4)] + [(b, t) for b in (6, 7) for t in range(1, 5)]}   # (第幾本, Test)
-WRITE_BOOKS = [1, 2, 3, 4, 5, 6, 7]
-MOCKS = {1: [(8, 1), (8, 2), (8, 3), (8, 4), (9, 1), (9, 2)], 2: [(9, 3), (9, 4), (10, 1), (10, 2), (10, 3), (10, 4)]}
+BOOK_NAME = lambda b: "劍橋 C%d" % b
+LISTEN = {1: [(1, b) for b in range(6, 15)], 2: [(1, b) for b in range(15, 19)]}   # (第幾輪, 書號)；第二輪（聽寫）的寫法還留著，現在不排
+READ = {1: [(b, t) for b in (18, 17, 16, 15) for t in range(1, 5)], 2: [(b, t) for b in (14, 13) for t in range(1, 5)] + [(12, 1)]}   # (書號, Test)
+WRITE = {1: list(range(5, 14)), 2: list(range(14, 19))}
+MOCKS = {1: [(19, 1), (19, 2), (19, 3), (19, 4), (20, 1), (20, 2)], 2: [(20, 3), (20, 4), (21, 1), (21, 2), (21, 3), (21, 4)]}
 SECTION = {1: "生活對話（表格、筆記填空）", 2: "生活獨白（導覽、地圖）", 3: "學術討論（選擇、配對）", 4: "學術講座（筆記填空）"}
 
 
@@ -131,7 +133,7 @@ def ielts_listen(k):
         for t in range(1, 5):
             for sc in range(1, 5):
                 if rd == 1:
-                    out.append([["%s Test %d Section %d" % (BOOK_NAME(b), t, sc), "", "%s・10 題，做完對答案，聽錯的句子精聽（聽寫），錯的字記進錯字本" % SECTION[sc], "L", "iel-b%d-t%d-s%d" % (b, t, sc)]])
+                    out.append([["%s Test %d Section %d" % (BOOK_NAME(b), t, sc), "", "約 30 分鐘・%s・10 題，做完對答案，聽錯的句子精聽（聽寫），錯的字記進錯字本" % SECTION[sc], "L", "iel-b%d-t%d-s%d" % (b, t, sc)]])
                 else:
                     out.append([["%s Test %d Section %d（第二輪）" % (BOOK_NAME(b), t, sc), "", "%s・不看題目先整段聽寫，再對原文找出聽不到的地方（連音、同義替換），跟讀一次" % SECTION[sc], "L2", "iel2-b%d-t%d-s%d" % (b, t, sc)]])
     for b, t in MOCKS[k]:
@@ -147,11 +149,8 @@ def ielts_read(k):
 
 def ielts_write(k):
     task = {1: "Task 1・20 分鐘、150 字以上（圖表描述）", 2: "Task 2・40 分鐘、250 字以上（議論文）"}
-    if k == 1:
-        return [[["%s Test %d Task %d" % (BOOK_NAME(b), t, w), "", task[w] + "；寫完對照範文或請 AI 批改，改寫一次", "W", "iew-b%d-t%d-w%d" % (b, t, w)]]
-                for b in WRITE_BOOKS for t in range(1, 5) for w in (1, 2)]
-    return [[["%s Test %d Task 2（重寫）" % (BOOK_NAME(b), t), "", task[2] + "；不看上次寫的，用學到的句型和 AWL 重寫，寫完跟上次比", "W2", "iew2-b%d-t%d-w2" % (b, t)]]
-            for b in WRITE_BOOKS for t in range(1, 5)]
+    return [[["%s Test %d Task %d" % (BOOK_NAME(b), t, w), "", task[w] + "；寫完對照範文或請 AI 批改，改寫一次", "W", "iew-b%d-t%d-w%d" % (b, t, w)]]
+            for b in WRITE[k] for t in range(1, 5) for w in (1, 2)]
 
 
 # 模擬考：MOCK_FROM 學年度起每一年一份整卷（舊的年度在前，最新的一份最接近考試），接在計概、MIS 各自那條線的章節進度後面，
