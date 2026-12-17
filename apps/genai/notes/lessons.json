@@ -160,6 +160,19 @@
         "RLHF",
         "對齊"
       ]
+    },
+    {
+      "id": "15",
+      "title": "生成式 AI 補給站",
+      "subtitle": "回答大家的生成式 AI 問題",
+      "video": "wN4wyzvJNxc",
+      "summary": "AI 生成的全部都是幻覺，大家的問題幾乎都回到怎麼判斷 AI 做得好不好；要檢查什麼只有各領域專業才知道。",
+      "tags": [
+        "自動檢驗",
+        "LoRA",
+        "MoE",
+        "MCP"
+      ]
     }
   ],
   "channel": "https://www.youtube.com/@ive-iveai/streams"
