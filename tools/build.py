@@ -39,6 +39,13 @@ PATCHES = {
         ('<a href="#terms" data-v="terms">英文術語</a>', '<a href="#terms" data-v="terms" class="dt-hide">英文術語</a>'),
         # 左上角「← 選擇考古題」：回到平台的「選擇考古題」（之後會有多益、iPAS 等其他套）
         ('<a href="#year" data-v="year">依年度</a>', '<a href="#" class="dt-back" onclick="parent.postMessage({dt:\'nav\',type:\'examBanks\'},location.origin);return false;">← 選擇考古題</a>\n    <a href="#year" data-v="year">依年度</a>'),
+        # iPhone 貼上筆記：HTML 被用錯的編碼讀成亂碼時改用純文字；純文字裡 Tab 分隔的表格也轉成表格（apps/ipas 同一套）
+        ('      let frag = h ? cleanNote(h) : "";',
+         '      // iPhone 有時把貼上的格式（HTML）用錯的編碼讀，中文變亂碼、英文正常：這時改用純文字（Markdown、Tab 分隔的表格照樣轉成格式）\n      let frag = h && !garbled(h, tx) ? cleanNote(h) : "";'),
+        ('  const looksMd = t => MD_ROW.test(t.split("\\n").find(l => l.trim()) || "") || /^\\s*([-*•]|\\d+[.)])\\s+\\S/m.test(t) || /\\*\\*.+?\\*\\*/.test(t) || /^\\s*\\|.*\\|\\s*$/m.test(t);',
+         '  const looksMd = t => MD_ROW.test(t.split("\\n").find(l => l.trim()) || "") || /^\\s*([-*•]|\\d+[.)])\\s+\\S/m.test(t) || /\\*\\*.+?\\*\\*/.test(t) || /^\\s*\\|.*\\|\\s*$/m.test(t) || /\\t.*\\n[^\\n]*\\t/.test(t);\n  // 貼上的 HTML 是不是亂碼：HTML 裡的中文字大多不在純文字裡，就是編碼讀錯了（DOMParser 解析不會執行裡面的東西）\n  function garbled(h, tx) {\n    if (!tx) return false;\n    const hz = (new DOMParser().parseFromString(h, "text/html").body.textContent || "").match(/[\\u3400-\\u9fff]/g) || [];\n    if (hz.length < 4) return false;\n    const set = new Set(tx.match(/[\\u3400-\\u9fff]/g) || []);\n    return hz.filter(c => set.has(c)).length / hz.length < 0.5;\n  }'),
+        ('      const ln = lines[i];\n      if (MD_ROW.test(ln)) {',
+         '      const ln = lines[i];\n      if (/\\t/.test(ln) && i + 1 < lines.length && /\\t/.test(lines[i + 1])) {   // Tab 分隔（從表格複製的純文字）：第一列當表頭\n        const rows = [];\n        while (i < lines.length && /\\t/.test(lines[i])) rows.push(lines[i++]);\n        out.push("<table>" + rows.map((r, k) => "<tr>" + r.split("\\t").map(c => { const tg = k ? "td" : "th"; return "<" + tg + ">" + (mdInline(c.trim()) || "<br>") + "</" + tg + ">"; }).join("") + "</tr>").join("") + "</table>");\n        continue;\n      }\n      if (MD_ROW.test(ln)) {'),
     ],
     "vocab": [
         # 一進單字先選單字庫：目前使用中的單字庫也要有「進入」按鈕

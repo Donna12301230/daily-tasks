@@ -477,6 +477,12 @@ html.in-dt nav.tabs a.dt-hide { display: none }
     const lines = String(text).replace(/\r/g, "").split("\n"), out = [];
     for (let i = 0; i < lines.length;) {
       const ln = lines[i];
+      if (/\t/.test(ln) && i + 1 < lines.length && /\t/.test(lines[i + 1])) {   // Tab 分隔（從表格複製的純文字）：第一列當表頭
+        const rows = [];
+        while (i < lines.length && /\t/.test(lines[i])) rows.push(lines[i++]);
+        out.push("<table>" + rows.map((r, k) => "<tr>" + r.split("\t").map(c => { const tg = k ? "td" : "th"; return "<" + tg + ">" + (mdInline(c.trim()) || "<br>") + "</" + tg + ">"; }).join("") + "</tr>").join("") + "</table>");
+        continue;
+      }
       if (MD_ROW.test(ln)) {
         const rows = [];
         while (i < lines.length && MD_ROW.test(lines[i])) rows.push(lines[i++]);
@@ -502,7 +508,15 @@ html.in-dt nav.tabs a.dt-hide { display: none }
     }
     return out.join("");
   }
-  const looksMd = t => MD_ROW.test(t.split("\n").find(l => l.trim()) || "") || /^\s*([-*•]|\d+[.)])\s+\S/m.test(t) || /\*\*.+?\*\*/.test(t) || /^\s*\|.*\|\s*$/m.test(t);
+  const looksMd = t => MD_ROW.test(t.split("\n").find(l => l.trim()) || "") || /^\s*([-*•]|\d+[.)])\s+\S/m.test(t) || /\*\*.+?\*\*/.test(t) || /^\s*\|.*\|\s*$/m.test(t) || /\t.*\n[^\n]*\t/.test(t);
+  // 貼上的 HTML 是不是亂碼：HTML 裡的中文字大多不在純文字裡，就是編碼讀錯了（DOMParser 解析不會執行裡面的東西）
+  function garbled(h, tx) {
+    if (!tx) return false;
+    const hz = (new DOMParser().parseFromString(h, "text/html").body.textContent || "").match(/[\u3400-\u9fff]/g) || [];
+    if (hz.length < 4) return false;
+    const set = new Set(tx.match(/[\u3400-\u9fff]/g) || []);
+    return hz.filter(c => set.has(c)).length / hz.length < 0.5;
+  }
   function noteBox(pid, qid, kind, onChange) {
     let html = noteHTML(qState(pid, qid).a || ""), editing = false, timer, range = null;
     const box = el("div", { class: "mynote" });
@@ -585,7 +599,8 @@ html.in-dt nav.tabs a.dt-hide { display: none }
     ed.addEventListener("paste", e => {
       const cd = e.clipboardData; if (!cd) return;
       const h = cd.getData("text/html"), tx = cd.getData("text/plain");
-      let frag = h ? cleanNote(h) : "";
+      // iPhone 有時把貼上的格式（HTML）用錯的編碼讀，中文變亂碼、英文正常：這時改用純文字（Markdown、Tab 分隔的表格照樣轉成格式）
+      let frag = h && !garbled(h, tx) ? cleanNote(h) : "";
       if ((!frag || !/<(table|ul|ol|li|b)\b/.test(frag)) && tx && looksMd(tx)) frag = mdToHtml(tx);
       else if (!frag && tx) frag = escHTML(tx).replace(/\n/g, "<br>");
       if (frag) frag = cleanNote(frag);
