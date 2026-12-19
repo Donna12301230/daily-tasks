@@ -583,7 +583,7 @@ table.pm td.c-key { text-align: center }
      互動用 data-act 交給下面的 CLICK / CHANGE 處理。
      類型自己的設定與小清單放在 mods/{模組id}，大量資料各自一個集合。 */
   // 內建網站的版本：改了 apps/ 底下的網站就把這個值換掉，瀏覽器才不會繼續用快取裡的舊版
-  const BUILD = "20261218d";
+  const BUILD = "20261219a";
   // 舊約讀經那條線（工作台 track，見下面的 addBibleOT）
   const BIBLE_TRACK = "讀經", BIBLE_FROM = "2026-12-12", BIBLE_DAY0 = 53;
   const isBible = it => it.tag === "讀" && it.track === BIBLE_TRACK;
@@ -3387,7 +3387,7 @@ const partsF = '<label class="inline">分幾份 <input type="number" min="0" max
   }
   // 一次性：115 下學期修的課。視訊面授放進工作台（課），期中、期末考各建一筆考試（都在週日，備註寫每一科的節次）。
   // 同一天已經有同一科的事項、同一天已經有期中／期末考就不重複；行事曆提醒裡的下學期期中、期末考（rem-nou115-4、-7）改由這兩筆考試取代。
-  // TAICA 人工智慧倫理（重修）面授日期等 TAICA 公布、考試隨班，沒有放。
+  // TAICA 人工智慧倫理（重修）另外由 addTaica115b 放。
   const NOU_115B = [   // 代號、科目、為什麼修、視訊面授、考試節次
     ["im", "資訊管理導論", "電商學程核心；MIS 筆試的基礎", ["2027-02-25", "2027-03-25", "2027-04-29", "2027-05-27"], "第一節 08:30"],
     ["ec", "電子商務導論", "電商學程核心", ["2027-03-04", "2027-04-08", "2027-05-06", "2027-06-03"], "第六節 16:30"],
@@ -3413,6 +3413,21 @@ const partsF = '<label class="inline">分幾份 <input type="number" min="0" max
     ["rem-nou115-4", "rem-nou115-7"].forEach(id => { const it = all.find(x => x.id === id); if (it && !it.done) add(it.bucket, id, { deleted: true, replacedBy: "nouExam" }); });
     Object.keys(wp).forEach(b => wbWrite(b, wp[b]));
     wbWrite("meta", { nou115b: t0 });
+  }
+  // 一次性：TAICA 人工智慧倫理（重修）115 下學期：TAICA 課程清單寫每週三 14:10–17:10 同步遠距（YouTube），考試隨班。
+  // TAICA 沒公布開課、結課日：暫定 2/24 起每週三到 6/16，6/9 端午節不排。同一天已經有這一科的事項就不重複。
+  const TAICA_115B = { from: "2027-02-24", to: "2027-06-16", skip: ["2027-06-09"], time: "14:10–17:10", url: "https://www.youtube.com/@AI-Ethics_2026" };
+  function addTaica115b() {
+    const meta = (S.wbDocs || {}).meta || {};
+    if (meta.taica115b || !canWrite || !wbDb || !live || !wbFresh) return;
+    const t0 = today(), wp = {}, all = wbAllItems(), T = TAICA_115B;
+    for (let d = T.from; d <= T.to; d = addDays(d, 7)) {
+      if (d < t0 || T.skip.includes(d) || all.some(it => it.date === d && /人工智慧倫理/.test(String(it.title || "")))) continue;
+      (wp["m-" + d.slice(0, 7)] = wp["m-" + d.slice(0, 7)] || { items: {} }).items["taica115b-" + d] = { date: d, orig: d, tag: "課", title: "TAICA 人工智慧倫理（重修）" + T.time, done: false, important: false, added: t0,
+        detail: "同步遠距・週三 " + T.time + "・" + T.url + "。東海大學／清華大學 甘偵蓉、陳宜欣，3 學分；只在下學期開，推甄前最後一次。期中、期末考隨班。TAICA 還沒公布開課、結課日，日期是暫定（2/24 起每週三，6/9 端午節不排）。" };
+    }
+    Object.keys(wp).forEach(b => wbWrite(b, wp[b]));
+    wbWrite("meta", { taica115b: t0 });
   }
   // 一次性：多益那條線裡標題是「App 單字」的事項先不排（還沒打勾的標成刪除，打勾過的留著）
   function dropAppVocabItems() {
@@ -3613,7 +3628,7 @@ const partsF = '<label class="inline">分幾份 <input type="number" min="0" max
     return true;
   }
   async function examPlan() {
-    tslTwoRounds(); tslMove(); tslMoveFix(); dropVocabApp(); dropAppVocabItems(); addRegReminders(); addNouReminders(); addNou115b(); addBibleOT();
+    tslTwoRounds(); tslMove(); tslMoveFix(); dropVocabApp(); dropAppVocabItems(); addRegReminders(); addNouReminders(); addNou115b(); addTaica115b(); addBibleOT();
     planDedupe(); weekendFix();   // planExtend（排多益第二場、中山筆試）改計畫後不再用
     if (ieltsSwitch()) return;   // 剛改完計畫：等工作台存好、下一次讀到再重排（免得重排時整份重寫月份文件蓋掉剛刪的）
     if ((S.wbDocs && S.wbDocs.meta || {}).examPlan) { examPlanFix(); examPlanFit(); return; }
