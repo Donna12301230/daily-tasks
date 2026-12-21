@@ -148,7 +148,7 @@ def ielts_read(k):
 
 
 # 《30 天雅思寫作 7+ 攻略》（EZTALK，蕭志億）：排在第一次寫作線的最前面（2027/1/1 起的一三五，一天一個 Day），做完才接劍橋寫作題。
-# Day 4–10 已經做過（目錄打勾），不排；Ch2-5 一般組書信不用。(Day, 主題, 頁數, 說明)
+# 從 Day 11 開始做到 Day 30，再回頭做 Day 1–3；Day 4–10 已經做過（目錄打勾），不排；Ch2-5 一般組書信不用。(Day, 主題, 頁數, 說明)
 WRITE_BOOK = [
     (1, "Task 1：Bar chart＋Line graph", 40, "讀完照書上的步驟寫一篇長條圖或曲線圖（20 分鐘、150 字），對照範文"),
     (2, "Task 1：Table＋Pie chart", 44, "讀完寫一篇表格或圓餅圖，對照範文"),
@@ -164,7 +164,9 @@ WRITE_BOOK = [
 
 def ielts_write(k):
     task = {1: "Task 1・20 分鐘、150 字以上（圖表描述）", 2: "Task 2・40 分鐘、250 字以上（議論文）"}
-    book = [[["30天寫作 Day %d %s（p.%d）" % (d, t, pg), "", note, "W", "iew-30d-%d" % d]] for d, t, pg, note in WRITE_BOOK] if k == 1 else []
+    # 順序：從 Day 11 做到 Day 30，再回頭做 Day 1–3（Task 1）
+    order = sorted(WRITE_BOOK, key=lambda x: (x[0] < 11, x[0]))
+    book = [[["30天寫作 Day %d %s（p.%d）" % (d, t, pg), "", note, "W", "iew-30d-%d" % d]] for d, t, pg, note in order] if k == 1 else []
     return book + [[["%s Test %d Task %d" % (BOOK_NAME(b), t, w), "", task[w] + "；寫完對照範文或請 AI 批改，改寫一次", "W", "iew-b%d-t%d-w%d" % (b, t, w)]]
             for b in WRITE[k] for t in range(1, 5) for w in (1, 2)]
 
