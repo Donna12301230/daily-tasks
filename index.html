@@ -583,7 +583,7 @@ table.pm td.c-key { text-align: center }
      互動用 data-act 交給下面的 CLICK / CHANGE 處理。
      類型自己的設定與小清單放在 mods/{模組id}，大量資料各自一個集合。 */
   // 內建網站的版本：改了 apps/ 底下的網站就把這個值換掉，瀏覽器才不會繼續用快取裡的舊版
-  const BUILD = "20261221b";
+  const BUILD = "20261221c";
   // 舊約讀經那條線（工作台 track，見下面的 addBibleOT）
   const BIBLE_TRACK = "讀經", BIBLE_FROM = "2026-12-12", BIBLE_DAY0 = 53;
   const isBible = it => it.tag === "讀" && it.track === BIBLE_TRACK;
@@ -2872,7 +2872,7 @@ const partsF = '<label class="inline">分幾份 <input type="number" min="0" max
      週六、週日（補課日）、假日、空大期中／期末考那一週不排；iPAS 衝刺期中山暫停；延後時同一科後面的整組往後挪。 */
   const EXAM_VER = 9;   // 9：改計畫（雅思為主線，拿掉多益、中山筆試，iPAS 中級改 2028/4），全部重排   // 8： 8：TSL 只認標題有 TSL 的（「Part 6＋單字」不算），挪回誤挪的事項後全部重排一次   // 7：週六也變成補課日，明天起重排   // 題目有變（例如計概加進 C 語言）靠 EXAM_REV 觸發重排   // 3：事項編號改成「科目＋日期」並清掉重複；4：同一天題目一樣、或同一筆在兩個月份的也算重複；5：整份重寫月份文件（之前寫入被拒絕但排程紀錄已寫成功的，要重排一次）
   // EXAM_REV:BEGIN
-  const EXAM_REV = {"ipm": "7d24e606", "ipt": "3248b5c5", "ipr": "cd74b096", "ipd": "ab113623", "iel1": "04befba5", "iel2": "ac8bf59d", "ier1": "9de85501", "ier2": "b7ebe03c", "iew1": "6bd26476", "iew2": "3ca9ff6b", "iev": "f08ea359"};
+  const EXAM_REV = {"ipm": "7d24e606", "ipt": "3248b5c5", "ipr": "cd74b096", "ipd": "ab113623", "iel1": "04befba5", "iel2": "ac8bf59d", "ier1": "9de85501", "ier2": "b7ebe03c", "iew1": "c1e20754", "iew2": "3ca9ff6b", "iev": "f08ea359"};
   // EXAM_REV:END
   const firstExam = (re, not) => arr("exams").filter(e => isDate(e.date) && re.test(e.name || "") && !(not && not.test(e.name || ""))).sort(byDate);
   // 中山資管只準備甄試（2026/12 改計畫）：筆試的計概、MIS 考古題不再排。nsysuExam 留著給舊的一次性整理用
