@@ -179,9 +179,15 @@ VOCAB_FOCUS = [(1, "Theme 1 Nature・Environment・Global problems", 3), (2, "Th
                ("w1", "寫作字彙 Task 1（圖表）", 209), ("w2", "寫作字彙 Task 2", 221), (None, "", 238)]
 
 
+# 順序：Theme 1–8 是兩年前讀過的，先從 Theme 9 讀到 15 和寫作字彙，再回頭讀 Theme 1–8
+VOCAB_ORDER = [9, 10, 11, 12, 13, 14, 15, "w1", "w2", 1, 2, 3, 4, 5, 6, 7, 8]
+
+
 def vocab_focus():
     out = []
-    for (u, name, a), (_, _, b) in zip(VOCAB_FOCUS, VOCAB_FOCUS[1:]):
+    units = list(zip(VOCAB_FOCUS, VOCAB_FOCUS[1:]))
+    units.sort(key=lambda x: VOCAB_ORDER.index(x[0][0]))
+    for (u, name, a), (_, _, b) in units:
         for n in range(a, b):
             out.append([["p.%d" % n, "vf-p%d" % n, "背這幾頁的單字和例句，不熟的標起來；寫作、口說時試著用上（%s）" % name, "vf%s" % u, name.split(" ", 2)[0] + " " + name.split(" ", 2)[1] if name.startswith("Theme") else name]])
     return out
