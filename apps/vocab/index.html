@@ -1350,8 +1350,12 @@ function quizAnswer(ok, extra){
   else { z.wrong.push(q.id); markWrong(q.id); save(); }
   if (S.set.quizSpeak) pendingSpeak = BY_ID.get(q.id).w;
   render();
+  clearTimeout(quizAuto);
+  if (ok) quizAuto = setTimeout(() => { if (session === z && z.qs[z.i] === q && route().a === 'test') quizNext(); }, 3000);
 }
+let quizAuto = 0;   // 答對後自動下一題的計時
 function quizNext(){
+  clearTimeout(quizAuto);
   const z = session, q = z.qs[z.i];
   if (!q || !q.answered) return;
   z.i++;
@@ -1446,6 +1450,7 @@ function viewQuiz(){
       <div class="fb-word"><b>${esc(w.w)}</b><button class="ib say sm" data-act="say" data-id="${w.id}" title="播放發音">${IC.vol}</button><span class="pos">${esc(w.pos)}</span> ${esc(w.zh)}</div>
       ${w.def ? `<div class="def">${esc(w.def)}</div>` : ''}
       <button class="btn primary" data-act="q-next">${z.i + 1 < n ? '下一題 →' : '看成績'}</button>
+      ${q.ok ? `<div class="muted small" style="margin-top:8px;text-align:center">3 秒後自動${z.i + 1 < n ? '下一題' : '看成績'}</div>` : ''}
     </div>` : '';
   return `
   <div class="sbar">
