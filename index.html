@@ -583,7 +583,7 @@ table.pm td.c-key { text-align: center }
      互動用 data-act 交給下面的 CLICK / CHANGE 處理。
      類型自己的設定與小清單放在 mods/{模組id}，大量資料各自一個集合。 */
   // 內建網站的版本：改了 apps/ 底下的網站就把這個值換掉，瀏覽器才不會繼續用快取裡的舊版
-  const BUILD = "20261219a";
+  const BUILD = "20261224a";
   // 舊約讀經那條線（工作台 track，見下面的 addBibleOT）
   const BIBLE_TRACK = "讀經", BIBLE_FROM = "2026-12-12", BIBLE_DAY0 = 53;
   const isBible = it => it.tag === "讀" && it.track === BIBLE_TRACK;
@@ -2872,7 +2872,7 @@ const partsF = '<label class="inline">分幾份 <input type="number" min="0" max
      週六、週日（補課日）、假日、空大期中／期末考那一週不排；iPAS 衝刺期中山暫停；延後時同一科後面的整組往後挪。 */
   const EXAM_VER = 9;   // 9：改計畫（雅思為主線，拿掉多益、中山筆試，iPAS 中級改 2028/4），全部重排   // 8： 8：TSL 只認標題有 TSL 的（「Part 6＋單字」不算），挪回誤挪的事項後全部重排一次   // 7：週六也變成補課日，明天起重排   // 題目有變（例如計概加進 C 語言）靠 EXAM_REV 觸發重排   // 3：事項編號改成「科目＋日期」並清掉重複；4：同一天題目一樣、或同一筆在兩個月份的也算重複；5：整份重寫月份文件（之前寫入被拒絕但排程紀錄已寫成功的，要重排一次）
   // EXAM_REV:BEGIN
-  const EXAM_REV = {"ipm": "7d24e606", "ipt": "3248b5c5", "ipr": "cd74b096", "ipd": "ab113623", "iel1": "04befba5", "iel2": "ac8bf59d", "ier1": "9de85501", "ier2": "b7ebe03c", "iew1": "6516bbd2", "iew2": "3ca9ff6b"};
+  const EXAM_REV = {"ipm": "7d24e606", "ipt": "3248b5c5", "ipr": "cd74b096", "ipd": "ab113623", "iel1": "04befba5", "iel2": "ac8bf59d", "ier1": "9de85501", "ier2": "b7ebe03c", "iew1": "c1e20754", "iew2": "3ca9ff6b", "iev": "f08ea359"};
   // EXAM_REV:END
   const firstExam = (re, not) => arr("exams").filter(e => isDate(e.date) && re.test(e.name || "") && !(not && not.test(e.name || ""))).sort(byDate);
   // 中山資管只準備甄試（2026/12 改計畫）：筆試的計概、MIS 考古題不再排。nsysuExam 留著給舊的一次性整理用
@@ -2884,8 +2884,8 @@ const partsF = '<label class="inline">分幾份 <input type="number" min="0" max
   // 雅思兩次：名稱寫「第一次／第二次」的優先，不然照日期（2027 年起）的第 1、2 次
   const ieltsExam = k => { const xs = firstExam(/雅思|IELTS/i).filter(e => e.date >= "2027-01-01"); return xs.find(e => (k === 1 ? /第?[一1]次|#1|\(1\)/ : /第?[二2]次|#2|\(2\)/).test(e.name || "")) || xs[k - 1] || null; };
   const examDate = (f, def) => { const e = f(); return e ? e.date : def; };
-  const EXAM_OF = { ipm: () => ipasExam(), ipt: () => ipasExam(), ipr: () => ipas2Exam(), ipd: () => ipas2Exam(), iel1: () => ieltsExam(1), ier1: () => ieltsExam(1), iew1: () => ieltsExam(1), iel2: () => ieltsExam(2), ier2: () => ieltsExam(2), iew2: () => ieltsExam(2) };
-  const EXAM_LABEL = { ipm: "iPAS 初級", ipt: "iPAS 初級", ipr: "iPAS 中級", ipd: "iPAS 中級", iel1: "雅思第一次", ier1: "雅思第一次", iew1: "雅思第一次", iel2: "雅思第二次", ier2: "雅思第二次", iew2: "雅思第二次" };
+  const EXAM_OF = { iev: () => ieltsExam(1), ipm: () => ipasExam(), ipt: () => ipasExam(), ipr: () => ipas2Exam(), ipd: () => ipas2Exam(), iel1: () => ieltsExam(1), ier1: () => ieltsExam(1), iew1: () => ieltsExam(1), iel2: () => ieltsExam(2), ier2: () => ieltsExam(2), iew2: () => ieltsExam(2) };
+  const EXAM_LABEL = { iev: "雅思第一次", ipm: "iPAS 初級", ipt: "iPAS 初級", ipr: "iPAS 中級", ipd: "iPAS 中級", iel1: "雅思第一次", ier1: "雅思第一次", iew1: "雅思第一次", iel2: "雅思第二次", ier2: "雅思第二次", iew2: "雅思第二次" };
   // iPAS 初級預設日期：參考 115 年（2026/5/23 週六），116 年估同一週的週六
   const IPAS_DEF = "2027-05-22";
   // iPAS 中級預設日期：參考 115 年第一次（2026/4/11 週六），117 年估 2028/4/8（週六）；2027/12/1 開始準備
@@ -2923,6 +2923,8 @@ const partsF = '<label class="inline">分幾份 <input type="number" min="0" max
     ier2: { name: "雅思閱讀（第二次）", line: "雅思閱讀", title: "雅思閱讀 ", track: "雅思", app: "", pack: "one", endDays: 21, date: ielts2, after: ielts1, wd: [2, 4], extra: d => speakNote(d) },
     iew1: { name: "雅思寫作", line: "雅思寫作", title: "雅思寫作 ", track: "雅思", app: "", pack: "one", endDays: 21, date: ielts1, after: ieltsAfter, wd: [1, 3, 5], pause: ipasSprint, extra: d => awlNote(d) + "\n" + speakNote(d) },
     iew2: { name: "雅思寫作（第二次）", line: "雅思寫作", title: "雅思寫作 ", track: "雅思", app: "", pack: "one", endDays: 21, date: ielts2, after: ielts1, wd: [1, 3, 5], extra: d => awlNote(d) + "\n" + speakNote(d) },
+    // 雅思單字書《IELTS Vocabulary Focus 高分字彙》：TSL 兩輪做完才接（單字那條線，平日），照頁數分到雅思第一次考前三週，同一天不跨主題（tools/exam_plan.py 的 vocab_focus()）
+    iev: { name: "雅思單字書", line: "單字", title: "雅思單字 ", track: "雅思", app: "", pack: "pages", endDays: 21, date: ielts1, after: () => (tslEnd() > ieltsAfter() ? tslEnd() : ieltsAfter()) },
   };
   const EXAM_SUBJ = SUBJ;
   const subOf = it => it.sub || (/^MIS/.test(it.title || "") ? "mis" : "cs");
@@ -2962,7 +2964,7 @@ const partsF = '<label class="inline">分幾份 <input type="number" min="0" max
   // 讀書線，一條線一天最多一項：A 單字（TSL，之後接雅思單字書）、B 雅思聽力（劍橋真題＋整回模考）、C 雅思寫作／閱讀＋口說（寫作一三五、閱讀二四）、D iPAS（初級管理、技術→中級規劃、防護）；
   // 2027/7 起另有甄試（工作台碩班那條線：書審資料、面試準備），一天最多 4 項。
   // 同一條線的科目照份量輪流分天（EXAM_MASK：重排時算好每一科可以排哪幾天）；工作台原本已經排在那條線的事項那天也不排
-  const LINE_OF = { iel1: "li", iel2: "li", ier1: "wr", ier2: "wr", iew1: "wr", iew2: "wr", ipm: "ip", ipt: "ip", ipr: "ip", ipd: "ip" };
+  const LINE_OF = { iev: "vb", iel1: "li", iel2: "li", ier1: "wr", ier2: "wr", iew1: "wr", iew2: "wr", ipm: "ip", ipt: "ip", ipr: "ip", ipd: "ip" };
   const lineKey = it => it.src === "exam" ? LINE_OF[subOf(it)] || "" : it.track === "多益" ? (VOCAB_RE.test(String(it.title || "")) ? "vb" : "") : it.track === "碩班" ? "ns" : it.track === "iPAS" ? "ip" : it.track === "雅思" ? "wr" : "";
   let EXAM_MASK = {};
   const examMasked = (s, d) => { const m = EXAM_MASK[s]; return !!m && d >= m.from && d <= m.to && !m.days.has(d); };

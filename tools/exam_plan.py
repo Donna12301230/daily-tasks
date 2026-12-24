@@ -122,7 +122,7 @@ def book(s):
 BOOK_NAME = lambda b: "劍橋 C%d" % b
 LISTEN = {1: [(1, b) for b in range(6, 15)], 2: [(1, b) for b in range(15, 19)]}   # (第幾輪, 書號)；第二輪（聽寫）的寫法還留著，現在不排
 READ = {1: [(b, t) for b in (18, 17, 16, 15) for t in range(1, 5)], 2: [(b, t) for b in (14, 13) for t in range(1, 5)] + [(12, 1)]}   # (書號, Test)
-WRITE = {1: list(range(5, 14)), 2: list(range(14, 19))}
+WRITE = {1: list(range(8, 14)), 2: list(range(14, 19))}   # 第一次前面先做《30 天雅思寫作 7+ 攻略》（WRITE_BOOK），劍橋寫作從 C8 開始
 MOCKS = {1: [(19, 1), (19, 2), (19, 3), (19, 4), (20, 1), (20, 2)], 2: [(20, 3), (20, 4), (21, 1), (21, 2), (21, 3), (21, 4)]}
 SECTION = {1: "生活對話（表格、筆記填空）", 2: "生活獨白（導覽、地圖）", 3: "學術討論（選擇、配對）", 4: "學術講座（筆記填空）"}
 
@@ -147,10 +147,52 @@ def ielts_read(k):
             for b, t in READ[k] for ps in range(1, 4)]
 
 
+# 《30 天雅思寫作 7+ 攻略》（EZTALK，蕭志億）：排在第一次寫作線的最前面（2027/1/1 起的一三五，一天一個 Day），做完才接劍橋寫作題。
+# 從 Day 11 開始做到 Day 30，再回頭做 Day 1–3；Day 4–10 已經做過（目錄打勾），不排；Ch2-5 一般組書信不用。(Day, 主題, 頁數, 說明)
+WRITE_BOOK = [
+    (1, "Task 1：Bar chart＋Line graph", 40, "讀完照書上的步驟寫一篇長條圖或曲線圖（20 分鐘、150 字），對照範文"),
+    (2, "Task 1：Table＋Pie chart", 44, "讀完寫一篇表格或圓餅圖，對照範文"),
+    (3, "Task 1：Map＋Flow chart", 48, "讀完寫一篇地圖或流程圖，對照範文"),
+] + [(d, "Task 2：" + t, pg, "讀完這個主題的範文和詞彙，用書上的題目寫一篇（40 分鐘、250 字），好句子抄進筆記") for d, t, pg in [
+    (11, "Communication & Personality", 149), (12, "Government", 157), (13, "Food", 165), (14, "Health", 172), (15, "Language", 180),
+    (16, "Reading", 188), (17, "Transport", 196), (18, "Travel", 204), (19, "Society", 211), (20, "Sport", 218), (21, "Work", 227),
+    (22, "Art", 234), (23, "Housing", 242)]
+] + [(d, "加分句型：" + t, pg, "讀完把這組句型各造 3 句，下一篇作文至少用上一句") for d, t, pg in [
+    (24, "開頭句＋結尾句", 251), (25, "因果句型＋強調句", 255), (26, "轉折句型＋讓步句型", 261), (27, "舉例句型＋平行結構", 265),
+    (28, "複句＋複合句", 269), (29, "倒裝句", 272), (30, "虛主詞句型", 286)]]
+
+
 def ielts_write(k):
     task = {1: "Task 1・20 分鐘、150 字以上（圖表描述）", 2: "Task 2・40 分鐘、250 字以上（議論文）"}
-    return [[["%s Test %d Task %d" % (BOOK_NAME(b), t, w), "", task[w] + "；寫完對照範文或請 AI 批改，改寫一次", "W", "iew-b%d-t%d-w%d" % (b, t, w)]]
+    # 順序：從 Day 11 做到 Day 30，再回頭做 Day 1–3（Task 1）
+    order = sorted(WRITE_BOOK, key=lambda x: (x[0] < 11, x[0]))
+    book = [[["30天寫作 Day %d %s（p.%d）" % (d, t, pg), "", note, "W", "iew-30d-%d" % d]] for d, t, pg, note in order] if k == 1 else []
+    return book + [[["%s Test %d Task %d" % (BOOK_NAME(b), t, w), "", task[w] + "；寫完對照範文或請 AI 批改，改寫一次", "W", "iew-b%d-t%d-w%d" % (b, t, w)]]
             for b in WRITE[k] for t in range(1, 5) for w in (1, 2)]
+
+
+# 《Master IELTS 1 IELTS Vocabulary Focus 高分字彙》（眾文）：接在 TSL 兩輪之後（單字那條線，平日），照頁數平均分到雅思第一次考前三週，
+# 同一天不跨主題。Theme 1–15（p.3–208）＋寫作高分重點字彙（Task 1 p.209–220、Task 2 p.221–237）。每一頁 [p.N, key, 說明, 單元, 單元名]
+VOCAB_FOCUS = [(1, "Theme 1 Nature・Environment・Global problems", 3), (2, "Theme 2 Society", 20), (3, "Theme 3 Science・Technology", 30),
+               (4, "Theme 4 Travel・Culture・Holidays & Festivals", 41), (5, "Theme 5 Health", 59), (6, "Theme 6 Politics", 69),
+               (7, "Theme 7 Art・Entertainment・Sports・Leisure", 79), (8, "Theme 8 Business・Finance", 90), (9, "Theme 9 Work", 104),
+               (10, "Theme 10 Media・Communication", 112), (11, "Theme 11 Education・Study", 121), (12, "Theme 12 Family・Children", 129),
+               (13, "Theme 13 Law・Crime", 145), (14, "Theme 14 People・Character・Emotion", 158), (15, "Theme 15 Word Forms", 173),
+               ("w1", "寫作字彙 Task 1（圖表）", 209), ("w2", "寫作字彙 Task 2", 221), (None, "", 238)]
+
+
+# 順序：Theme 1–8 是兩年前讀過的，先從 Theme 9 讀到 15 和寫作字彙，再回頭讀 Theme 1–8
+VOCAB_ORDER = [9, 10, 11, 12, 13, 14, 15, "w1", "w2", 1, 2, 3, 4, 5, 6, 7, 8]
+
+
+def vocab_focus():
+    out = []
+    units = list(zip(VOCAB_FOCUS, VOCAB_FOCUS[1:]))
+    units.sort(key=lambda x: VOCAB_ORDER.index(x[0][0]))
+    for (u, name, a), (_, _, b) in units:
+        for n in range(a, b):
+            out.append([["p.%d" % n, "vf-p%d" % n, "背這幾頁的單字和例句，不熟的標起來；寫作、口說時試著用上（%s）" % name, "vf%s" % u, name.split(" ", 2)[0] + " " + name.split(" ", 2)[1] if name.startswith("Theme") else name]])
+    return out
 
 
 # 模擬考：MOCK_FROM 學年度起每一年一份整卷（舊的年度在前，最新的一份最接近考試），接在計概、MIS 各自那條線的章節進度後面，
@@ -167,7 +209,7 @@ def mock(s):
 
 # 中山資管筆試不準備了（只準備甄試）：計概、MIS 不再排進每日進度（groups()、mock() 留著，之後要再排加回 plan 就好）
 plan = {"ipm": book("I11"), "ipt": book("I12"), "ipr": ipas("I21"), "ipd": ipas("I22"),
-        "iel1": ielts_listen(1), "iel2": ielts_listen(2), "ier1": ielts_read(1), "ier2": ielts_read(2), "iew1": ielts_write(1), "iew2": ielts_write(2)}
+        "iel1": ielts_listen(1), "iel2": ielts_listen(2), "ier1": ielts_read(1), "ier2": ielts_read(2), "iew1": ielts_write(1), "iew2": ielts_write(2), "iev": vocab_focus()}
 js = "const EXAM_PLAN = " + json.dumps(plan, ensure_ascii=False, separators=(",", ":")) + ";"
 path = os.path.join(ROOT, "apps/workbench/index.html")
 html = open(path, encoding="utf-8").read()
