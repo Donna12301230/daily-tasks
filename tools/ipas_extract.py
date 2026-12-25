@@ -32,11 +32,45 @@ def header(line):
 MARG = re.compile(r"^\s{0,2}([A-D]|[皆給分全體部送])(?:\s{2,}(\S.*)|\s*)$")
 
 
+# 原卷把答案用紅線劃掉、旁邊改成另一個字母（抽文字時看不出劃線）：{(考卷 id, 題號): 更正後的答案}
+CORRECTED = {("111-1-I12", 42): "A"}
+
+
+def correct(pid, qs):
+    """官方更正答案：a 換成更正後的，fix 記原本的；不是「兩個都給分」。"""
+    for (p, n), a in CORRECTED.items():
+        if p == pid and n <= len(qs):
+            q = qs[n - 1]; q.pop("ok", None)
+            q["fix"], q["a"] = q["a"], a
+    return qs
+
+
+def unswap(lines):
+    """全形標點的框跟前一段字重疊時，pdftotext -layout 會把同一行拆成兩行、標點那段排在前面，例如
+         「           。此外，評估……」
+         「       復原成本）」
+    標點那行不是接在上一行的行尾（一般跨行時標點行的縮排就是上一行結尾的位置），
+    而下一行很短、剛好塞得進標點那行左邊的空白，就是同一行，換回原本的順序。"""
+    out, prev_end, i = list(lines), 0, 0
+    while i < len(out) - 1:
+        a, b = out[i], out[i + 1]
+        ma, mb = re.match(r"^(\s+)[。，、；：]", a), re.match(r"^(\s+)(\S.*?)\s*$", b)
+        if ma and mb and len(ma.group(1)) < prev_end - 3 and not re.match(r"[。，、；：(（]", mb.group(2)) \
+                and len(mb.group(1)) < len(ma.group(1)) and len(mb.group(1)) + len(mb.group(2)) <= len(ma.group(1)) + 1:
+            out[i], out[i + 1] = b, a
+            prev_end = len(a.rstrip()); i += 2
+            continue
+        if a.strip():
+            prev_end = len(a.rstrip())
+        i += 1
+    return out
+
+
 def parse_text(path):
     pages = run("pdftotext", "-layout", path, "-").split("\f")
     qs, cur, pend = [], None, None   # pend: 111-2 那種答案寫在題號下一行
     for pi, page in enumerate(pages, 1):
-        for raw in page.split("\n"):
+        for raw in unswap(page.split("\n")):
             line = raw.translate(FW).rstrip()
             if header(line):
                 continue
@@ -78,6 +112,8 @@ def parse_text(path):
 def join(a, b):
     if not a: return b
     if not b: return a
+    if b.startswith("•"):   # 條列項目之間空一格，不要黏在一起
+        return a + " " + b
     if re.match(r"[\u0000-ɏ]", a[-1]) and re.match(r"[\u0000-ɏ]", b[0]):
         return a + " " + b
     return a + b
@@ -150,14 +186,16 @@ def text_only():
         p = by.get(pid)
         if not p:
             print(f"  ⚠ data.json 沒有 {pid}，請跑完整的 ipas_extract.py"); continue
-        qs = parse_text(path)
+        qs = correct(pid, parse_text(path))
         if len(qs) != len(p["qs"]):
             print(f"  ⚠ {name}: 題數 {len(qs)} 和 data.json 的 {len(p['qs'])} 不同，略過"); continue
         for q, old in zip(qs, p["qs"]):
+            if q.get("fix"):
+                old["a"] = q["a"]
             if q["a"] != old["a"]:
                 print(f"  ⚠ {pid} 答案不同：{q['a']} / {old['a']}")
             old["q"] = tidy(q["q"]); old["o"] = [tidy(o) for o in q["o"]]
-            for k in ("ok", "free"):
+            for k in ("ok", "free", "fix"):
                 if k in q: old[k] = q[k]
                 else: old.pop(k, None)
     json.dump(data, open(path_json, "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
@@ -175,7 +213,7 @@ def main():
         rnd, rest = name.split("_", 1)
         subj = rest[:3]
         pid = ("s" if rnd == "樣題" else rnd) + "-" + subj
-        qs = parse_text(path)
+        qs = correct(pid, parse_text(path))
         pos = positions(path)
         info = run("pdfinfo", path)
         W = float(re.search(r"Page size:\s+([\d.]+) x ([\d.]+)", info).group(1))

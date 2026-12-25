@@ -86,6 +86,8 @@ def main():
             answer = [["這題的正確答案是 ", False], [ans, True], ["。", False]]
             if q.get("free"):     # 疑義後全體送分
                 answer = [["這題官方公告", False], ["全體送分", True], ["（原答案 " + ans + "）。", False]]
+            elif q.get("fix"):    # 原卷答案劃掉更正
+                answer += [["官方已更正答案，原本是 (%s)。" % q["fix"], False]]
             elif q.get("ok"):     # 疑義後另一個答案也給分
                 alt = "、".join("(%s) %s" % (L, q["o"][LET.index(L)]) for L in q["ok"] if L not in q["a"])
                 answer += [["官方另公告 ", False], [alt, True], [" 也給分。", False]]

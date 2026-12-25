@@ -1,13 +1,13 @@
 <!doctype html>
 <html lang="zh-Hant">
 <head>
-<meta charset="utf-8">
+<meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://www.gstatic.com https://apis.google.com https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdn.jsdelivr.net; font-src 'self' data: https://fonts.gstatic.com https://cdn.jsdelivr.net; img-src 'self' data: blob: https:; connect-src 'self' https://*.googleapis.com https://*.firebaseapp.com https://apis.google.com https://www.gstatic.com; frame-src 'self' https://*.firebaseapp.com https://accounts.google.com https://apis.google.com https://www.youtube-nocookie.com https://www.youtube.com; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>iPAS 資安初級考古題</title>
 <script>document.documentElement.dataset.dtApp="ipas";if(window.parent!==window)document.documentElement.classList.add("in-dt")</script>
 <style id="dt-theme">html.in-dt:root{--bg:#f3f5f9;--paper:#ffffff;--ink:#1c2333;--muted:#5b6678;--line:#d8dee8;--accent:#2b3f7a;--accent-soft:#e2e7f5}@media (prefers-color-scheme: dark){html.in-dt:root:not([data-theme="light"]){--bg:#12151c;--paper:#1a1f29;--ink:#e3e7ef;--muted:#98a2b4;--line:#2e3544;--accent:#9fb4f0;--accent-soft:#263055;color-scheme:dark}}html.in-dt:root[data-theme="dark"]{--bg:#12151c;--paper:#1a1f29;--ink:#e3e7ef;--muted:#98a2b4;--line:#2e3544;--accent:#9fb4f0;--accent-soft:#263055;color-scheme:dark}</style>
 <script>window.DT_APP="ipas"</script><script src="../../fb.js"></script>
-<link rel="stylesheet" href="../../apps/embed.css?v=84fc0e08">
+<link rel="stylesheet" href="../../apps/embed.css?v=8eabc98f">
 <style>
 :root {
   --bg: #eef2f3; --paper: #ffffff; --ink: #18232b; --muted: #5d6b73; --line: #d5dde0;
@@ -231,7 +231,7 @@ mark { background: var(--imp-soft); color: inherit; border-radius: 2px }
   let REF = null;
   const AO = { official: "官方答案（筆記作者引用）", salt: "HeyMrSalt 筆記標的答案", claude: "Claude 解答（非官方，可能有錯）", none: "缺附圖，無法判斷答案", vote: "依阿摩作答統計多數（缺附圖，非官方）" };
   const canAns = q => !!q.a;
-  // 疑義後的給分：q.ok＝這幾個答案都給分（例如 "BC"），q.free＝全體送分；參考題的 q.alt＝其他也算對的答案
+  // 疑義後的給分：q.ok＝這幾個答案都給分（例如 "BC"），q.free＝全體送分，q.fix＝原答案已被官方更正成 q.a；參考題的 q.alt＝其他也算對的答案
   const isOk = (q, c) => !!c && (q.free ? true : q.ok ? q.ok.includes(c) : (c === q.a || (q.alt || []).includes(c)));
   const qLabel = (p, n) => "第 " + ((p.qs[n - 1] || {}).no || n) + " 題";
   const LET = ["A", "B", "C", "D"];
@@ -281,10 +281,10 @@ mark { background: var(--imp-soft); color: inherit; border-radius: 2px }
     document.getElementById("synctext").textContent = text;
   }
   // 作答：第一次答錯就收進錯題本；在錯題本裡答對就移出（答錯次數留著）
-  const okNote = q => q.free ? "（官方公告本題全體送分）" : q.ok ? "（官方公告 " + q.ok.split("").map(L => "(" + L + ")").join("、") + " 皆給分）" : q.alt ? "（" + q.alt.join("、") + " 也給分）" : "";
-  // 以前選了也給分的答案、當時被記成答錯的，照官方給分改成答對（答錯次數不動）
+  const okNote = q => q.free ? "（官方公告本題全體送分）" : q.ok ? "（官方公告 " + q.ok.split("").map(L => "(" + L + ")").join("、") + " 皆給分）" : q.fix ? "（官方已更正答案，原本是 (" + q.fix + ")）" : q.alt ? "（" + q.alt.join("、") + " 也給分）" : "";
+  // 以前選了也給分的答案、當時被記成答錯的，照官方給分改成答對（答錯次數不動）；選了已被更正的舊答案、當時算對的，改成答錯
   function fixAccepted() {
-    PAPERS.forEach(p => { const qs = (state[p.id] || {}).q || {}; Object.keys(qs).forEach(k => { const r = qs[k], q = p.qs[k - 1]; if (q && r.c && r.s === "bad" && isOk(q, r.c)) r.s = "ok"; }); });
+    PAPERS.forEach(p => { const qs = (state[p.id] || {}).q || {}; Object.keys(qs).forEach(k => { const r = qs[k], q = p.qs[k - 1]; if (q && r.c && r.s === "bad" && isOk(q, r.c)) r.s = "ok"; else if (q && q.fix && r.s === "ok" && !isOk(q, r.c)) { r.s = "bad"; r.w = (r.w || 0) + 1; } }); });
   }
   function answer(pid, n, c) {
     const q = BY[pid].qs[n - 1], r = rec(pid, n) || {}, ok = isOk(q, c);
@@ -1053,6 +1053,6 @@ mark { background: var(--imp-soft); color: inherit; border-radius: 2px }
   }
 })();
 </script>
-<script src="../../apps/embed.js?v=84fc0e08"></script>
+<script src="../../apps/embed.js?v=8eabc98f"></script>
 </body>
 </html>
