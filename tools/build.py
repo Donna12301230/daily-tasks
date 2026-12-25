@@ -63,6 +63,14 @@ PATCHES = {
         # 「考過：111-21」的題號可以點，跳到考古題那一題
         ("${w.note ? `<div class=\"note\">${esc(w.note)}</div>` : ''}", "${w.note ? `<div class=\"note\">${dtNote(w)}</div>` : ''}"),
         ("${w.note ? `<div class=\"c-note\">${esc(w.note)}</div>` : ''}", "${w.note ? `<div class=\"c-note\">${dtNote(w)}</div>` : ''}"),
+        # 考試答對了停 3 秒自動下一題（最後一題就自動看成績）；答錯照舊要按。還在同一題才跳，先按了下一題或結束就不跳
+        ("  if (S.set.quizSpeak) pendingSpeak = BY_ID.get(q.id).w;\n  render();\n}\nfunction quizNext(){\n  const z = session, q = z.qs[z.i];\n  if (!q || !q.answered) return;",
+         "  if (S.set.quizSpeak) pendingSpeak = BY_ID.get(q.id).w;\n  render();\n  clearTimeout(quizAuto);\n"
+         "  if (ok) quizAuto = setTimeout(() => { if (session === z && z.qs[z.i] === q && route().a === 'test') quizNext(); }, 3000);\n}\n"
+         "let quizAuto = 0;   // 答對後自動下一題的計時\nfunction quizNext(){\n  clearTimeout(quizAuto);\n  const z = session, q = z.qs[z.i];\n  if (!q || !q.answered) return;"),
+        ("      <button class=\"btn primary\" data-act=\"q-next\">${z.i + 1 < n ? '下一題 →' : '看成績'}</button>\n    </div>` : '';",
+         "      <button class=\"btn primary\" data-act=\"q-next\">${z.i + 1 < n ? '下一題 →' : '看成績'}</button>\n"
+         "      ${q.ok ? `<div class=\"muted small\" style=\"margin-top:8px;text-align:center\">3 秒後自動${z.i + 1 < n ? '下一題' : '看成績'}</div>` : ''}\n    </div>` : '';"),
     ],
 }
 
