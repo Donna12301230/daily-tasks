@@ -113,6 +113,27 @@ textarea { width: 100%; resize: vertical; min-height: 44px }
 .more { font-size: .72rem; color: var(--muted) }
 .more .short { display: none }
 .cell .lns { display: grid; gap: 2px; min-width: 0 }
+/* 月曆／歷史紀錄切換（放在平台裡時上面的分頁收起來，從這裡切） */
+.vswitch { display: inline-flex; border: 1px solid var(--line); border-radius: 999px; overflow: hidden; background: var(--surface) }
+.vswitch a { text-decoration: none; color: var(--muted); padding: 3px 13px; font-size: .86rem; font-weight: 500 }
+.vswitch a[aria-current="page"] { background: var(--accent); color: var(--accent-ink) }
+
+/* 歷史紀錄：照日期分組，每一筆寫完成日、原訂日、延後幾次 */
+.chip.ok { color: var(--ok); border-color: var(--ok); background: var(--ok-soft) }
+.tag.k { background: var(--accent); color: var(--accent-ink) }
+.hctl { display: flex; flex-wrap: wrap; gap: 6px 16px; align-items: center; margin-bottom: 10px }
+.hctl .grp { display: inline-flex; gap: 6px }
+.hctl .chipbtn { border: 1px solid var(--line); background: var(--surface); border-radius: 999px; padding: 3px 11px; font-size: .82rem }
+.hctl .chipbtn[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); border-color: var(--accent) }
+.hsum { display: flex; flex-wrap: wrap; gap: 4px 16px; padding: 10px 14px; font-size: .88rem }
+.hsum b { font: 600 1.05rem var(--font-mono) }
+.hday { display: flex; align-items: center; gap: 8px; padding: 6px 14px; background: var(--soft); border-top: 1px solid var(--line); font-size: .86rem; font-weight: 600 }
+.panel > h3 + .hday { border-top: 0 }
+.hday .n { margin-left: auto; font-weight: 400; color: var(--muted); font-size: .78rem }
+.hday button { border: 0; background: none; padding: 0; font: inherit; color: var(--ink); cursor: pointer; text-decoration: underline; text-decoration-color: var(--line); text-underline-offset: 3px }
+.hist .it { grid-template-columns: 30px minmax(0, 1fr) }
+.hist .it .tag { margin-top: 1px }
+.hnote { font-size: .8rem; color: var(--muted); margin: 4px 2px 0 }
 
 /* gantt */
 .gctl { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-bottom: 10px }
@@ -306,9 +327,9 @@ table.g tr.grp td.nm { box-shadow: inset 4px 0 0 var(--gc, transparent) }
   const diffDays = (a, b) => Math.round((parse(b) - parse(a)) / 864e5);
   const today = () => fmt(new Date());
   const mondayOf = s => addDays(s, -((dow(s) + 6) % 7));
-  const TAGCLS = { "★": "s", "交": "d", "課": "c", "讀": "r", "IG": "i" };
+  const TAGCLS = { "★": "s", "交": "d", "課": "c", "讀": "r", "IG": "i", "任": "k" };   // 任：平台的任務（只在歷史紀錄用）
   const TAGVAR = { "★": "--t-star", "交": "--t-due", "課": "--t-class", "讀": "--t-study", "IG": "--t-ig" };
-  const TAGNAME = { "★": "里程碑", "交": "截止與交件", "課": "課程與行程", "讀": "讀書", "IG": "IG 發文" };
+  const TAGNAME = { "★": "里程碑", "交": "截止與交件", "課": "課程與行程", "讀": "讀書", "IG": "IG 發文", "任": "平台的任務" };
   const POST_ST = ["未開始", "製作中", "已排程", "已發布", "取消"];
   const TASK_ST = ["未開始", "進行中", "完成", "延後", "取消"];
   const TRACKS = ["雅思", "多益", "iPAS", "碩班"];
@@ -327,7 +348,7 @@ table.g tr.grp td.nm { box-shadow: inset 4px 0 0 var(--gc, transparent) }
   const S = { docs: {}, exists: {}, loaded: false };
   const pending = {}, chains = {};
   let db = null, col = null, rev = 0, cache = null;
-  const ui = { open: new Set(), det: new Set(), day: null, month: null, gcat: "全部", gedit: null, igShowAll: false, sline: null };
+  const ui = { open: new Set(), det: new Set(), day: null, month: null, gcat: "全部", gedit: null, igShowAll: false, sline: null, hOnlyMv: false, hOld: false, calV: "cal" };
 
   function clone(o) { return JSON.parse(JSON.stringify(o)); }
   function merge(t, p) {
@@ -379,6 +400,8 @@ table.g tr.grp td.nm { box-shadow: inset 4px 0 0 var(--gc, transparent) }
   const itemById = id => derive().items.find(x => x.id === id);
   function setItem(it, patch) { write(it.bucket, { items: { [it.id]: patch } }); }
   function toggleItem(id) { const it = itemById(id); if (!it) return; setItem(it, { done: !it.done, doneAt: !it.done ? today() : null }); linkToBoard(it, { done: !it.done }); }
+  // 延後＝日期往後改：記一次（moved 次數、orig 第一次排的日期），跟平台 index.html 的 mvMark 同一套；歷史紀錄讀這兩個欄位
+  const mvMark = (x, cur, to) => (isD(cur) && isD(to) && cur >= "2000" && to > cur ? { moved: (x.moved || 0) + 1, orig: x.orig || cur } : {});
   // 對應到平台的那一筆：勾完成或改日期時一起改
   function linkToBoard(it, ch) {
     if (!it.link || !bdb) return;
@@ -386,10 +409,10 @@ table.g tr.grp td.nm { box-shadow: inset 4px 0 0 var(--gc, transparent) }
     if (k === "t" && B.tasks[a]) {
       const t = B.tasks[a], p = {};
       if ("done" in ch && (t.st === "done") !== ch.done) { p.st = ch.done ? "done" : "todo"; p.done = ch.done ? today() : null; }
-      if (ch.date && t.due !== ch.date) { p.due = ch.date; if (isD(t.start) && t.start > ch.date) p.start = ch.date; }
+      if (ch.date && t.due !== ch.date) { Object.assign(p, { due: ch.date }, mvMark(t, t.due, ch.date)); if (isD(t.start) && t.start > ch.date) p.start = ch.date; }
       if (Object.keys(p).length) bPatch(a, p, true);
     } else if (k === "m" && B.projects[a]) {
-      const ms = (B.projects[a].ms || []).map(x => (x.id === b ? Object.assign({}, x, "done" in ch ? { done: ch.done } : {}, ch.date ? { date: ch.date } : {}) : x));
+      const ms = (B.projects[a].ms || []).map(x => (x.id === b ? Object.assign({}, x, "done" in ch ? { done: ch.done, doneAt: ch.done ? (x.done && x.doneAt) || today() : null } : {}, ch.date ? Object.assign({ date: ch.date }, mvMark(x, x.date, ch.date)) : {}) : x));
       B.projects[a] = Object.assign({}, B.projects[a], { ms });
       bdb.collection("projects").doc(a).update({ ms }).catch(() => toast("平台的里程碑沒有存到"));
     } else if (k === "e" && B.exams[a] && ch.date && B.exams[a].date !== ch.date) {
@@ -535,7 +558,7 @@ table.g tr.grp td.nm { box-shadow: inset 4px 0 0 var(--gc, transparent) }
       + '<button class="btn" data-act="day" data-to="' + addDays(day, -1) + '" aria-label="前一天">‹</button>'
       + '<button class="btn" data-act="day" data-to="' + addDays(day, 1) + '" aria-label="後一天">›</button></div>'
       + "<h2>" + (isToday ? "今天　" : "") + esc(mdw(day)) + "</h2>"
-      + (document.documentElement.classList.contains("in-dt") ? '<button class="btn" data-act="month" data-to="' + day.slice(0, 7) + '">回月曆</button>' : "")
+      + (document.documentElement.classList.contains("in-dt") ? '<button class="btn" data-act="month" data-v="' + ui.calV + '" data-to="' + day.slice(0, 7) + '">' + (ui.calV === "hist" ? "回歷史紀錄" : "回月曆") + "</button>" : "")
       + (isToday ? "" : '<button class="btn" data-act="day" data-to="' + t + '">回到今天</button>')
       + '<input type="date" id="jump" value="' + day + '" aria-label="跳到日期">'
       + '<div class="badges">'
@@ -615,15 +638,21 @@ table.g tr.grp td.nm { box-shadow: inset 4px 0 0 var(--gc, transparent) }
       + '<input type="date" data-act="postdate" data-id="' + esc(p.id) + '" value="' + esc(p.date) + '" aria-label="改發文日期"></div></div>';
   }
 
+  // 月曆和歷史紀錄共用的表頭：‹ 年月 ›、本月、月曆／歷史紀錄切換（結尾的 </div> 由呼叫的人補，月曆在後面接圖例）
+  function monthHead(v, mon) {
+    const t = today(), [y, m] = mon.split("-").map(Number);
+    const prev = fmt(new Date(y, m - 2, 1)).slice(0, 7), next = fmt(new Date(y, m, 1)).slice(0, 7);
+    return '<div class="calhead"><button class="btn" data-act="month" data-v="' + v + '" data-to="' + prev + '" aria-label="上個月">‹</button><h2>' + y + " 年 " + m + ' 月</h2><button class="btn" data-act="month" data-v="' + v + '" data-to="' + next + '" aria-label="下個月">›</button>'
+      + (mon === t.slice(0, 7) ? "" : '<button class="btn" data-act="month" data-v="' + v + '" data-to="' + t.slice(0, 7) + '">本月</button>')
+      + '<nav class="vswitch" aria-label="月曆或歷史紀錄"><a href="#cal-' + mon + '"' + (v === "cal" ? ' aria-current="page"' : "") + ">月曆</a>"
+      + '<a href="#hist-' + mon + '"' + (v === "hist" ? ' aria-current="page"' : "") + ">歷史紀錄</a></nav>";
+  }
   function viewCal() {
     const c = derive(), t = today();
     const mon = ui.month || t.slice(0, 7);
     const first = mon + "-01";
     const start = mondayOf(first);
-    const [y, m] = mon.split("-").map(Number);
-    const prev = fmt(new Date(y, m - 2, 1)).slice(0, 7), next = fmt(new Date(y, m, 1)).slice(0, 7);
-    let h = '<div class="calhead"><button class="btn" data-act="month" data-to="' + prev + '" aria-label="上個月">‹</button><h2>' + y + " 年 " + m + ' 月</h2><button class="btn" data-act="month" data-to="' + next + '" aria-label="下個月">›</button>'
-      + (mon === t.slice(0, 7) ? "" : '<button class="btn" data-act="month" data-to="' + t.slice(0, 7) + '">本月</button>')
+    let h = monthHead("cal", mon)
       + '<div class="legend">' + ["★", "交", "課", "IG", "讀"].map(k => '<span>' + tagChip(k) + esc(TAGNAME[k]) + "</span>").join("") + "</div></div>";
     h += '<div class="calwrap"><div class="cal">' + "一二三四五六日".split("").map(w => '<div class="wd">' + w + "</div>").join("");
     for (let i = 0; i < 42; i++) {
@@ -644,6 +673,86 @@ table.g tr.grp td.nm { box-shadow: inset 4px 0 0 var(--gc, transparent) }
         + (lines.length > 6 ? '<span class="more"><span class="full">還有 ' + (lines.length - 6) + ' 項</span><span class="short">+' + (lines.length - 6) + "</span></span>" : "") + "</span></button>";
     }
     return h + "</div></div>";
+  }
+
+  // ---------------- 歷史紀錄：這個月完成了什麼、哪天完成、原訂哪天、延後幾次（照日期排）
+  // 完成日：工作台事項 doneAt、平台任務 done、里程碑和 IG 發文 doneAt；以前勾完成時沒記到日期的，放在排定的那天（標「沒記到完成日」）
+  // 延後：moved（次數）、orig（第一次排的日期）。工作台事項、IG 一直都有記；平台的任務、里程碑從 2026/12/27 起才開始記
+  const H_ORDER = { "★": 0, "交": 1, "課": 2, "任": 3, "讀": 4, "IG": 5 };
+  function histData(mon) {
+    const c = derive(), t0 = today(), done = [], late = [];
+    const inMon = d => isD(d) && d.slice(0, 7) === mon;
+    // 完成的放在完成那天；沒完成但延後過、原訂那天已經過了的，放在原訂那天（「延後了還沒做完」）
+    const add = (x, isDone, doneAt, fallback) => {
+      if (isDone) { const d = isD(doneAt) ? doneAt : fallback; if (inMon(d)) done.push(Object.assign(x, { d, est: !isD(doneAt) })); }
+      else if (x.mv && isD(x.orig) && x.orig < t0 && inMon(x.orig)) late.push(Object.assign(x, { d: x.orig }));
+    };
+    const linked = new Set(c.items.filter(it => it.link).map(it => it.link));   // 工作台事項接到的平台任務／里程碑：列工作台那一筆就好
+    c.items.forEach(it => {
+      if (!isD(it.date)) return;
+      add({ tag: it.tag, title: it.title, sub: it.src === "exam" ? lineOf(it) : it.track || "", orig: isD(it.orig) ? it.orig : it.date, plan: it.date, mv: it.moved || 0 }, !!it.done, it.doneAt, it.date);
+    });
+    c.posts.forEach(p => {
+      if (!isD(p.date) || p.status === "取消") return;
+      add({ tag: "IG", title: p.title || "IG 發文", sub: [p.time, p.fmt].filter(Boolean).join(" "), orig: isD(p.orig) ? p.orig : p.date, plan: p.date, mv: p.moved || 0 }, p.status === "已發布", p.doneAt, p.date);
+    });
+    if (B.ready) {
+      const wbDone = done.slice(), twin = (title, d) => wbDone.some(x => x.d === d && simT(x.title, title) >= 0.45);   // 同一天、名稱相近＝同一件事（跟平台今天頁一樣），不重複列
+      const pn = id => (B.projects[id] || {}).name || "", gn = id => (B.goals[id] || {}).name || "", tasks = bArr("tasks");
+      tasks.forEach(t => {
+        if (t.deleted || linked.has("t:" + t.id)) return;
+        const due = isD(t.due) ? t.due : "", d = isD(t.done) ? t.done : due;
+        if (t.st === "done" && twin(t.t, d)) return;
+        add({ tag: t.key ? "★" : "任", title: t.t || "", sub: pn(t.proj) || gn(t.goal), orig: isD(t.orig) ? t.orig : due, plan: due, mv: t.moved || 0 }, t.st === "done", t.done, due);
+      });
+      bArr("projects").forEach(p => (p.ms || []).forEach(m => {
+        if (!isD(m.date) || linked.has("m:" + p.id + ":" + m.id)) return;
+        if (tasks.some(t => t.proj === p.id && t.due === m.date && normT(t.t) === normT(m.t))) return;   // 同專案、同一天、同名的任務＝同一件事，列任務那一筆
+        if (m.done && twin(m.t, isD(m.doneAt) ? m.doneAt : m.date)) return;
+        add({ tag: "★", title: m.t || "", sub: p.name || "", orig: isD(m.orig) ? m.orig : m.date, plan: m.date, mv: m.moved || 0 }, !!m.done, m.doneAt, m.date);
+      }));
+    }
+    return { done, late };
+  }
+  function histRow(x, kind) {
+    const meta = [];
+    if (kind === "done") {
+      meta.push(x.est ? '<span class="chip" title="以前勾完成時沒有記下日期，先放在排定的那天">沒記到完成日・排在 ' + esc(md(x.d)) + "</span>" : '<span class="chip ok">完成 ' + esc(md(x.d)) + "</span>");
+      if (x.mv) meta.push('<span class="chip warn">延後 ' + x.mv + " 次</span>");
+      const n = !x.est && isD(x.orig) ? diffDays(x.orig, x.d) : 0;
+      if (isD(x.orig) && x.orig !== x.d) meta.push('<span class="chip' + (n > 0 ? " bad" : "") + '">原訂 ' + esc(md(x.orig)) + (n > 0 ? "・晚 " + n + " 天" : n < 0 ? "・提早 " + -n + " 天" : "") + "</span>");
+    } else {
+      meta.push('<span class="chip bad">還沒做完・現在排 ' + esc(isD(x.plan) ? mdw(x.plan) : "未定") + "</span>");
+      if (x.mv) meta.push('<span class="chip warn">延後 ' + x.mv + " 次</span>");
+    }
+    if (x.sub) meta.push('<span class="chip">' + esc(x.sub) + "</span>");
+    return '<div class="it">' + tagChip(x.tag) + '<div class="tt"><b>' + esc(x.title) + '</b><div class="meta">' + meta.join("") + "</div></div></div>";
+  }
+  function viewHist() {
+    const t = today(), mon = ui.month || t.slice(0, 7), H = histData(mon), only = ui.hOnlyMv;
+    const mvDone = H.done.filter(x => x.mv), mvN = mvDone.reduce((a, x) => a + x.mv, 0);
+    const lateDone = H.done.filter(x => !x.est && isD(x.orig) && x.d > x.orig).length;
+    const dir = ui.hOld ? 1 : -1;   // 預設新的在上
+    const sortD = (a, b) => (a.d < b.d ? -1 : a.d > b.d ? 1 : 0) * dir || H_ORDER[a.tag] - H_ORDER[b.tag] || String(a.title).localeCompare(String(b.title), "zh-Hant");
+    const block = (list, kind) => {
+      const gs = [];
+      list.slice().sort(sortD).forEach(x => { const g = gs[gs.length - 1]; if (g && g.d === x.d) g.xs.push(x); else gs.push({ d: x.d, xs: [x] }); });
+      return gs.map(g => '<div class="hday"><button data-act="day" data-to="' + g.d + '" title="看這天排了什麼">' + esc(mdw(g.d)) + (g.d === t ? "・今天" : "") + '</button><span class="n">' + g.xs.length + " 件</span></div>"
+        + g.xs.map(x => histRow(x, kind)).join("")).join("");
+    };
+    const done = only ? mvDone : H.done;
+    let h = monthHead("hist", mon) + "</div>";
+    h += '<div class="hctl" role="group" aria-label="篩選與排序">'
+      + '<span class="grp"><button class="chipbtn" data-act="hmv" aria-pressed="' + !only + '">全部</button><button class="chipbtn" data-act="hmv" data-k="1" aria-pressed="' + only + '">只看延後過的</button></span>'
+      + '<span class="grp"><button class="chipbtn" data-act="hord" aria-pressed="' + !ui.hOld + '">新的在上</button><button class="chipbtn" data-act="hord" data-k="1" aria-pressed="' + ui.hOld + '">舊的在上</button></span></div>';
+    h += '<section class="panel"><div class="hsum"><span>完成 <b>' + H.done.length + "</b> 件</span><span>延後過才完成 <b>" + mvDone.length + "</b> 件" + (mvN ? "（共延後 " + mvN + " 次）" : "") + "</span>"
+      + "<span>比原訂晚完成 <b>" + lateDone + "</b> 件</span><span>延後了還沒做完 <b>" + H.late.length + "</b> 件</span></div></section>";
+    h += '<section class="panel hist"><h3>完成紀錄<span class="sum">照完成那天排</span></h3>'
+      + (done.length ? block(done, "done") : '<p class="empty">' + (only && H.done.length ? "這個月完成的事項都沒有延後過。" : "這個月還沒有完成的紀錄。") + "</p>") + "</section>";
+    if (H.late.length) h += '<section class="panel hist"><h3>延後了還沒做完<span class="sum">原訂那天已經過了・照原訂那天排</span></h3>' + block(H.late, "late") + "</section>";
+    h += '<p class="hnote">完成日是勾完成的那天（以前勾的沒有記到日期，放在排定的那天）。延後次數：每把日期往後改一次就算一次，「整組一起往後延」「整條線往後挪」時後面的每一項也各算一次。'
+      + (B.ready ? "" : "平台的任務和里程碑還在讀取，讀到後會一起列進來。") + "</p>";
+    return h;
   }
 
   // ---------------- 看板資料：甘特圖以平台的「專案管理」看板和「學習規劃」為主，工作台只留不屬於專案的排程
@@ -986,19 +1095,20 @@ table.g tr.grp td.nm { box-shadow: inset 4px 0 0 var(--gc, transparent) }
       h = "cal"; history.replaceState(null, "", "#cal");
     }
     let v = "today";
-    const md_ = /^day-(\d{4}-\d{2}-\d{2})$/.exec(h), mm = /^cal-(\d{4}-\d{2})$/.exec(h);
+    const md_ = /^day-(\d{4}-\d{2}-\d{2})$/.exec(h), mm = /^(cal|hist)-(\d{4}-\d{2})$/.exec(h);
     if (md_) { v = "today"; ui.day = md_[1]; }
-    else if (mm) { v = "cal"; ui.month = mm[1]; }
-    else if (["today", "cal", "gantt", "ig", "study", "lists"].includes(h)) { v = h; if (h === "today") ui.day = null; }
+    else if (mm) { v = mm[1]; ui.month = mm[2]; }
+    else if (["today", "cal", "hist", "gantt", "ig", "study", "lists"].includes(h)) { v = h; if (h === "today") ui.day = null; }
+    if (v === "cal" || v === "hist") ui.calV = v;   // 從某一天「回月曆」時回到原本看的那一個（月曆或歷史紀錄）
     return v;
   }
   let curView = "today";
   function render() {
-    document.querySelectorAll("nav.tabs a").forEach(a => a.setAttribute("aria-current", a.dataset.v === curView ? "page" : "false"));
+    document.querySelectorAll("nav.tabs a").forEach(a => a.setAttribute("aria-current", a.dataset.v === (curView === "hist" ? "cal" : curView) ? "page" : "false"));   // 歷史紀錄算在月曆分頁
     if (!S.loaded) return;
     const y = window.scrollY, gx = document.querySelector(".gwrap") ? document.querySelector(".gwrap").scrollLeft : null;
     const cw0 = document.querySelector(".calwrap"), cx = cw0 ? cw0.scrollLeft : null, cm = cw0 ? cw0.dataset.m : null;
-    const f = { today: viewToday, cal: viewCal, gantt: viewGantt, ig: viewIG, study: viewStudy, lists: viewLists }[curView];
+    const f = { today: viewToday, cal: viewCal, hist: viewHist, gantt: viewGantt, ig: viewIG, study: viewStudy, lists: viewLists }[curView];
     const act = document.activeElement && document.activeElement.id;
     $main.innerHTML = f();
     if (act && document.getElementById(act) && document.getElementById(act).tagName !== "TEXTAREA") document.getElementById(act).focus({ preventScroll: true });
@@ -1041,7 +1151,9 @@ table.g tr.grp td.nm { box-shadow: inset 4px 0 0 var(--gc, transparent) }
     else if (a === "openday") {
       location.hash = "day-" + b.dataset.to;
     }
-    else if (a === "month") location.hash = "cal-" + b.dataset.to;
+    else if (a === "month") location.hash = (b.dataset.v === "hist" ? "hist-" : "cal-") + b.dataset.to;
+    else if (a === "hmv") { ui.hOnlyMv = !!b.dataset.k; render(); }
+    else if (a === "hord") { ui.hOld = !!b.dataset.k; render(); }
     else if (a === "add") { const day = ui.day || today(); addItem(day, document.getElementById("addtag").value, document.getElementById("addtitle").value); }
     else if (a === "gcat") { ui.gcat = b.dataset.k; ui.gedit = null; render(); }
     else if (a === "gedit") { const k = b.dataset.key; ui.gedit = ui.gedit === k ? null : k; render(); const f = ui.gedit && document.querySelector(".gform"); if (f) { f.scrollIntoView({ block: "nearest" }); const s = document.getElementById("g-start"); if (s) s.focus({ preventScroll: true }); } }
@@ -1066,7 +1178,7 @@ table.g tr.grp td.nm { box-shadow: inset 4px 0 0 var(--gc, transparent) }
       const hv = document.getElementById("g-hours").value, hours = hv === "" ? null : Number(hv);
       const [src, tid] = splitKey(b.dataset.key), stv = document.getElementById("g-status").value;
       if (src === "board") {
-        const t = B.tasks[tid] || {}, p = { start: s, due: en, hours, owner: document.getElementById("g-owner").value.trim() };
+        const t = B.tasks[tid] || {}, p = Object.assign({ start: s, due: en, hours, owner: document.getElementById("g-owner").value.trim() }, mvMark(t, t.due, en));
         if (stv !== (t.st || "todo")) { p.st = stv; p.done = stv === "done" ? today() : null; }
         bPatch(tid, p);
       } else setTask(tid, { start: s, end: en, status: stv, hours });
@@ -1074,7 +1186,7 @@ table.g tr.grp td.nm { box-shadow: inset 4px 0 0 var(--gc, transparent) }
     }
     else if (a === "gshift") {
       const [src, tid] = splitKey(b.dataset.key), n = Number(b.dataset.n);
-      if (src === "board") { const t = B.tasks[tid]; if (t && isD(t.due)) { const st = isD(t.start) && t.start <= t.due ? t.start : t.due; bPatch(tid, { start: addDays(st, n), due: addDays(t.due, n) }); toast("整段延後 " + n + " 天"); } }
+      if (src === "board") { const t = B.tasks[tid]; if (t && isD(t.due)) { const st = isD(t.start) && t.start <= t.due ? t.start : t.due; bPatch(tid, Object.assign({ start: addDays(st, n), due: addDays(t.due, n) }, mvMark(t, t.due, addDays(t.due, n)))); toast("整段延後 " + n + " 天"); } }
       else { const t = derive().tasks.find(x => x.id === tid); if (t) { setTask(tid, { start: addDays(t.start, n), end: addDays(t.end, n), moved: (t.moved || 0) + 1 }); toast("整段延後 " + n + " 天"); } }
     }
     else if (a === "igall") { ui.igShowAll = !ui.igShowAll; render(); }
@@ -1083,7 +1195,8 @@ table.g tr.grp td.nm { box-shadow: inset 4px 0 0 var(--gc, transparent) }
   $main.addEventListener("change", e => {
     const b = e.target; const a = b.dataset && b.dataset.act, id = b.dataset && b.dataset.id;
     if (b.id === "jump" && b.value) { location.hash = "day-" + b.value; return; }
-    if (a === "poststatus") setPost(id, { status: b.value });
+    // 已發布記下哪天發的（歷史紀錄用），改回其他狀態就清掉
+    if (a === "poststatus") { const p = derive().posts.find(x => x.id === id) || {}; setPost(id, { status: b.value, doneAt: b.value === "已發布" ? (p.status === "已發布" && p.doneAt) || today() : null }); }
     else if (a === "postdate" && b.value) { const p = derive().posts.find(x => x.id === id); if (p && p.date !== b.value) { setPost(id, { date: b.value, moved: (p.moved || 0) + 1, orig: p.orig || p.date }); toast("發文移到 " + mdw(b.value)); } }
     else if (a === "postnum") setPost(id, { [b.dataset.k]: b.value === "" ? null : Number(b.value) });
   });

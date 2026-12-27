@@ -587,7 +587,7 @@ table.pm td.c-key { text-align: center }
      互動用 data-act 交給下面的 CLICK / CHANGE 處理。
      類型自己的設定與小清單放在 mods/{模組id}，大量資料各自一個集合。 */
   // 內建網站的版本：改了 apps/ 底下的網站就把這個值換掉，瀏覽器才不會繼續用快取裡的舊版
-  const BUILD = "20261225a";
+  const BUILD = "20261227a";
   // 舊約讀經那條線（工作台 track，見下面的 addBibleOT）
   const BIBLE_TRACK = "讀經", BIBLE_FROM = "2026-12-12", BIBLE_DAY0 = 53;
   const isBible = it => it.tag === "讀" && it.track === BIBLE_TRACK;
@@ -803,7 +803,8 @@ table.pm td.c-key { text-align: center }
     const meta = (o.noCtx ? "" : '<span class="chip ctx" style="--ac:' + c.ac + '">' + esc(c.label) + "</span>")
       + (o.noDue ? "" : dueChip(t.due, done))
       + (o.noSt || done ? "" : t.st === "doing" ? '<span class="chip doing">進行中</span>' : t.st === "wait" ? '<span class="chip">等待中</span>' : "")
-      + (t.pri ? '<span class="chip bad">重要</span>' : "");
+      + (t.pri ? '<span class="chip bad">重要</span>' : "")
+      + (t.moved ? '<span class="chip warn" title="原訂 ' + esc(t.orig ? mdy(t.orig) : "") + '">延後過 ' + esc(t.moved) + " 次</span>" : "");
     const note = t.note ? '<span class="row-note">' + esc(String(t.note).split(/\n/)[0]) + "</span>" : "";
     const open = ui.tedit === t.id;
     let h = '<div class="row' + (done ? " is-done" : "") + '"><input type="checkbox" id="ck-' + id + k + '" data-act="tdone" data-id="' + id + '"' + chk(done) + ' aria-label="完成：' + esc(t.t) + '">'
@@ -849,7 +850,7 @@ const partsF = '<label class="inline">分幾份 <input type="number" min="0" max
   function syncTaskMs(t, done) {
     const p = t.proj && S.projects[t.proj]; if (!p) return;
     const ms = clone(p.ms || []); let ch = false;
-    ms.forEach(m => { if (sameTM(t, t.proj, m)) { syncLinkedDone("m:" + t.proj + ":" + m.id, m.date, done); if (!!m.done !== done) { m.done = done; ch = true; } } });
+    ms.forEach(m => { if (sameTM(t, t.proj, m)) { syncLinkedDone("m:" + t.proj + ":" + m.id, m.date, done); if (!!m.done !== done) { m.done = done; m.doneAt = done ? today() : null; ch = true; } } });
     if (ch) patch("projects", t.proj, { ms });
   }
   function msRow(m, o) {
@@ -1129,6 +1130,9 @@ const partsF = '<label class="inline">分幾份 <input type="number" min="0" max
     catch (e) { toast("工作台沒有存到（" + docId + "）：" + ((e && e.message) || "資料格式不對")); return Promise.reject(e); }
   }
   const wbSetDone = (it, done) => wbWrite(it.bucket, { items: { [it.id]: { done, doneAt: done ? today() : null } } });
+  // 延後＝日期往後改：記一次（moved 次數、orig 第一次排的日期），跟工作台事項同一套；月曆的「歷史紀錄」讀這兩個欄位
+  // （年份小於 2000 的不算：電腦上一位一位打年份時，中間會出現 0002、0020 這種日期）
+  const mvMark = (x, cur, to) => (isDate(cur) && isDate(to) && cur >= "2000" && to > cur ? { moved: (x.moved || 0) + 1, orig: x.orig || cur } : {});
 
   // 同一天、名稱相近的工作台事項和平台任務／里程碑＝同一件事：只顯示平台那一列，勾一次兩邊都完成
   function normT(s) {
@@ -1334,8 +1338,8 @@ const partsF = '<label class="inline">分幾份 <input type="number" min="0" max
   function moveWb(it, to) {
     wbWrite(it.bucket, { items: { [it.id]: { date: to, moved: (it.moved || 0) + 1, orig: it.orig || it.date } } });
     const [lk, la, lb] = String(it.link || "").split(":");
-    if (lk === "t" && S.tasks[la]) patch("tasks", la, { due: to }, true);
-    else if (lk === "m" && S.projects[la]) patch("projects", la, { ms: (S.projects[la].ms || []).map(x => (x.id === lb ? Object.assign({}, x, { date: to }) : x)) }, true);
+    if (lk === "t" && S.tasks[la]) patch("tasks", la, Object.assign({ due: to }, mvMark(S.tasks[la], S.tasks[la].due, to)), true);
+    else if (lk === "m" && S.projects[la]) patch("projects", la, { ms: (S.projects[la].ms || []).map(x => (x.id === lb ? Object.assign({}, x, { date: to }, mvMark(x, x.date, to)) : x)) }, true);
   }
   const wbMoveBtns = (it, t0) => (it.date < t0 ? '<button class="btn sm" data-act="wbmove" data-id="' + esc(it.id) + '" data-to="' + t0 + '">移到今天</button>' : "")
     + '<button class="btn ghost sm" data-act="wbmove" data-id="' + esc(it.id) + '" data-to="' + addDays(it.date < t0 ? t0 : it.date, 1) + '">' + (it.date < t0 ? "明天" : "延到明天") + "</button>";
@@ -2421,7 +2425,7 @@ const partsF = '<label class="inline">分幾份 <input type="number" min="0" max
       const to = val("qa-to"); if (!to) { toast("先選要放到哪個專案或目標"); const sel0 = document.getElementById("qa-to"); if (sel0) sel0.focus(); return false; } ui.qaTo = to;
       if (newTask(val("qa-t"), to, val("qa-d"))) { const f = document.getElementById("qa-t"); if (f) { f.value = ""; f.focus(); } } else return false;
     },
-    tmove: el => { patch("tasks", el.dataset.id, { due: el.dataset.to }); toast("已改到 " + mdw(el.dataset.to)); },
+    tmove: el => { const t = S.tasks[el.dataset.id] || {}; patch("tasks", el.dataset.id, Object.assign({ due: el.dataset.to }, mvMark(t, t.due, el.dataset.to))); toast("已改到 " + mdw(el.dataset.to)); },
     wbmove: el => {
       const it = wbItem(el.dataset.id), to = el.dataset.to; if (!it || !isDate(to) || to === it.date) return false;
       if (it.src === "exam") { const n = moveExamSet(it, to); toast("移到 " + mdw(to) + examSetMsg(examSubj(it), n)); return; }
@@ -2441,13 +2445,13 @@ const partsF = '<label class="inline">分幾份 <input type="number" min="0" max
       const key = el.dataset.k, to = el.dataset.to || val("pp-d");
       if (!isDate(to)) { toast("請選日期"); return false; }
       const [k, a, b] = key.split(":");
-      if (k === "t" && S.tasks[a]) { const t = S.tasks[a], q = { due: to }; if (isDate(t.start) && t.start > to) q.start = to; patch("tasks", a, q); syncLinkedDate("t:" + a, to); }
+      if (k === "t" && S.tasks[a]) { const t = S.tasks[a], q = Object.assign({ due: to }, mvMark(t, t.due, to)); if (isDate(t.start) && t.start > to) q.start = to; patch("tasks", a, q); syncLinkedDate("t:" + a, to); }
       else if (k === "w") {
         const it = wbItem(a); if (!it) return false;
         if (it.src === "exam") { const box = document.getElementById("pp-set"); ui.ppSet = box ? box.checked : true; if (ui.ppSet) { const n = moveExamSet(it, to); ui.pp = null; toast((to === today() ? "移到今天" : "延到 " + mdw(to)) + examSetMsg(examSubj(it), n)); return; } }
         moveWb(it, to);
       }
-      else if (k === "m" && S.projects[a]) { patch("projects", a, { ms: (S.projects[a].ms || []).map(x => (x.id === b ? Object.assign({}, x, { date: to }) : x)) }); syncLinkedDate("m:" + a + ":" + b, to); }
+      else if (k === "m" && S.projects[a]) { patch("projects", a, { ms: (S.projects[a].ms || []).map(x => (x.id === b ? Object.assign({}, x, { date: to }, mvMark(x, x.date, to)) : x)) }); syncLinkedDate("m:" + a + ":" + b, to); }
       else if (k === "p") { const W = wbData(), po = W && W.posts.find(x => x.id === a); if (!po) return false; wbWrite("posts", { posts: { [a]: { date: to, moved: (po.moved || 0) + 1, orig: po.orig || po.date } } }); }
       else return false;
       ui.pp = null;
@@ -2506,10 +2510,10 @@ const partsF = '<label class="inline">分幾份 <input type="number" min="0" max
       const pid = el.dataset.id, p = S.projects[pid], n = Math.round(Number(val("ps-n-" + pid)));
       if (!p || !(n >= 1 && n <= 120)) { toast("天數請填 1 到 120"); return false; }
       arr("tasks").filter(t => t.proj === pid && t.st !== "done").forEach(t => {
-        const q = {}; if (isDate(t.start)) q.start = addDays(t.start, n); if (isDate(t.due)) q.due = addDays(t.due, n);
+        const q = {}; if (isDate(t.start)) q.start = addDays(t.start, n); if (isDate(t.due)) Object.assign(q, { due: addDays(t.due, n) }, mvMark(t, t.due, addDays(t.due, n)));
         if (Object.keys(q).length) { patch("tasks", t.id, q, true); if (q.due) syncLinkedDate("t:" + t.id, q.due); }
       });
-      const pp = { ms: (p.ms || []).map(x => (!x.done && isDate(x.date) ? Object.assign({}, x, { date: addDays(x.date, n) }) : x)) };
+      const pp = { ms: (p.ms || []).map(x => (!x.done && isDate(x.date) ? Object.assign({}, x, { date: addDays(x.date, n) }, mvMark(x, x.date, addDays(x.date, n))) : x)) };
       pp.ms.forEach(x => { if (!x.done && isDate(x.date)) syncLinkedDate("m:" + pid + ":" + x.id, x.date); });
       if (isDate(p.end)) pp.end = addDays(p.end, n);
       if (isDate(p.start) && p.start > today()) pp.start = addDays(p.start, n);
@@ -2654,7 +2658,7 @@ const partsF = '<label class="inline">分幾份 <input type="number" min="0" max
   function editTask(el) {
     const id = el.dataset.id, k = el.dataset.k, t = S.tasks[id]; if (!t) return;
     if (k === "t") { const v = el.value.trim(); if (v && v !== t.t) patch("tasks", id, { t: v }); }
-    else if (k === "due" || k === "start") { patch("tasks", id, { [k]: isDate(el.value) ? el.value : "" }); if (k === "due") syncLinkedDate("t:" + id, el.value); }
+    else if (k === "due" || k === "start") { const v = isDate(el.value) ? el.value : ""; patch("tasks", id, Object.assign({ [k]: v }, k === "due" ? mvMark(t, t.due, v) : {})); if (k === "due") syncLinkedDate("t:" + id, el.value); }
     else if (k === "pri") patch("tasks", id, { pri: el.type === "checkbox" ? (el.checked ? 1 : 0) : Number(el.value) || 0 });
     else if (k === "grp") patch("tasks", id, { grp: el.value || null });
     else if (k === "note") patch("tasks", id, { note: el.value });
@@ -2683,7 +2687,7 @@ const partsF = '<label class="inline">分幾份 <input type="number" min="0" max
     },
     msdone: el => {
       const ms = arrOf("projects", el.dataset.p, "ms"), x = ms.find(m => m.id === el.dataset.id); if (!x) return;
-      x.done = el.checked; patch("projects", el.dataset.p, { ms });
+      x.done = el.checked; x.doneAt = el.checked ? today() : null; patch("projects", el.dataset.p, { ms });   // doneAt：哪天完成（歷史紀錄用）
       syncLinkedDone("m:" + el.dataset.p + ":" + x.id, x.date, el.checked);
       const tw = msTwinTask(el.dataset.p, x); if (tw && (tw.st === "done") !== el.checked) setTaskStatus(tw.id, el.checked ? "done" : "todo");
     },
@@ -2743,7 +2747,7 @@ const partsF = '<label class="inline">分幾份 <input type="number" min="0" max
     grpname: el => { const p = S.projects[el.dataset.p], v = el.value.trim(); if (!p || !v) return; patch("projects", el.dataset.p, { groups: (p.groups || []).map(g => (g.id === el.dataset.id ? Object.assign({}, g, { name: v }) : g)) }); },
     postdone: el => {
       const W = wbData(), p = W && W.posts.find(x => x.id === el.dataset.id); if (!p) return;
-      wbWrite("posts", { posts: { [p.id]: el.checked ? { status: "已發布", prevStatus: p.status || "未開始" } : { status: p.prevStatus && p.prevStatus !== "已發布" ? p.prevStatus : "未開始" } } });
+      wbWrite("posts", { posts: { [p.id]: el.checked ? { status: "已發布", prevStatus: p.status || "未開始", doneAt: today() } : { status: p.prevStatus && p.prevStatus !== "已發布" ? p.prevStatus : "未開始", doneAt: null } } });   // doneAt：哪天發的（歷史紀錄用）
     },
     mnest: el => { const c = clone(cfg()), m = c.mods.find(x => x.id === el.dataset.id); if (m) { m.parent = el.checked ? nestTarget(m) || "" : ""; setCfg(c); } },
   };
