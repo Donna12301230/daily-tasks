@@ -2906,7 +2906,7 @@ const partsF = '<label class="inline">分幾份 <input type="number" min="0" max
   const examDate = (f, def) => { const e = f(); return e ? e.date : def; };
   const EXAM_OF = { iev: () => ieltsExam(1), ipm: () => ipasExam(), ipt: () => ipasExam(), ipr: () => ipas2Exam(), ipd: () => ipas2Exam(), iel1: () => ieltsExam(1), ier1: () => ieltsExam(1), iew1: () => ieltsExam(1), iel2: () => ieltsExam(2), ier2: () => ieltsExam(2), iew2: () => ieltsExam(2) };
   const EXAM_LABEL = { iev: "雅思第一次", ipm: "iPAS 初級", ipt: "iPAS 初級", ipr: "iPAS 中級", ipd: "iPAS 中級", iel1: "雅思第一次", ier1: "雅思第一次", iew1: "雅思第一次", iel2: "雅思第二次", ier2: "雅思第二次", iew2: "雅思第二次" };
-  // iPAS 初級預設日期：參考 115 年（2026/5/23 週六），116 年估同一週的週六
+  // iPAS 初級：116 年第一次官方公布 2027/5/22（六）（跟原本照 115 年 5/23 估的一樣）；平台「考試」裡有 iPAS 初級就照那筆的日期
   const IPAS_DEF = "2027-05-22";
   // iPAS 中級預設日期：參考 115 年第一次（2026/4/11 週六），117 年估 2028/4/8（週六）；2027/12/1 開始準備
   const IPAS2_DEF = "2028-04-08", IPAS2_FROM = "2027-12-01";
@@ -3365,9 +3365,18 @@ const partsF = '<label class="inline">分幾份 <input type="number" min="0" max
     wbWrite("meta", { bibleOT: t0 });
     toast("舊約讀經排好了：" + md(BIBLE_FROM) + " 申命記 1～3 章起，每天一份，到 " + md(addDays(BIBLE_FROM, BIBLE_OT.length - 1)) + " 瑪拉基書讀完");
   }
-  // 一次性：報名日期提醒（參考 115 年 iPAS 簡章、116 學年度中山招生時程推估），放進工作台當「截止與交件」的重要事項，會出現在「重要日期」和當天
+  // iPAS 116 年初級官方公布（官網「考試資訊」「考試報名」，2026/12/28 查）：第一次 5/22（六）考試，報名 2/15 起至 4/13 中午 12:00；第二次 11/13（六），報名 7/26–9/22
+  const IPAS116 = {
+    date: "2027-05-22", url: "https://ipas.csf.org.tw/ipas/", info: "https://ipd.nat.gov.tw/ipas/certification/ISE/exam-info",
+    note: "116 年第一次初級（官方公布）：5/22（六）電腦化測驗，考科一資訊安全管理概論、考科二資訊安全技術概論。報名 2/15 起至 4/13 中午 12:00（取得報名序號後 3 天內繳費）。兩科同時考：平均 70 分、每科不低於 60 分就過。沒過的話第二次 11/13（六），報名 7/26–9/22。",
+    rem: {
+      "rem-reg-0": ["2027-04-13", "iPAS 初級報名截止（中午 12:00）", "116 年第一次初級報名 4/13（二）中午 12:00 截止；取得報名序號後 3 個日曆天內要繳費，逾期視同放棄。考試 5/22（六）。"],
+      "rem-reg-9": ["2027-02-15", "iPAS 初級開始報名", "116 年第一次初級：2/15 起至 4/13 中午 12:00 截止，5/22（六）考試。報名網站 ipas.csf.org.tw；各考區有名額上限，早點報。"],
+    },
+  };
+  // 一次性：報名日期提醒（iPAS 照 116 年官方公布；中山照 116 學年度招生時程推估），放進工作台當「截止與交件」的重要事項，會出現在「重要日期」和當天
   const REG_REMIND = [
-    ["2027-04-10", "iPAS 初級報名截止（預估）", "參考 115 年：1/1–4/10 報名、5/23 考試。官方公告後以官網為準。"],
+    IPAS116.rem["rem-reg-0"],
     null,   // 改計畫拿掉（iPAS 中級（8 月場）開始報名（預估）），留空讓後面的編號不變
     null,   // 改計畫拿掉（iPAS 中級（8 月場）報名截止（預估）），留空讓後面的編號不變
     null,   // 改計畫拿掉（確認多益第一場報名（預估 7/11 場）），留空讓後面的編號不變
@@ -3376,7 +3385,7 @@ const partsF = '<label class="inline">分幾份 <input type="number" min="0" max
     ["2027-10-14", "中山甄試報名截止（預估）", "參考 116 學年度：10/14 截止。"],
     null,   // 改計畫拿掉（中山碩士班考試開始報名（預估）），留空讓後面的編號不變
     null,   // 改計畫拿掉（中山碩士班考試報名截止（預估）），留空讓後面的編號不變
-    ["2027-01-01", "iPAS 初級開始報名（預估）", "參考 115 年：1/1–4/10 報名、5/23 考試。官方公告後以官網為準。"],
+    IPAS116.rem["rem-reg-9"],
   ];
   const REG_REMIND_V = 2;   // 2：補上 iPAS 初級開始報名（第 10 筆）；已經加過第一批的只補新的
   function addRegReminders() {
@@ -3450,6 +3459,35 @@ const partsF = '<label class="inline">分幾份 <input type="number" min="0" max
     }
     Object.keys(wp).forEach(b => wbWrite(b, wp[b]));
     wbWrite("meta", { taica115b: t0 });
+  }
+  // 一次性（meta.ipas116，2026/12/28）：iPAS 116 年初級日期公布（IPAS116）。考試日跟原本的預估一樣，每日進度不用重排。
+  // 工作台兩筆預估的報名提醒（rem-reg-9 開始報名 1/1、rem-reg-0 截止 4/10）改成官方日期，附報名網站（是更正日期，不算延後；已經勾完成或刪掉的不動）；
+  // 平台「考試」裡有 iPAS 初級的：日期改成 5/22（不一樣才改，改了每日進度會照新日期重排）、備註補上報名期間；沒有就建一筆（e-ipas1-116，有 iPAS 初級的學習目標就接上）
+  function ipas116() {
+    const meta = (S.wbDocs || {}).meta || {};
+    if (meta.ipas116 || !canWrite || !wbDb || !live || !wbFresh) return;
+    const t0 = today(), wp = {}, putW = (b, id, v) => { (wp[b] = wp[b] || { items: {} }).items[id] = v; };
+    const byId = {}; wbAllItems().forEach(it => { byId[it.id] = it; });
+    Object.keys(IPAS116.rem).forEach(id => {
+      const it = byId[id], [d, title, detail] = IPAS116.rem[id]; if (!it || it.done) return;
+      const p = { date: d, orig: d, moved: null, title, detail, url: IPAS116.url }, nb = "m-" + d.slice(0, 7);
+      if (nb === it.bucket) putW(nb, id, p);
+      else { putW(it.bucket, id, { deleted: true, movedTo: nb }); const cp = Object.assign({}, it, p, { deleted: false }); delete cp.id; delete cp.bucket; putW(nb, id, cp); }
+    });
+    Object.keys(wp).forEach(b => { if ((S.wbDocs || {})[b]) wbWrite(b, wp[b]); else wbSetDoc(b, wp[b]); });
+    const ex = ipasExam();
+    if (ex) {
+      const p = {};
+      if (ex.date !== IPAS116.date) p.date = IPAS116.date;
+      if (!String(ex.note || "").includes("116 年第一次初級")) p.note = IPAS116.note + (ex.note ? "\n原本的備註：" + ex.note : "");
+      if (!safeUrl(ex.url)) p.url = IPAS116.info;
+      if (Object.keys(p).length) { patch("exams", ex.id, p, true); if (p.date) syncLinkedDate("e:" + ex.id, p.date); }
+    } else {
+      const g = arr("goals").find(x => /iPAS/i.test(x.name || "") && !/中級/.test(x.name || ""));
+      patch("exams", "e-ipas1-116", { name: "iPAS 資安工程師初級（116 年第一次）", kind: "檢定", date: IPAS116.date, end: "", place: "", score: "", url: IPAS116.info, goal: g ? g.id : "", mod: "exams", prep: [], prepMerged: [], note: IPAS116.note }, true);
+    }
+    wbWrite("meta", { ipas116: t0 });
+    toast("iPAS 初級 116 年日期公布：5/22（六）考試，報名 2/15 起至 4/13 中午 12:00" + (ex && ex.date !== IPAS116.date ? "；考試日期改成 5/22，iPAS 進度照新日期重排" : "") + "；工作台的報名提醒改成官方日期");
   }
   // 一次性：多益那條線裡標題是「App 單字」的事項先不排（還沒打勾的標成刪除，打勾過的留著）
   function dropAppVocabItems() {
@@ -3650,7 +3688,7 @@ const partsF = '<label class="inline">分幾份 <input type="number" min="0" max
     return true;
   }
   async function examPlan() {
-    tslTwoRounds(); tslMove(); tslMoveFix(); dropVocabApp(); dropAppVocabItems(); addRegReminders(); addNouReminders(); addNou115b(); addTaica115b(); addBibleOT();
+    tslTwoRounds(); tslMove(); tslMoveFix(); dropVocabApp(); dropAppVocabItems(); addRegReminders(); addNouReminders(); addNou115b(); addTaica115b(); addBibleOT(); ipas116();
     planDedupe(); weekendFix();   // planExtend（排多益第二場、中山筆試）改計畫後不再用
     if (ieltsSwitch()) return;   // 剛改完計畫：等工作台存好、下一次讀到再重排（免得重排時整份重寫月份文件蓋掉剛刪的）
     if ((S.wbDocs && S.wbDocs.meta || {}).examPlan) { examPlanFix(); examPlanFit(); return; }
